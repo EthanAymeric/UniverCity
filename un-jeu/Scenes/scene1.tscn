@@ -1137,7 +1137,7 @@ region = Rect2(0, 0, 308.87933, 313.4845)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1fhrg"]
 atlas = ExtResource("9_chwmy")
-region = Rect2(0, 0, 449.6823, 457.7441)
+region = Rect2(0, 0, 449.6823, 461.2923)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dra8o"]
 bg_color = Color(0.84313726, 1, 0.84313726, 0.5176471)
@@ -1153,8 +1153,8 @@ corner_radius_top_left = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ejaxs"]
-atlas = ExtResource("10_dra8o")
-region = Rect2(290, 0, 289.571, 288.844)
+atlas = ExtResource("9_chwmy")
+region = Rect2(442.63348, 0.8244324, 452.10254, 451.71185)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_deps0"]
 bg_color = Color(0.84313726, 1, 0.84313726, 0.5176471)
@@ -1170,8 +1170,8 @@ corner_radius_top_left = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_dllfk"]
-atlas = ExtResource("10_dra8o")
-region = Rect2(580, 0, 289.571, 288.844)
+atlas = ExtResource("9_chwmy")
+region = Rect2(890.57526, 0.5256653, 454.4239, 464.6929)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xna76"]
 bg_color = Color(0.84313726, 1, 0.84313726, 0.5176471)
@@ -1350,7 +1350,7 @@ theme_override_styles/panel = SubResource("StyleBoxTexture_2xeq1")
 [node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/PanneauGauche" unique_id=360220696]
 layout_mode = 2
 
-[node name="BtnInno" type="TextureButton" parent="CanvasLayer/PanneauGauche/VBoxContainer" unique_id=1086496012]
+[node name="BoutonInnovations" type="TextureButton" parent="CanvasLayer/PanneauGauche/VBoxContainer" unique_id=1086496012]
 custom_minimum_size = Vector2(150, 150)
 custom_maximum_size = Vector2(200, 200)
 layout_mode = 2
@@ -1363,13 +1363,14 @@ stretch_mode = 5
 
 [node name="MarginContainer" type="MarginContainer" parent="CanvasLayer/PanneauGauche/VBoxContainer" unique_id=810747896]
 layout_mode = 2
-theme_override_constants/margin_top = 150
+theme_override_constants/margin_top = 135
 
 [node name="Control" type="Control" parent="CanvasLayer/PanneauGauche/VBoxContainer" unique_id=1435654588]
 layout_mode = 2
 
 [node name="Jauges" type="VBoxContainer" parent="CanvasLayer/PanneauGauche/VBoxContainer" unique_id=1595289699]
 layout_mode = 2
+theme_override_constants/separation = 22
 
 [node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges" unique_id=1249750074]
 layout_mode = 2
@@ -1381,7 +1382,19 @@ custom_maximum_size = Vector2(40, 40)
 layout_mode = 2
 texture = SubResource("AtlasTexture_1fhrg")
 
-[node name="BarreNonQualifie" type="ProgressBar" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer" unique_id=1606529841]
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer" unique_id=621270558]
+layout_mode = 2
+
+[node name="BarreBesoinNonQualifie" type="ProgressBar" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer" unique_id=1606529841]
+custom_minimum_size = Vector2(170, 20)
+layout_mode = 2
+size_flags_vertical = 4
+size_flags_stretch_ratio = 0.83
+theme_override_styles/background = SubResource("StyleBoxFlat_dra8o")
+theme_override_styles/fill = SubResource("StyleBoxFlat_chwmy")
+value = 50.0
+
+[node name="BarreActuelNonQualifie" type="ProgressBar" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer" unique_id=1759194980]
 custom_minimum_size = Vector2(170, 20)
 layout_mode = 2
 size_flags_vertical = 4
@@ -1399,8 +1412,22 @@ alignment = 1
 custom_maximum_size = Vector2(40, 40)
 layout_mode = 2
 texture = SubResource("AtlasTexture_ejaxs")
+stretch_mode = 5
 
-[node name="BarreTech" type="ProgressBar" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2" unique_id=492443591]
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2" unique_id=168377856]
+layout_mode = 2
+alignment = 1
+
+[node name="BarreBesoinTech" type="ProgressBar" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer" unique_id=492443591]
+custom_minimum_size = Vector2(170, 20)
+layout_mode = 2
+size_flags_vertical = 4
+size_flags_stretch_ratio = 0.83
+theme_override_styles/background = SubResource("StyleBoxFlat_deps0")
+theme_override_styles/fill = SubResource("StyleBoxFlat_0fso4")
+value = 50.0
+
+[node name="BarreActuelTech" type="ProgressBar" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer" unique_id=1301771924]
 custom_minimum_size = Vector2(170, 20)
 layout_mode = 2
 size_flags_vertical = 4
@@ -1419,7 +1446,19 @@ custom_maximum_size = Vector2(40, 40)
 layout_mode = 2
 texture = SubResource("AtlasTexture_dllfk")
 
-[node name="BarreInge" type="ProgressBar" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3" unique_id=1948944902]
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3" unique_id=593570182]
+layout_mode = 2
+
+[node name="BarreBesoinInge" type="ProgressBar" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer" unique_id=1948944902]
+custom_minimum_size = Vector2(170, 20)
+layout_mode = 2
+size_flags_vertical = 4
+size_flags_stretch_ratio = 0.83
+theme_override_styles/background = SubResource("StyleBoxFlat_xna76")
+theme_override_styles/fill = SubResource("StyleBoxFlat_wu2rp")
+value = 50.0
+
+[node name="BarreActuelInge" type="ProgressBar" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer" unique_id=1589423720]
 custom_minimum_size = Vector2(170, 20)
 layout_mode = 2
 size_flags_vertical = 4
@@ -1719,6 +1758,7 @@ oversampling_override = 1.0
 title = "Route des innovations"
 initial_position = 1
 size = Vector2i(1000, 500)
+visible = false
 
 [node name="CameraInnovations" type="Camera2D" parent="InnovationsZoom" unique_id=1119648779]
 
@@ -1862,7 +1902,7 @@ size = Vector2i(353, 100)
 dialog_text = "Voulez-vous vraiment recommencer le jeu ?"
 cancel_button_text = "Annuler"
 
-[connection signal="pressed" from="CanvasLayer/PanneauGauche/VBoxContainer/BtnInno" to="." method="_on_btn_inno_pressed"]
+[connection signal="pressed" from="CanvasLayer/PanneauGauche/VBoxContainer/BoutonInnovations" to="." method="_on_btn_inno_pressed"]
 [connection signal="pressed" from="CanvasLayer/BarreBatiment/HBoxContainer/Ferme" to="." method="_on_ferme_pressed"]
 [connection signal="pressed" from="CanvasLayer/BarreBatiment/HBoxContainer/Usine" to="." method="_on_usine_pressed"]
 [connection signal="pressed" from="CanvasLayer/BarreBatiment/HBoxContainer/Gratte-ciel" to="." method="_on_gratteciel_pressed"]

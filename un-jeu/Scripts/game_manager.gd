@@ -50,6 +50,7 @@ extends Node2D
 @onready var bouton_home : TextureButton = $CanvasLayer/HomeBtn
 @onready var bouton_info: TextureButton = $CanvasLayer/InfosBtn
 
+@onready var bouton_inno: TextureButton = $CanvasLayer/PanneauGauche/VBoxContainer/BoutonInnovations
 
 # Possitions des éléments du panneau latéral gauche
 @onready var position_argent: Vector2 = $CanvasLayer/PanelArgent.position

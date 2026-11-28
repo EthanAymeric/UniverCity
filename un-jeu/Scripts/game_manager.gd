@@ -50,6 +50,10 @@ extends Node2D
 @onready var bouton_home : TextureButton = $CanvasLayer/HomeBtn
 @onready var bouton_info: TextureButton = $CanvasLayer/InfosBtn
 
+# Boutons pour les paramètres
+@onready var slider_musique: HSlider = $FenetreParam/SliderMusique
+@onready var slider_sfx: HSlider = $FenetreParam/SliderSFX
+
 @onready var bouton_inno: TextureButton = $CanvasLayer/PanneauGauche/VBoxContainer/BoutonInnovations
 
 # Possitions des éléments du panneau latéral gauche
@@ -60,6 +64,7 @@ extends Node2D
 ## Scène de bâtiment par défaut
 @export var building_scene: PackedScene = preload("res://Scenes/Building.tscn")
 @export var farm_scene: PackedScene = preload("res://Scenes/farm.tscn")
+
 
 ## Fenêtre Quitter
 @onready var fenetre_exit: ConfirmationDialog = $FenetreExit
@@ -86,6 +91,15 @@ extends Node2D
 #Fenêtre Innovation
 @onready var fenetre_inno: Window = $InnovationsZoom
 
+# Fenetre Palier et bouton de fermeture
+@onready var fenetre_palier_succes: Window = $FenetrePalierSucces
+@onready var skip_palier_btn: TextureButton = $FenetrePalierSucces/SkipPalierBtn
+@onready var palier_succes: Label = $FenetrePalierSucces/PalierSucces
+@onready var palier_debloque: Label = $FenetrePalierSucces/PalierDebloque
+@onready var palier_desc: Label = $FenetrePalierSucces/PalierDesc
+
+## Infos sur les bâtiments : ATTENTION A BIEN LES GARDER DANS LE MEME ORDRE 
+## ENTRE BUILDING_BUTTONS ET BUILDING_NAMES
 # Liste ordonnée de tous les boutons de bâtiments
 @onready var building_buttons: Array[TextureButton] = [
 	ferme_btn,
@@ -97,6 +111,57 @@ extends Node2D
 	lycee_btn,
 	universite_btn
 ]
+
+# Noms affichés correspondant exactement à l'ordre de building_buttons
+# DEPEND DE L'INDEX CORRESPONDANT DANS BUILDING_BUTTONS
+var building_names: Array[String] = [
+	"Ferme",
+	"Usine",
+	"Gratte-ciel",
+	"Tour",
+	"Fusée",
+	"École",
+	"Lycée",
+	"Université"
+]
+
+### TUTORIEL
+@onready var tutoriel_manager: TutorielManager = $TutorielOverlay
+
+# Descriptions affichés correspondant exactement à l'ordre de building_buttons
+# DEPEND DE L'INDEX CORRESPONDANT DANS BUILDING_BUTTONS
+var building_descriptions: Array[String] = [
+	# Description de la ferme
+	"Née avec la révolution néolithique il y a plus de 10 000 ans, l'agriculture a permis aux sociétés de se sédentariser et de créer des surplus alimentaires, premier moteur de la croissance économique. En libérant progressivement une partie de la population du travail des champs, elle a rendu possible l'essor des villes et, bien plus tard, la scolarisation d'un plus grand nombre.",
+	
+	# Description de l'usine
+	"Apparue à la fin du XVIIIe siècle avec la révolution industrielle, l'usine a concentré machines, énergie et main-d'œuvre pour produire en masse à moindre coût. Si le travail des enfants y fut longtemps fréquent, la complexité croissante des machines a peu à peu poussé à instruire davantage les travailleurs, alimentant à la fois la productivité et la montée de l'école.",
+	
+	# Description du gratte-ciel
+	"Émergeant à la fin du XIXe siècle grâce à l'acier, au béton et à l'ascenseur, le gratte-ciel a concentré bureaux, banques et services au cœur des métropoles. Il incarne l'économie tertiaire et urbaine, qui exige des employés mieux formés et stimule la diffusion de l'instruction secondaire et supérieure.",
+	
+	# Description de la tour (data center)
+	"Héritière des grandes infrastructures de communication et de calcul de l'ère numérique, le data center regroupe des milliers de serveurs qui stockent et traitent les données mondiales. Il soutient l'économie numérique, l'IA et les services à distance, tout en reposant sur une main-d'œuvre hautement qualifiée issue de la massification des études.",
+	
+	# Description de la fusée
+	"Issue des avancées scientifiques et industrielles du XXe siècle, la fusée a ouvert l'accès à l'orbite et aux satellites. Ces technologies ont transformé l'économie mondiale (télécommunications, météo, GPS, observation) et illustré la valeur stratégique de la recherche et de l'enseignement scientifique de masse.",
+	
+	# Description de l'école
+	"Longtemps réservée à une minorité, l'école s'est massifiée aux XIXe et XXe siècles avec l'instruction obligatoire. En élevant le niveau général de compétences et d'alphabétisation, elle a soutenu l'innovation, la mobilité sociale et la croissance économique de long terme.",
+	
+	# Description du lycée
+	"Héritier des établissements secondaires réformés aux XIXe et XXe siècles, le lycée a accompagné la massification scolaire en formant des cohortes beaucoup plus larges aux savoirs généraux, techniques et scientifiques. Il prépare une main-d'œuvre qualifiée capable de s'adapter aux mutations économiques et industrielles.",
+	
+	# Description de l'université
+	"Née au Moyen Âge puis largement ouverte au grand public au XXe siècle, l'université réunit enseignement supérieur et recherche. Sa massification a élargi l'accès aux métiers qualifiés, accéléré l'innovation technologique et renforcé la compétitivité des économies modernes."
+]
+### Musique et Bruitages
+@onready var musique: AudioStreamPlayer = $Musique
+@onready var placement_building: AudioStreamPlayer = $PlacementBuilding
+@onready var destruction_building: AudioStreamPlayer = $DestructionBuilding
+@onready var selection_objet: AudioStreamPlayer = $SelectionObjet
+@onready var ouverture_menu: AudioStreamPlayer = $OuvertureMenu
+@onready var menu_slide: AudioStreamPlayer = $MenuSlide
 
 # Nombre de bâtiments actuellement débloqués (1 au début : uniquement la ferme)
 var unlocked_building_count: int = 1
@@ -166,8 +231,38 @@ func _ready() -> void:
 	# Initialiser le verrouillage des bâtiments
 	update_building_unlocks()
 	
+
+	# Initialiser les liens pour ouvrir/fermer la fenetre
+	if fenetre_palier_succes:
+		fenetre_palier_succes.hide()
+		fenetre_palier_succes.close_requested.connect(_on_fermer_palier)
+		
+	if skip_palier_btn:
+		skip_palier_btn.pressed.connect(_on_fermer_palier)
+	
+	# Sous-fenêtres de type Window (Paramètres, Crédits)
+	if fenetre_param and not fenetre_param.close_requested.is_connected(_on_fenetre_param_close_requested):
+		fenetre_param.close_requested.connect(_on_fenetre_param_close_requested)
+	if fenetre_credit and not fenetre_credit.close_requested.is_connected(_on_fenetre_credit_close_requested):
+		fenetre_credit.close_requested.connect(_on_fenetre_credit_close_requested)
+
+	# Sous-fenêtres de type ConfirmationDialog (Quitter, Recommencer)
+	if fenetre_exit and not fenetre_exit.canceled.is_connected(_on_fenetre_exit_canceled):
+		fenetre_exit.canceled.connect(_on_fenetre_exit_canceled)
+	if fenetre_restart and not fenetre_restart.canceled.is_connected(_on_fenetre_restart_canceled):
+		fenetre_restart.canceled.connect(_on_fenetre_restart_canceled)
+
+	# Paramètres
+	if slider_musique:
+		slider_musique.value = 1.0 # Volume max par défaut
+		slider_musique.value_changed.connect(_on_slider_musique_value_changed)
+	
+	if slider_sfx:
+		slider_sfx.value = 1.0
+		slider_sfx.value_changed.connect(_on_slider_sfx_value_changed)
+
+	
 	# Affichage du score d'argent possédé
-	# TESTS
 	show_money()
 	
 	show_science()
@@ -188,6 +283,10 @@ func _ready() -> void:
 	# Affichage de la date initiale (1900/01/01) et lancement du Timer
 	timer_live.text = world_timer.get_formatted_date()
 	world_timer.second_tick.connect(_on_timer_tick)
+	
+	if bouton_info and tutoriel_manager:
+		bouton_info.pressed.connect(tutoriel_manager.demarrer_tutoriel)
+
 
 func _process(_delta: float) -> void:
 	if is_placing:
@@ -332,6 +431,10 @@ func place_building(top_left: Vector2i, footprint: Vector2i) -> void:
 	var building: Building = current_scene_to_place.instantiate() as Building
 	buildings_container.add_child(building)
 	
+	# Lance le SFX de placement
+	if placement_building and placement_building.stream:
+		placement_building.play()
+	
 	# Positionnement au centre des cases
 	var bottom_right_cell = top_left + footprint - Vector2i(1, 1)
 	var center_pos = (sol.map_to_local(top_left) + sol.map_to_local(bottom_right_cell)) / 2.0
@@ -350,9 +453,17 @@ func place_building(top_left: Vector2i, footprint: Vector2i) -> void:
 	# Si Shift n'est pas enfoncé, on quitte le mode placement
 	if not Input.is_key_pressed(KEY_SHIFT):
 		cancel_placement()
+		
+	## Gestion du tutoriel
+	if tutoriel_manager:
+		tutoriel_manager.notifier_batiment_place()
 
 ## Annule le mode placement
 func cancel_placement() -> void:
+	# Eviter l'annulation de placement durant le tuto
+	if tutoriel_manager and tutoriel_manager.placement_force_en_cours():
+		return
+		
 	is_placing = false
 	current_scene_to_place = null
 	preview_sprite.visible = false
@@ -392,6 +503,10 @@ func delete_building(building: Building) -> void:
 	for cell in occupied_cells.keys():
 		if occupied_cells[cell] == building:
 			occupied_cells.erase(cell)
+		
+	# Lance le SFX de destruction	
+	if destruction_building and destruction_building.stream:
+		destruction_building.play()
 			
 	building.queue_free()
 
@@ -405,27 +520,54 @@ func _on_delete_pressed() -> void:
 ### Placement des bâtiments
 ## Par exemple, clic sur le bouton de la ferme dans l'interface
 func _on_ferme_pressed() -> void:
+	# Lance le SFX de placement
+	if selection_objet and selection_objet.stream:
+		selection_objet.play()
 	start_placement(farm_scene)
-	
+	# Gestion du tutoriel : placement obligatoire d'une ferme
+	if tutoriel_manager:
+		tutoriel_manager.notifier_bouton_batiment_clique(ferme_btn)	
+		
 func _on_usine_pressed() -> void:
+	# Lance le SFX de placement
+	if selection_objet and selection_objet.stream:
+		selection_objet.play()
 	start_placement(building_scene)
 
 func _on_gratteciel_pressed() -> void:
+	# Lance le SFX de placement
+	if selection_objet and selection_objet.stream:
+		selection_objet.play()
 	start_placement(building_scene)
 
 func _on_tour_pressed() -> void:
+	# Lance le SFX de placement
+	if selection_objet and selection_objet.stream:
+		selection_objet.play()
 	start_placement(building_scene)
 
 func _on_fusee_pressed() -> void:
+	# Lance le SFX de placement
+	if selection_objet and selection_objet.stream:
+		selection_objet.play()
 	start_placement(building_scene)
 
 func _on_ecole_pressed() -> void:
+	# Lance le SFX de placement
+	if selection_objet and selection_objet.stream:
+		selection_objet.play()
 	start_placement(building_scene)
 
 func _on_lycee_pressed() -> void:
+	# Lance le SFX de placement
+	if selection_objet and selection_objet.stream:
+		selection_objet.play()
 	start_placement(building_scene)
 
 func _on_universite_pressed() -> void:
+	# Lance le SFX de placement
+	if selection_objet and selection_objet.stream:
+		selection_objet.play()
 	start_placement(building_scene)
 
 
@@ -452,17 +594,60 @@ func show_science():
 	science.text = "%d / %d" % [score_science, max_science]
 	
 func add_science(score):
+	# met à jour le score avec la valeur rajoutée
 	score_science += score
+	var palier_atteint: bool = false # pour savoir si on affiche la fenetre ou pas
+	var dernier_batiment_debloque: String = "" # pour stocker le nom du dernier bâtiment
+	var dernier_index_debloque: int = -1 # pour avoir l'index et récupérer la description correspondante
 	
 	# Tant qu'on atteint le palier et qu'il reste des bâtiments à débloquer
 	while score_science >= max_science and unlocked_building_count < building_buttons.size():
 		score_science -= max_science # Réinitialise la jauge tout en reportant le surplus
+		
+		# L'index du bâtiment qui vient d'être débloqué correspond à l'ancien unlocked_building_count
+		var unlocked_index: int = unlocked_building_count
 		unlocked_building_count += 1
 		update_building_unlocks()
+		palier_atteint = true
+		dernier_index_debloque = unlocked_index
+		
+		# Vérification de l'index		
+		if unlocked_index < building_names.size():
+			dernier_batiment_debloque = building_names[unlocked_index] # Mise à jour de la variable avec le nom du batiment qu'on vient de debloquer
+		elif unlocked_index < building_buttons.size() and is_instance_valid(building_buttons[unlocked_index]):
+			dernier_batiment_debloque = building_buttons[unlocked_index].name
 	
 	# Si tous les bâtiments sont débloqués, on bloque la jauge au maximum
 	if unlocked_building_count >= building_buttons.size() and score_science > max_science:
 		score_science = max_science
+	
+	# Si le palier est atteint, on affiche la fenetre de succes
+	if dernier_batiment_debloque != "" and palier_atteint:
+		ouvrir_fenetre_palier(dernier_batiment_debloque, dernier_index_debloque)
+
+func ouvrir_fenetre_palier(nom_batiment: String, index_batiment: int = -1):
+	# Annule tout mode placement/suppression en cours avant la pause
+	cancel_placement()
+	cancel_deletion()
+	
+	# Mise à jour du texte
+	if palier_debloque:
+		palier_debloque.text = "Vous avez débloqué :\n %s \n %d / %d" % [nom_batiment, unlocked_building_count, building_buttons.size()]
+		palier_desc.text = building_descriptions[index_batiment]
+	else:
+		palier_debloque.text = ""
+		palier_desc.text = ""
+	
+	# Pause l'arbre : tous ce qui est lié aux noeuds
+	get_tree().paused = true
+	# Enfin, affiche la fenetre
+	if fenetre_palier_succes:
+		fenetre_palier_succes.popup_centered()
+
+func _on_fermer_palier():
+	if fenetre_palier_succes:
+		fenetre_palier_succes.hide()
+	get_tree().paused = false
 
 ## Active ou désactive l'intéractivité et l'affichage des boutons selon la progression
 func update_building_unlocks() -> void:
@@ -526,6 +711,8 @@ func _on_bouton_innovations_pressed():
 	
 # à modifier pour mon panneau lateral
 func _on_extra_stats_toggle_pressed() -> void:
+	if menu_slide and menu_slide.stream:
+		menu_slide.play()
 	if panneau_gauche.visible:
 		panneau_gauche.hide()
 		extra_stats_toggle_btn.texture_normal = text_plus
@@ -546,19 +733,30 @@ func _on_extra_stats_toggle_pressed() -> void:
 	
 ## Home Menu
 func _on_home_btn_pressed() -> void:
+	# Lance le SFX
+	if ouverture_menu and ouverture_menu.stream:
+		ouverture_menu.play()
 	if fenetre_home.visible:
-		fenetre_home.hide()
+		_fermer_fenetre_home()
 	else:
-		fenetre_home.show()
+		_ouvrir_fenetre_home()
 		
 func _on_fenetre_home_close_requested() -> void:
-	fenetre_home.hide()
+	_fermer_fenetre_home()
 	
 func _on_fenetre_param_close_requested() -> void:
 	fenetre_param.hide()
+	_retour_menu_principal(fenetre_param) # réaffiche le menu principal
 	
 func _on_fenetre_credit_close_requested() -> void:
 	fenetre_credit.hide()
+	_retour_menu_principal(fenetre_credit) # réaffiche le menu principal
+
+func _on_fenetre_exit_canceled() -> void:
+	_retour_menu_principal(fenetre_exit) # réaffiche le menu principal
+
+func _on_fenetre_restart_canceled() -> void:
+	_retour_menu_principal(fenetre_restart) # réaffiche le menu principal
 
 # Bouton Exit du Menu
 func _on_exit_btn_pressed() -> void:
@@ -572,8 +770,8 @@ func _on_fenetre_exit_confirmed():
 	
 # Bouton X du Menu
 func _on_quit_btn_pressed() -> void:
-	fenetre_home.hide()
-
+	_fermer_fenetre_home()
+	
 func _on_restart_btn_pressed() -> void:
 	fenetre_home.hide()
 	fenetre_restart.popup_centered()
@@ -587,7 +785,61 @@ func _on_credits_btn_pressed() -> void:
 	fenetre_home.hide()
 	fenetre_credit.popup_centered()
 	fenetre_credit.visible = true
+
+
+## Ferme une sous-fenêtre du menu et réaffiche le menu principal
+func _retour_menu_principal(sous_fenetre: Node = null) -> void:
+	# si la sous-fenetre est là, on la ferme
+	if sous_fenetre and sous_fenetre.has_method("hide"):
+		sous_fenetre.hide()
+	# sinon on l'affiche
+	_ouvrir_fenetre_home()
+
+## Ouvre le menu principal et met le jeu en pause
+func _ouvrir_fenetre_home() -> void:
+	cancel_placement()
+	cancel_deletion()
+	get_tree().paused = true
+	if fenetre_home:
+		fenetre_home.popup_centered()
+
+## Ferme le menu principal et relance le jeu (sauf si une autre fenêtre de pause est ouverte)
+func _fermer_fenetre_home() -> void:
+	if fenetre_home:
+		fenetre_home.hide()
+	# Sécurité : ne relance le jeu que si la fenêtre de palier n'est pas ouverte
+	var palier_ouvert: bool = fenetre_palier_succes != null and fenetre_palier_succes.visible
+	if not palier_ouvert:
+		get_tree().paused = false
+
+
 	
+func _on_btn_inno_pressed() -> void:
+	fenetre_inno.visible = true;
+
+func _appliquer_volume_bus(nom_bus: String, value: float) -> void:
+	var bus_idx: int = AudioServer.get_bus_index(nom_bus)
+	if bus_idx == -1:
+		push_warning("Bus audio introuvable : " + nom_bus)
+		return
+
+	if value <= 0.001:
+		AudioServer.set_bus_mute(bus_idx, true)
+	else:
+		AudioServer.set_bus_mute(bus_idx, false)
+		AudioServer.set_bus_volume_db(bus_idx, linear_to_db(value))
+
+
+func _on_slider_musique_value_changed(value: float) -> void:
+	_appliquer_volume_bus("Musique", value)
+
+
+func _on_slider_sfx_value_changed(value: float) -> void:
+	for bus_name in ["Regular_SFX", "Loud_SFX"]:
+		_appliquer_volume_bus(bus_name, value)
+	
+	
+
 ## DEBUG TOOLS
 # Augmente l'argent gagné de 1 en appuyant sur la touche espace et l'affiche
 # TESTS
@@ -610,7 +862,3 @@ func d_lose_science():
 	if Input.is_key_pressed(KEY_D):
 		lose_science(1)
 		show_science()
-
-
-func _on_btn_inno_pressed() -> void:
-	fenetre_inno.visible = true;

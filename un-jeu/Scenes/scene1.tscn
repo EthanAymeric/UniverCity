@@ -1782,6 +1782,7 @@ population_manager = NodePath("../PopulationManager")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=553734150]
 position = Vector2(242.33334, 149)
+zoom = Vector2(0.5, 0.5)
 script = ExtResource("8_o5784")
 
 [node name="InnovationsZoom" type="Window" parent="." unique_id=1893392268]

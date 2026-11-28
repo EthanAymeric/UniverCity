@@ -13,7 +13,6 @@
 [ext_resource type="Script" uid="uid://ditmhr1q5h52t" path="res://Scripts/camera.gd" id="8_o5784"]
 [ext_resource type="Texture2D" uid="uid://dngyaeyevjm0g" path="res://Assets/Ressources/fond_batiment.png" id="8_wo1nm"]
 [ext_resource type="Texture2D" uid="uid://ccairb7gx62qf" path="res://Assets/Ressources/Icônes métiers et économie colorées.png" id="9_chwmy"]
-[ext_resource type="Texture2D" uid="uid://coxd30vgn0ih7" path="res://Assets/Batiment/spritesheet_buildings.png" id="9_qrm0x"]
 [ext_resource type="Texture2D" uid="uid://qoil65nt3i5o" path="res://Assets/Ressources/spritesheet_icons.png" id="10_dra8o"]
 [ext_resource type="Texture2D" uid="uid://yjyauga4h3at" path="res://Assets/Boutons/spritesheet_menu_buttons.png" id="11_a66ic"]
 [ext_resource type="Texture2D" uid="uid://bt2xi6vnsbhit" path="res://Assets/spritesheet_batiments.png" id="11_dra8o"]
@@ -1135,9 +1134,6 @@ sources/1 = SubResource("TileSetAtlasSource_1mf5u")
 sources/0 = SubResource("TileSetAtlasSource_s2pjx")
 sources/2 = SubResource("TileSetAtlasSource_81am6")
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_1yvdp"]
-atlas = ExtResource("9_qrm0x")
-
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_2xeq1"]
 texture = ExtResource("6_wo1nm")
 
@@ -1208,10 +1204,6 @@ region = Rect2(0.23991394, 0.007183075, 229.5341, 214.60179)
 atlas = ExtResource("11_dra8o")
 region = Rect2(229.3504, -1.0647964, 224.96777, 221.27295)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_4wnib"]
-atlas = SubResource("AtlasTexture_chwmy")
-region = Rect2(201.29321, 8.883869, 197.7066, 180.00008)
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_beyuu"]
 atlas = ExtResource("11_dra8o")
 region = Rect2(1.1712646, 214.55888, 229.68375, 224.88597)
@@ -1267,37 +1259,6 @@ region = Rect2(1.3602295, 1270.1759, 229.98859, 228.9237)
 [sub_resource type="AtlasTexture" id="AtlasTexture_v2yhw"]
 atlas = ExtResource("11_dra8o")
 region = Rect2(228.59027, 1270.42, 226.27008, 228.69006)
-[sub_resource type="AtlasTexture" id="AtlasTexture_gvcd7"]
-atlas = ExtResource("9_qrm0x")
-region = Rect2(0, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_beyuu"]
-atlas = ExtResource("9_qrm0x")
-region = Rect2(0, 32, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_hoa6g"]
-atlas = ExtResource("9_qrm0x")
-region = Rect2(0, 224, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_c8u50"]
-atlas = ExtResource("9_qrm0x")
-region = Rect2(0, 128, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ahqdf"]
-atlas = ExtResource("9_qrm0x")
-region = Rect2(0, 64, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_0fso4"]
-atlas = ExtResource("9_qrm0x")
-region = Rect2(0, 96, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_w7bhq"]
-atlas = ExtResource("9_qrm0x")
-region = Rect2(0, 160, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_0cvxh"]
-atlas = ExtResource("9_qrm0x")
-region = Rect2(0, 192, 32, 32)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_4fqm2"]
 texture = ExtResource("12_a66ic")
@@ -1406,9 +1367,6 @@ tile_set = SubResource("TileSet_wu2rp")
 
 [node name="PreviewSprite" type="Sprite2D" parent="." unique_id=1296524795]
 visible = false
-texture = SubResource("AtlasTexture_1yvdp")
-hframes = 4
-vframes = 8
 
 [node name="TutorielOverlay" parent="." unique_id=69279774 node_paths=PackedStringArray("game_manager", "camera") instance=ExtResource("7_gvcd7")]
 visible = false
@@ -1556,9 +1514,7 @@ custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 texture_normal = SubResource("AtlasTexture_0bcj2")
-texture_disabled = SubResource("AtlasTexture_4wnib")
-texture_normal = SubResource("AtlasTexture_gvcd7")
-texture_disabled = ExtResource("4_2ni1t")
+texture_disabled = SubResource("AtlasTexture_chwmy")
 ignore_texture_size = true
 stretch_mode = 5
 

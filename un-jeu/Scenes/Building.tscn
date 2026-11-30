@@ -2,10 +2,54 @@
 
 [ext_resource type="Script" uid="uid://dvl48uy3p3ple" path="res://Scripts/building.gd" id="1_bld_script"]
 [ext_resource type="Texture2D" uid="uid://coxd30vgn0ih7" path="res://Assets/Batiment/spritesheet_buildings.png" id="2_1q4et"]
+[ext_resource type="Texture2D" uid="uid://bos5x78p435h2" path="res://Assets/Batiment/chantier_anim.png" id="3_chantier"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_jki4h"]
 atlas = ExtResource("2_1q4et")
 region = Rect2(0, 0, 32, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ch0"]
+atlas = ExtResource("3_chantier")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ch1"]
+atlas = ExtResource("3_chantier")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ch2"]
+atlas = ExtResource("3_chantier")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ch3"]
+atlas = ExtResource("3_chantier")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ch4"]
+atlas = ExtResource("3_chantier")
+region = Rect2(128, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_chantier"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ch0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ch1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ch2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ch3")
+}, {
+"duration": 0.75,
+"texture": SubResource("AtlasTexture_ch4")
+}],
+"loop": false,
+"name": &"construction",
+"speed": 4.0
+}]
 
 [node name="Building" type="Node2D" unique_id=1001849790]
 script = ExtResource("1_bld_script")
@@ -14,3 +58,9 @@ script = ExtResource("1_bld_script")
 texture = SubResource("AtlasTexture_jki4h")
 region_enabled = true
 region_rect = Rect2(0, 224, 32, 32)
+
+[node name="ChantierAnim" type="AnimatedSprite2D" parent="." unique_id=1642081337]
+visible = false
+texture_filter = 1
+sprite_frames = SubResource("SpriteFrames_chantier")
+animation = &"construction"

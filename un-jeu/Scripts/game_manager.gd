@@ -6,6 +6,9 @@ extends Node2D
 @onready var maisons: TileMapLayer = $Maisons
 @onready var buildings_container: Node2D = $Buildings
 @onready var preview_sprite: Sprite2D = $PreviewSprite
+@onready var island_zone: Polygon2D = $IslandZone
+@onready var zone_bloquees: Area2D = $ZonesBlocages
+
 
 ### Bouton de suppression de bâtiments
 @onready var delete_btn: TextureButton = $CanvasLayer/BarreDelete/delete
@@ -367,36 +370,111 @@ func _unhandled_input(event: InputEvent) -> void:
 		population_manager.add_citizens(4)
 
 ## Vérifie si toutes les cases requises sont sur le sol et non occupées
+
+
 func can_place(top_left: Vector2i, footprint: Vector2i) -> bool:
-	# Vérification de l'argent disponible : on ne peut pas placer le batiment si on n'a pas assez de sous :
+	# Vérification de l'argent disponible
 	if score_money < current_building_cost:
 		return false
-	
+
 	for x in range(footprint.x):
 		for y in range(footprint.y):
 			var check_cell = top_left + Vector2i(x, y)
-			
-			# 1. La case doit exister sur le sol (pas dans le vide)
+
+			# 1. La case doit exister sur le sol
 			if sol.get_cell_source_id(check_cell) == -1:
 				return false
-			
+
 			var tiledata = sol.get_cell_tile_data(check_cell)
 			if tiledata == null or tiledata.get_custom_data("interdit"):
 				return false
-			
+
 			if decoration and decoration.get_cell_source_id(check_cell) != -1:
 				var tiledata_route = decoration.get_cell_tile_data(check_cell)
 				if tiledata_route and tiledata_route.get_custom_data("interdit"):
 					return false
-			
-			# 2. La case ne doit pas être déjà occupée par un bâtiment ou une habitation
+
+			# 2. La case ne doit pas être déjà occupée
 			if occupied_cells.has(check_cell):
 				return false
-			
+
 			if maisons and maisons.get_cell_source_id(check_cell) != -1:
 				return false
-				
+
+			# 3. La case doit être à l'intérieur de l'île
+			var cell_position = sol.map_to_local(check_cell)
+			var world_position = sol.to_global(cell_position)
+
+			if not island_zone.is_point_inside(world_position):
+				return false
+
+	# 4. Vérifier les collisions avec les arbres et les rochers
+	var first_cell = sol.to_global(sol.map_to_local(top_left))
+	var last_cell = top_left + footprint - Vector2i.ONE
+	var last_cell_pos = sol.to_global(sol.map_to_local(last_cell))
+
+	var building_rect = Rect2(
+		first_cell - Vector2(16, 16),
+		last_cell_pos - first_cell + Vector2(32, 32)
+	)
+
+	if overlaps_blocking_zone(building_rect):
+		return false
+
 	return true
+
+
+func overlaps_blocking_zone(world_rect: Rect2) -> bool:
+	var zones = zone_bloquees.get_children()
+
+	for zone in zones:
+		if zone is CollisionPolygon2D:
+			var polygon = zone.polygon
+			var global_transform = zone.global_transform
+
+			# Transformer les points du polygone en coordonnées globales
+			var points = PackedVector2Array()
+
+			for point in polygon:
+				points.append(global_transform * point)
+
+			# Vérifier si le rectangle du bâtiment touche le polygone
+			var corners = [
+				world_rect.position,
+				world_rect.position + Vector2(world_rect.size.x, 0),
+				world_rect.position + Vector2(0, world_rect.size.y),
+				world_rect.position + world_rect.size
+			]
+
+			# Un coin du bâtiment dans la zone
+			for corner in corners:
+				if Geometry2D.is_point_in_polygon(corner, points):
+					return true
+
+			# Un sommet de la zone dans le bâtiment
+			for point in points:
+				if world_rect.has_point(point):
+					return true
+
+			# Vérifier les intersections entre les côtés
+			var rect_points = PackedVector2Array([
+				corners[0], corners[1],
+				corners[3], corners[2]
+			])
+
+			for i in range(points.size()):
+				var a = points[i]
+				var b = points[(i + 1) % points.size()]
+
+				for j in range(rect_points.size()):
+					var c = rect_points[j]
+					var d = rect_points[(j + 1) % rect_points.size()]
+
+					if Geometry2D.segment_intersects_segment(a, b, c, d) != null:
+						return true
+
+	return false
+
 
 ## Démarre le mode placement en copiant automatiquement le visuel et la taille de la scène
 func start_placement(scene: PackedScene) -> void:

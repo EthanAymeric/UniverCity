@@ -1,8 +1,12 @@
 [gd_scene format=3 uid="uid://24362q5uq6fd"]
 
 [ext_resource type="PackedScene" uid="uid://csalvi63piyn0" path="res://Scenes/Building.tscn" id="1_1bveb"]
+[ext_resource type="Texture2D" uid="uid://bt2xi6vnsbhit" path="res://Assets/spritesheet_batiments.png" id="2_1yvdp"]
 
 [node name="Building" unique_id=1001849790 instance=ExtResource("1_1bveb")]
 
 [node name="Sprite2D" parent="." index="0" unique_id=107816283]
-region_rect = Rect2(0, 0, 32, 32)
+position = Vector2(-9.536743e-07, 2.3841858e-06)
+scale = Vector2(0.3304348, 0.3271028)
+texture = ExtResource("2_1yvdp")
+region_rect = Rect2(0, 0, 230.93198, 214.52)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bp037xamfkvjj"
-path="res://.godot/imported/spritesheet (14).png-0eee4cce0edcb8bdea04f256a8cdcd2f.ctex"
+uid="uid://71bw72jjaif"
+path="res://.godot/imported/fleche_tutoriel.png-06515cd277758017bdb49d5087511403.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/spritesheet (14).png"
-dest_files=["res://.godot/imported/spritesheet (14).png-0eee4cce0edcb8bdea04f256a8cdcd2f.ctex"]
+source_file="res://Assets/Tuto/fleche_tutoriel.png"
+dest_files=["res://.godot/imported/fleche_tutoriel.png-06515cd277758017bdb49d5087511403.ctex"]
 
 [params]
 

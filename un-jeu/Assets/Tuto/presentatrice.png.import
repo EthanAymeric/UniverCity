@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://djfkjx3xxf32c"
-path="res://.godot/imported/spritesheet_boutons_lissee_transparente.png-27adf26b8b3337127c14209ac420e105.ctex"
+uid="uid://dg07vwa6rgijr"
+path="res://.godot/imported/presentatrice.png-362b70419f082f1e8be6b7dbe91bbd77.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Boutons/spritesheet_boutons_lissee_transparente.png"
-dest_files=["res://.godot/imported/spritesheet_boutons_lissee_transparente.png-27adf26b8b3337127c14209ac420e105.ctex"]
+source_file="res://Assets/Tuto/presentatrice.png"
+dest_files=["res://.godot/imported/presentatrice.png-362b70419f082f1e8be6b7dbe91bbd77.ctex"]
 
 [params]
 

@@ -46,7 +46,7 @@ animations = [{
 "duration": 0.75,
 "texture": SubResource("AtlasTexture_ch4")
 }],
-"loop": false,
+"loop": 0,
 "name": &"construction",
 "speed": 4.0
 }]
@@ -55,6 +55,7 @@ animations = [{
 script = ExtResource("1_bld_script")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=107816283]
+visible = false
 texture = SubResource("AtlasTexture_jki4h")
 region_enabled = true
 region_rect = Rect2(0, 224, 32, 32)

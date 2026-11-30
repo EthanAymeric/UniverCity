@@ -101,6 +101,12 @@ extends Node2D
 @onready var palier_debloque: Label = $FenetrePalierSucces/PalierDebloque
 @onready var palier_desc: Label = $FenetrePalierSucces/PalierDesc
 
+# Gestion des jauges
+@onready var cadenas_tech: TextureRect = $CanvasLayer/CadenasTech
+@onready var cadenas_inge: TextureRect = $CanvasLayer/CadenasInge
+@onready var pic_tech: TextureRect = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/picTech
+@onready var pic_inge: TextureRect = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/picInge
+
 ## Infos sur les bâtiments : ATTENTION A BIEN LES GARDER DANS LE MEME ORDRE 
 ## ENTRE BUILDING_BUTTONS ET BUILDING_NAMES
 # Liste ordonnée de tous les boutons de bâtiments
@@ -588,7 +594,6 @@ func delete_building(building: Building) -> void:
 			
 	building.queue_free()
 
-
 func _on_delete_pressed() -> void:
 	if is_deleting:
 		cancel_deletion()
@@ -940,3 +945,12 @@ func d_lose_science():
 	if Input.is_key_pressed(KEY_D):
 		lose_science(1)
 		show_science()
+		
+func deverouiller_tech():
+	cadenas_tech.visible = false
+	pic_tech.modulate = Color.WHITE
+	
+func deverouiller_inge():
+	cadenas_inge.visible = false
+	pic_inge.modulate = Color.WHITE
+	

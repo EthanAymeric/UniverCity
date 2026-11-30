@@ -26,6 +26,7 @@
 [ext_resource type="Texture2D" uid="uid://swvkua4e8j10" path="res://Assets/Ressources/fond_menu.png" id="18_ust72"]
 [ext_resource type="Texture2D" uid="uid://i4p06vikntgp" path="res://Assets/Ressources/menu_word.png" id="19_4fqm2"]
 [ext_resource type="Texture2D" uid="uid://djfkjx3xxf32c" path="res://Assets/Boutons/spritesheet_buttons.png" id="19_6cohq"]
+[ext_resource type="Texture2D" uid="uid://vbs3r1n4rtt0" path="res://Assets/Ressources/cadenas.png" id="21_beyuu"]
 [ext_resource type="AudioStream" uid="uid://crwvcupdnms8q" path="res://Assets/Musique/ambient_music.mp3" id="25_6cohq"]
 [ext_resource type="AudioStream" uid="uid://cd2phsxjqtod2" path="res://Assets/SFX/place_building.mp3" id="26_0xbhd"]
 [ext_resource type="AudioStream" uid="uid://desf52vnsdu8o" path="res://Assets/SFX/destroy_building.mp3" id="27_bqfsd"]
@@ -1343,6 +1344,9 @@ region = Rect2(1131.4056, -6.7658443, 1133.4669, 1135.7664)
 atlas = ExtResource("19_6cohq")
 region = Rect2(2262.783, 0, 1131.8167, 1129.7698)
 
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_hoa6g"]
+load_path = "res://.godot/imported/cadenas.png-141923e22a7cfeea8b948b5afabcd2d8.ctex"
+
 [sub_resource type="Theme" id="Theme_n1oij"]
 default_font_size = 20
 
@@ -1366,6 +1370,10 @@ atlas = ExtResource("11_a66ic")
 region = Rect2(0, 0, 641.56366, 143.00992)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_461wq"]
+atlas = ExtResource("19_6cohq")
+region = Rect2(3562.2993, 103.78076, 783.3174, 928.1487)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_deps0"]
 atlas = ExtResource("19_6cohq")
 region = Rect2(3562.2993, 103.78076, 783.3174, 928.1487)
 
@@ -1558,7 +1566,7 @@ theme_override_constants/separation = 20
 layout_mode = 2
 alignment = 1
 
-[node name="TextureRect" type="TextureRect" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer" unique_id=1100529108]
+[node name="picOuvrier" type="TextureRect" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer" unique_id=1100529108]
 custom_minimum_size = Vector2(100, 100)
 custom_maximum_size = Vector2(40, 40)
 layout_mode = 2
@@ -1590,7 +1598,8 @@ layout_mode = 2
 theme_override_constants/separation = 4
 alignment = 1
 
-[node name="TextureRect" type="TextureRect" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2" unique_id=2065942536]
+[node name="picTech" type="TextureRect" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2" unique_id=2065942536]
+modulate = Color(0.2280692, 0.23143809, 0.23143809, 1)
 custom_maximum_size = Vector2(40, 40)
 layout_mode = 2
 texture = SubResource("AtlasTexture_ejaxs")
@@ -1607,7 +1616,6 @@ size_flags_vertical = 4
 size_flags_stretch_ratio = 0.83
 theme_override_styles/background = SubResource("StyleBoxFlat_deps0")
 theme_override_styles/fill = SubResource("StyleBoxFlat_0fso4")
-value = 50.0
 
 [node name="BarreActuelTech" type="ProgressBar" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer" unique_id=1301771924]
 custom_minimum_size = Vector2(170, 20)
@@ -1616,14 +1624,14 @@ size_flags_vertical = 4
 size_flags_stretch_ratio = 0.83
 theme_override_styles/background = SubResource("StyleBoxFlat_deps0")
 theme_override_styles/fill = SubResource("StyleBoxFlat_0fso4")
-value = 50.0
 
 [node name="HBoxContainer3" type="HBoxContainer" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges" unique_id=1126548137]
 layout_mode = 2
 theme_override_constants/separation = 4
 alignment = 1
 
-[node name="TextureRect" type="TextureRect" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3" unique_id=348492994]
+[node name="picInge" type="TextureRect" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3" unique_id=348492994]
+modulate = Color(0.2280692, 0.23143809, 0.23143809, 1)
 custom_maximum_size = Vector2(40, 40)
 layout_mode = 2
 texture = SubResource("AtlasTexture_dllfk")
@@ -1638,7 +1646,6 @@ size_flags_vertical = 4
 size_flags_stretch_ratio = 0.83
 theme_override_styles/background = SubResource("StyleBoxFlat_xna76")
 theme_override_styles/fill = SubResource("StyleBoxFlat_wu2rp")
-value = 50.0
 
 [node name="BarreActuelInge" type="ProgressBar" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer" unique_id=1589423720]
 custom_minimum_size = Vector2(170, 20)
@@ -1916,6 +1923,22 @@ texture_normal = SubResource("AtlasTexture_jtfvw")
 ignore_texture_size = true
 stretch_mode = 5
 
+[node name="CadenasTech" type="TextureRect" parent="CanvasLayer" unique_id=1308131248]
+custom_maximum_size = Vector2(25, 30)
+offset_left = 126.0
+offset_top = 427.0
+offset_right = 151.0
+offset_bottom = 457.0
+texture = ExtResource("21_beyuu")
+
+[node name="CadenasInge" type="TextureRect" parent="CanvasLayer" unique_id=598594251]
+custom_maximum_size = Vector2(25, 30)
+offset_left = 127.0
+offset_top = 496.0
+offset_right = 152.0
+offset_bottom = 526.0
+texture = SubResource("CompressedTexture2D_hoa6g")
+
 [node name="WorldTimer" type="Timer" parent="." unique_id=573023174]
 autostart = true
 script = ExtResource("7_cx2iu")
@@ -1953,7 +1976,7 @@ process_mode = 3
 oversampling_override = 1.0
 title = "Confirmation"
 initial_position = 1
-size = Vector2i(300, 90)
+size = Vector2i(298, 100)
 ok_button_text = "Oui"
 dialog_text = "Voulez-vous vraiment quitter le jeu ?"
 cancel_button_text = "Annuler"
@@ -1964,6 +1987,7 @@ oversampling_override = 1.0
 title = "Menu"
 initial_position = 1
 size = Vector2i(1000, 500)
+visible = false
 borderless = true
 theme = SubResource("Theme_n1oij")
 
@@ -2043,38 +2067,67 @@ stretch_mode = 5
 process_mode = 3
 oversampling_override = 1.0
 initial_position = 1
-size = Vector2i(750, 450)
+size = Vector2i(500, 250)
 visible = false
 
+[node name="QuitBtn" type="TextureButton" parent="FenetreParam" unique_id=899630744]
+custom_maximum_size = Vector2(400, 400)
+anchors_preset = -1
+anchor_left = 17.015001
+anchor_top = -3.5180001
+anchor_right = 17.015001
+anchor_bottom = -3.5180001
+offset_left = -12435.251
+offset_top = 1280.1001
+offset_right = -12035.251
+offset_bottom = 1680.1001
+scale = Vector2(0.2, 0.2)
+mouse_default_cursor_shape = 2
+texture_normal = SubResource("AtlasTexture_deps0")
+stretch_mode = 5
+
+[node name="FondMenu" type="TextureRect" parent="FenetreParam" unique_id=1170166745]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -585.0
+offset_top = -315.0
+offset_right = 585.0
+offset_bottom = 315.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("18_ust72")
+stretch_mode = 5
+
 [node name="SliderMusique" type="HSlider" parent="FenetreParam" unique_id=130373228]
-offset_left = 113.0
-offset_top = 84.0
-offset_right = 363.0
-offset_bottom = 100.0
+offset_left = 175.0
+offset_top = 88.0
+offset_right = 425.0
+offset_bottom = 104.0
 max_value = 1.0
 step = 0.05
 
 [node name="SliderSFX" type="HSlider" parent="FenetreParam" unique_id=66436941]
-offset_left = 113.0
-offset_top = 126.0
-offset_right = 363.0
-offset_bottom = 142.0
+offset_left = 178.0
+offset_top = 154.0
+offset_right = 428.0
+offset_bottom = 170.0
 max_value = 1.0
 step = 0.05
 value = 1.0
 
 [node name="TextMusique" type="Label" parent="FenetreParam" unique_id=749405995]
-offset_left = 20.0
-offset_top = 81.0
-offset_right = 87.0
-offset_bottom = 104.0
+offset_left = 52.0
+offset_top = 84.0
+offset_right = 119.0
+offset_bottom = 107.0
 text = "Musique"
 
 [node name="TextSFX" type="Label" parent="FenetreParam" unique_id=1446567235]
-offset_left = 32.0
-offset_top = 120.0
-offset_right = 72.0
-offset_bottom = 143.0
+offset_left = 66.0
+offset_top = 152.0
+offset_right = 106.0
+offset_bottom = 175.0
 text = "SFX"
 horizontal_alignment = 1
 

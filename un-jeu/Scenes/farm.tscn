@@ -6,7 +6,8 @@
 [node name="Building" unique_id=1001849790 instance=ExtResource("1_1bveb")]
 
 [node name="Sprite2D" parent="." index="0" unique_id=107816283]
+visible = true
 position = Vector2(-9.536743e-07, 2.3841858e-06)
-scale = Vector2(0.3304348, 0.3271028)
+scale = Vector2(0.35, 0.347)
 texture = ExtResource("2_1yvdp")
 region_rect = Rect2(0, 0, 230.93198, 214.52)

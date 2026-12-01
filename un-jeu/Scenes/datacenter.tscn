@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://dm2cdpwiwwl6a"]
+
+[ext_resource type="Script" uid="uid://dvl48uy3p3ple" path="res://Scripts/building.gd" id="1_62ue7"]
+[ext_resource type="Texture2D" uid="uid://bt2xi6vnsbhit" path="res://Assets/spritesheet_batiments.png" id="2_k5nji"]
+
+[node name="datacenter" type="Node2D" unique_id=1660422967]
+script = ExtResource("1_62ue7")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1626118920]
+scale = Vector2(0.35, 0.35)
+texture = ExtResource("2_k5nji")
+region_enabled = true
+region_rect = Rect2(0, 856.2739, 224.5, 195.75)
+script = ExtResource("1_62ue7")

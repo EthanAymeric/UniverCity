@@ -69,6 +69,15 @@ extends Node2D
 ## Scène de bâtiment par défaut
 @export var building_scene: PackedScene = preload("res://Scenes/Building.tscn")
 const FARM_SCENE_PATH := "res://Scenes/farm.tscn"
+@export var farm_scene: PackedScene = preload("res://Scenes/farm.tscn")
+@export var usine_scene: PackedScene = preload("res://Scenes/usine.tscn")
+@export var bureaux_scene: PackedScene = preload("res://Scenes/bureaux.tscn")
+@export var datacenter_scene: PackedScene = preload("res://Scenes/datacenter.tscn")
+@export var fusee_scene: PackedScene = preload("res://Scenes/fusee.tscn")
+
+@export var ecole_scene: PackedScene = preload("res://Scenes/ecole.tscn")
+@export var lycee_scene: PackedScene = preload("res://Scenes/lycee.tscn")
+@export var universite_scene: PackedScene = preload("res://Scenes/universite.tscn")
 
 
 ## Fenêtre Quitter
@@ -632,43 +641,43 @@ func _on_usine_pressed() -> void:
 	# Lance le SFX de placement
 	if selection_objet and selection_objet.stream:
 		selection_objet.play()
-	start_placement(building_scene)
+	start_placement(usine_scene)
 
 func _on_gratteciel_pressed() -> void:
 	# Lance le SFX de placement
 	if selection_objet and selection_objet.stream:
 		selection_objet.play()
-	start_placement(building_scene)
+	start_placement(bureaux_scene)
 
 func _on_tour_pressed() -> void:
 	# Lance le SFX de placement
 	if selection_objet and selection_objet.stream:
 		selection_objet.play()
-	start_placement(building_scene)
+	start_placement(datacenter_scene)
 
 func _on_fusee_pressed() -> void:
 	# Lance le SFX de placement
 	if selection_objet and selection_objet.stream:
 		selection_objet.play()
-	start_placement(building_scene)
+	start_placement(fusee_scene)
 
 func _on_ecole_pressed() -> void:
 	# Lance le SFX de placement
 	if selection_objet and selection_objet.stream:
 		selection_objet.play()
-	start_placement(building_scene)
+	start_placement(ecole_scene)
 
 func _on_lycee_pressed() -> void:
 	# Lance le SFX de placement
 	if selection_objet and selection_objet.stream:
 		selection_objet.play()
-	start_placement(building_scene)
+	start_placement(lycee_scene)
 
 func _on_universite_pressed() -> void:
 	# Lance le SFX de placement
 	if selection_objet and selection_objet.stream:
 		selection_objet.play()
-	start_placement(building_scene)
+	start_placement(universite_scene)
 
 
 ### Gestion/Affichage de l'argent gagné

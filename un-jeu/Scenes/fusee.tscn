@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://bnhtytsre1jm7"]
+
+[ext_resource type="Texture2D" uid="uid://bt2xi6vnsbhit" path="res://Assets/spritesheet_batiments.png" id="1_nqbkd"]
+[ext_resource type="Script" uid="uid://dvl48uy3p3ple" path="res://Scripts/building.gd" id="1_px3en"]
+
+[node name="fusee" type="Node2D" unique_id=470288870]
+script = ExtResource("1_px3en")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=169095732]
+scale = Vector2(0.35, 0.35)
+texture = ExtResource("1_nqbkd")
+region_enabled = true
+region_rect = Rect2(0, 445.75, 226.75, 204.75)
+script = ExtResource("1_px3en")

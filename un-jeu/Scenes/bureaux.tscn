@@ -8,6 +8,7 @@ position = Vector2(-2, 2)
 script = ExtResource("1_v72md")
 building_cost = 500
 science_production = 0
+money_production = 20
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=259565930]
 scale = Vector2(0.35, 0.35)

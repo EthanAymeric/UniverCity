@@ -7,6 +7,7 @@ extends Node2D
 ## Attributs propres au bâtiment
 @export var building_cost: int = 100
 @export var science_production: int = 10
+@export var money_production: int = 10
 
 
 @onready var sprite: Sprite2D = $Sprite2D

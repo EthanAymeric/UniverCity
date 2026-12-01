@@ -190,7 +190,7 @@ var building_descriptions: Array[String] = [
 @onready var menu_slide: AudioStreamPlayer = $MenuSlide
 
 # Nombre de bâtiments actuellement débloqués (1 au début : uniquement la ferme)
-var unlocked_building_count: int = 8
+var unlocked_building_count: int = 1
 
 ## Textures
 # Boutons pour les extra stats
@@ -784,16 +784,22 @@ func _on_timer_tick(formatted_time: String) -> void:
 	# 2. Calcule la science en interrogeant chaque bâtiment unique
 	var unique_buildings = []
 	var science_gain = 0
+	var money_gain = 0
 	
 	for cell in occupied_cells:
 		var bld = occupied_cells[cell]
 		if is_instance_valid(bld) and not unique_buildings.has(bld):
 			unique_buildings.append(bld)
 			science_gain += bld.science_production # Utilise la production propre du bâtiment
+			money_gain += bld.money_production # Utilise la production propre du bâtiment
 
 	if science_gain > 0:
 		add_science(science_gain)
 		show_science()
+		
+	if money_gain > 0:
+		add_money(money_gain)
+		show_money()
 
 ## Boutons d'affichage
 # Fermeture de la fenêtre des routes des innovations quand on clique sur la croix

@@ -306,8 +306,7 @@ func _ready() -> void:
 		bouton_info.pressed.connect(tutoriel_manager.demarrer_tutoriel)
 
 	for i in range(building_buttons.size()):
-		building_buttons[i].mouse_entered.connect(afficher_info.bind(i))
-		building_buttons[i].mouse_exited.connect(cacher_info)
+		building_buttons[i].gui_input.connect(_on_building_gui_input.bind(i))
 
 func _process(_delta: float) -> void:
 	if is_placing:
@@ -1019,3 +1018,11 @@ func afficher_info(index: int):
 
 func cacher_info():
 	info_batiment.visible = false
+	
+func _on_building_gui_input(event: InputEvent, index: int):
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+			if info_batiment.visible and info_batiment.texture == images_infos[index]:
+				cacher_info()
+			else:
+				afficher_info(index)

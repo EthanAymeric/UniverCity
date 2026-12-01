@@ -5,6 +5,8 @@
 
 [node name="datacenter" type="Node2D" unique_id=1660422967]
 script = ExtResource("1_62ue7")
+building_cost = 1000
+science_production = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1626118920]
 scale = Vector2(0.35, 0.35)
@@ -12,3 +14,5 @@ texture = ExtResource("2_k5nji")
 region_enabled = true
 region_rect = Rect2(0, 856.2739, 224.5, 195.75)
 script = ExtResource("1_62ue7")
+building_cost = 500
+science_production = 0

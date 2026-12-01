@@ -8,6 +8,7 @@ extends Node2D
 @export var building_cost: int = 100
 @export var science_production: int = 10
 
+
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var chantier_anim: AnimatedSprite2D = $ChantierAnim
 

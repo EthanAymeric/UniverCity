@@ -190,7 +190,7 @@ var building_descriptions: Array[String] = [
 @onready var menu_slide: AudioStreamPlayer = $MenuSlide
 
 # Nombre de bâtiments actuellement débloqués (1 au début : uniquement la ferme)
-var unlocked_building_count: int = 1
+var unlocked_building_count: int = 8
 
 ## Textures
 # Boutons pour les extra stats
@@ -794,7 +794,6 @@ func _on_timer_tick(formatted_time: String) -> void:
 	if science_gain > 0:
 		add_science(science_gain)
 		show_science()
-
 
 ## Boutons d'affichage
 # Fermeture de la fenêtre des routes des innovations quand on clique sur la croix

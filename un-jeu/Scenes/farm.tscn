@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://bt2xi6vnsbhit" path="res://Assets/spritesheet_batiments.png" id="2_1yvdp"]
 
 [node name="Building" unique_id=1001849790 instance=ExtResource("1_1bveb")]
+science_production = 0
 
 [node name="Sprite2D" parent="." index="0" unique_id=107816283]
 visible = true

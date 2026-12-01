@@ -1981,6 +1981,7 @@ offset_bottom = 526.0
 texture = SubResource("CompressedTexture2D_hoa6g")
 
 [node name="InfoAchatBatiment" type="TextureRect" parent="CanvasLayer" unique_id=340964515]
+visible = false
 custom_maximum_size = Vector2(150, 200)
 offset_left = 519.0
 offset_top = 384.0

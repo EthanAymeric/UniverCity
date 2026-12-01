@@ -68,7 +68,7 @@ extends Node2D
 
 ## Scène de bâtiment par défaut
 @export var building_scene: PackedScene = preload("res://Scenes/Building.tscn")
-@export var farm_scene: PackedScene = preload("res://Scenes/farm.tscn")
+const FARM_SCENE_PATH := "res://Scenes/farm.tscn"
 
 
 ## Fenêtre Quitter
@@ -496,6 +496,9 @@ func overlaps_blocking_zone(world_rect: Rect2) -> bool:
 
 ## Démarre le mode placement en copiant automatiquement le visuel et la taille de la scène
 func start_placement(scene: PackedScene) -> void:
+	if scene == null:
+		push_error("ERREUR : scene est null dans start_placement()")
+		return
 	cancel_deletion()
 	current_scene_to_place = scene
 	is_placing = true
@@ -615,10 +618,13 @@ func _on_delete_pressed() -> void:
 ### Placement des bâtiments
 ## Par exemple, clic sur le bouton de la ferme dans l'interface
 func _on_ferme_pressed() -> void:
+	var resource = ResourceLoader.load(FARM_SCENE_PATH)
+	var scene := resource as PackedScene
 	# Lance le SFX de placement
 	if selection_objet and selection_objet.stream:
 		selection_objet.play()
-	start_placement(farm_scene)
+	#start_placement(farm_scene)
+	start_placement(scene)
 	# Gestion du tutoriel : placement obligatoire d'une ferme
 	if tutoriel_manager:
 		tutoriel_manager.notifier_bouton_batiment_clique(ferme_btn)	
@@ -748,6 +754,15 @@ func _on_fermer_palier():
 func update_building_unlocks() -> void:
 	for i in range(building_buttons.size()):
 		var btn = building_buttons[i]
+		var unlocked = i < unlocked_building_count
+
+		btn.disabled = not unlocked
+
+		# Désactive complètement les interactions souris si verrouillé
+		if unlocked:
+			btn.mouse_filter = Control.MOUSE_FILTER_STOP
+		else:
+			btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if i < unlocked_building_count:
 			btn.disabled = false  # Débloqué : cliquable et affichage normal
 		else:
@@ -970,8 +985,6 @@ func deverouiller_inge():
 	cadenas_inge.visible = false
 	pic_inge.modulate = Color.WHITE
 	
-
-
 func _on_barre_besoin_non_qualifie_mouse_entered() -> void:
 	barre_besoin_ouvrier.tooltip_text = "Besoin Ouvriers"
 
@@ -996,9 +1009,13 @@ func _on_barre_actuel_inge_mouse_entered() -> void:
 	barre_actuel_inge.tooltip_text = "Actuel Ingénieurs"
 	
 func afficher_info(index: int):
+	# Ne rien afficher si le bâtiment est verrouillé
+	if index >= unlocked_building_count:
+		return
+
 	info_batiment.texture = images_infos[index]
 	info_batiment.visible = true
-	info_batiment.position.x = 519 + 68*index
+	info_batiment.position.x = 519 + 68 * index
 
 func cacher_info():
 	info_batiment.visible = false

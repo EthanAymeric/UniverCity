@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://debvdbt0ks0ak" path="res://Assets/ville.png" id="2_1mf5u"]
 [ext_resource type="Texture2D" uid="uid://cefnwjji587dh" path="res://Assets/ferme.png" id="2_2xbvg"]
 [ext_resource type="Texture2D" uid="uid://dhqjqkcgq3wn1" path="res://Assets/sol1.jpeg" id="2_beyuu"]
+[ext_resource type="Texture2D" uid="uid://bx0pe7bxhs6nh" path="res://Assets/Batiment/spritesheet_achat_bat.png" id="2_hoa6g"]
 [ext_resource type="Script" uid="uid://dcd2jcyacuewb" path="res://Scenes/island_zone.gd" id="3_hoa6g"]
 [ext_resource type="Texture2D" uid="uid://nqt2of0kisw" path="res://Assets/Batiment/fermeLock.png" id="4_2ni1t"]
 [ext_resource type="Texture2D" uid="uid://mrpxqe3rcaa7" path="res://Assets/batiment.png" id="4_2nq82"]
@@ -33,6 +34,41 @@
 [ext_resource type="AudioStream" uid="uid://dy0363to1pfjr" path="res://Assets/SFX/object_select.mp3" id="28_bqfsd"]
 [ext_resource type="AudioStream" uid="uid://bxe7vjnjc40s" path="res://Assets/SFX/open_menu.mp3" id="29_kfamv"]
 [ext_resource type="AudioStream" uid="uid://dniu3tgvdqdii" path="res://Assets/SFX/menu_slide.mp3" id="30_kxahm"]
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_c8u50"]
+load_path = "res://.godot/imported/spritesheet_achat_bat.png-6fb6e7fdb11424c96aae206e6493391f.ctex"
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g0o2o"]
+atlas = SubResource("CompressedTexture2D_c8u50")
+region = Rect2(0, 0, 322.2727, 481.16174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7xtfq"]
+atlas = ExtResource("2_hoa6g")
+region = Rect2(319.5492, 0, 322.2727, 481.16174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kwnha"]
+atlas = ExtResource("2_hoa6g")
+region = Rect2(968.39905, -0.34648132, 322.2727, 481.16174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ol0ot"]
+atlas = ExtResource("2_hoa6g")
+region = Rect2(322.1892, 482.15637, 322.2727, 481.16174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5nlvp"]
+atlas = ExtResource("2_hoa6g")
+region = Rect2(968.67285, 480.88232, 322.2727, 481.16174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n257f"]
+atlas = ExtResource("2_hoa6g")
+region = Rect2(645.9774, 0, 322.2727, 481.16174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rox53"]
+atlas = ExtResource("2_hoa6g")
+region = Rect2(1.8896484, 480.95602, 322.2727, 481.16174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t8xje"]
+atlas = ExtResource("2_hoa6g")
+region = Rect2(645.1652, 482.32178, 322.2727, 481.16174)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_sdcb8"]
 texture = ExtResource("2_1mf5u")
@@ -1347,6 +1383,10 @@ region = Rect2(2262.783, 0, 1131.8167, 1129.7698)
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_hoa6g"]
 load_path = "res://.godot/imported/cadenas.png-141923e22a7cfeea8b948b5afabcd2d8.ctex"
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_aylt2"]
+atlas = ExtResource("2_hoa6g")
+region = Rect2(0, 0, 320.17493, 482.4604)
+
 [sub_resource type="Theme" id="Theme_n1oij"]
 default_font_size = 20
 
@@ -1383,6 +1423,7 @@ load_path = "res://.godot/imported/fond_menu.png-8685cffa89f96326f4b4d03c43f3232
 [node name="Node2D" type="Node2D" unique_id=1112657240]
 scale = Vector2(1.5, 1.5)
 script = ExtResource("1_gm_script")
+images_infos = Array[Texture2D]([SubResource("AtlasTexture_g0o2o"), SubResource("AtlasTexture_7xtfq"), SubResource("AtlasTexture_kwnha"), SubResource("AtlasTexture_ol0ot"), SubResource("AtlasTexture_5nlvp"), SubResource("AtlasTexture_n257f"), SubResource("AtlasTexture_rox53"), SubResource("AtlasTexture_t8xje")])
 
 [node name="ZonesBlocages" type="Area2D" parent="." unique_id=1062239833]
 scale = Vector2(1.0000001, 1)
@@ -1939,6 +1980,15 @@ offset_right = 152.0
 offset_bottom = 526.0
 texture = SubResource("CompressedTexture2D_hoa6g")
 
+[node name="InfoAchatBatiment" type="TextureRect" parent="CanvasLayer" unique_id=340964515]
+custom_maximum_size = Vector2(150, 200)
+offset_left = 519.0
+offset_top = 384.0
+offset_right = 669.0
+offset_bottom = 584.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_aylt2")
+
 [node name="WorldTimer" type="Timer" parent="." unique_id=573023174]
 autostart = true
 script = ExtResource("7_cx2iu")
@@ -2229,6 +2279,12 @@ stream = ExtResource("30_kxahm")
 bus = &"Loud_SFX"
 
 [connection signal="pressed" from="CanvasLayer/PanneauGauche/VBoxContainer/BoutonInnovations" to="." method="_on_btn_inno_pressed"]
+[connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreBesoinNonQualifie" to="." method="_on_barre_besoin_non_qualifie_mouse_entered"]
+[connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreActuelNonQualifie" to="." method="_on_barre_actuel_non_qualifie_mouse_entered"]
+[connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer/BarreBesoinTech" to="." method="_on_barre_besoin_tech_mouse_entered"]
+[connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer/BarreActuelTech" to="." method="_on_barre_actuel_tech_mouse_entered"]
+[connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer/BarreBesoinInge" to="." method="_on_barre_besoin_inge_mouse_entered"]
+[connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer/BarreActuelInge" to="." method="_on_barre_actuel_inge_mouse_entered"]
 [connection signal="pressed" from="CanvasLayer/BarreBatiment/HBoxContainer/Ferme" to="." method="_on_ferme_pressed"]
 [connection signal="pressed" from="CanvasLayer/BarreBatiment/HBoxContainer/Usine" to="." method="_on_usine_pressed"]
 [connection signal="pressed" from="CanvasLayer/BarreBatiment/HBoxContainer/Gratte-ciel" to="." method="_on_gratteciel_pressed"]

@@ -21,6 +21,8 @@ extends Node2D
 @onready var ecole_btn: TextureButton = $CanvasLayer/BarreBatiment/HBoxContainer/Ecole
 @onready var lycee_btn: TextureButton = $CanvasLayer/BarreBatiment/HBoxContainer/Lycee
 @onready var universite_btn: TextureButton = $CanvasLayer/BarreBatiment/HBoxContainer/Universite
+@onready var info_batiment = $CanvasLayer/InfoAchatBatiment
+@export var images_infos: Array[Texture2D]
 
 # Bouton pour afficher la route des innovations
 @onready var bouton_innovations: TextureButton = $CanvasLayer/PanneauGauche/VBoxContainer/BoutonInnovations
@@ -106,6 +108,13 @@ extends Node2D
 @onready var cadenas_inge: TextureRect = $CanvasLayer/CadenasInge
 @onready var pic_tech: TextureRect = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/picTech
 @onready var pic_inge: TextureRect = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/picInge
+@onready var barre_besoin_ouvrier : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreBesoinNonQualifie
+@onready var barre_actuel_ouvrier : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreActuelNonQualifie
+@onready var barre_besoin_tech : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer/BarreBesoinTech
+@onready var barre_actuel_tech : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer/BarreActuelTech
+@onready var barre_besoin_inge : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer/BarreBesoinInge
+@onready var barre_actuel_inge : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer/BarreActuelInge
+
 
 ## Infos sur les bâtiments : ATTENTION A BIEN LES GARDER DANS LE MEME ORDRE 
 ## ENTRE BUILDING_BUTTONS ET BUILDING_NAMES
@@ -296,6 +305,9 @@ func _ready() -> void:
 	if bouton_info and tutoriel_manager:
 		bouton_info.pressed.connect(tutoriel_manager.demarrer_tutoriel)
 
+	for i in range(building_buttons.size()):
+		building_buttons[i].mouse_entered.connect(afficher_info.bind(i))
+		building_buttons[i].mouse_exited.connect(cacher_info)
 
 func _process(_delta: float) -> void:
 	if is_placing:
@@ -804,6 +816,8 @@ func _on_extra_stats_toggle_pressed() -> void:
 		#panel_population.position = Vector2(600,2);
 		bouton_home.visible = false;
 		bouton_info.visible = false;
+		cadenas_tech.visible = false;
+		cadenas_inge.visible = false;
 		
 	else:
 		panneau_gauche.show()
@@ -813,6 +827,8 @@ func _on_extra_stats_toggle_pressed() -> void:
 		#panel_population.position = position_population; 
 		bouton_home.visible = true;
 		bouton_info.visible = true;
+		cadenas_tech.visible = true;
+		cadenas_inge.visible = true;
 	
 ## Home Menu
 func _on_home_btn_pressed() -> void:
@@ -954,3 +970,35 @@ func deverouiller_inge():
 	cadenas_inge.visible = false
 	pic_inge.modulate = Color.WHITE
 	
+
+
+func _on_barre_besoin_non_qualifie_mouse_entered() -> void:
+	barre_besoin_ouvrier.tooltip_text = "Besoin Ouvriers"
+
+
+func _on_barre_actuel_non_qualifie_mouse_entered() -> void:
+	barre_actuel_ouvrier.tooltip_text = "Actuel Ouvriers"
+
+
+func _on_barre_besoin_tech_mouse_entered() -> void:
+	barre_besoin_tech.tooltip_text = "Besoin Techniciens"
+
+
+func _on_barre_actuel_tech_mouse_entered() -> void:
+	barre_actuel_tech.tooltip_text = "Actuel Techniciens"
+
+
+func _on_barre_besoin_inge_mouse_entered() -> void:
+	barre_besoin_inge.tooltip_text = "Besoin Ingénieurs"
+
+
+func _on_barre_actuel_inge_mouse_entered() -> void:
+	barre_actuel_inge.tooltip_text = "Actuel Ingénieurs"
+	
+func afficher_info(index: int):
+	info_batiment.texture = images_infos[index]
+	info_batiment.visible = true
+	info_batiment.position.x = 519 + 68*index
+
+func cacher_info():
+	info_batiment.visible = false

@@ -190,7 +190,7 @@ var building_descriptions: Array[String] = [
 @onready var menu_slide: AudioStreamPlayer = $MenuSlide
 
 # Nombre de bâtiments actuellement débloqués (1 au début : uniquement la ferme)
-var unlocked_building_count: int = 1
+var unlocked_building_count: int = 8
 
 ## Textures
 # Boutons pour les extra stats

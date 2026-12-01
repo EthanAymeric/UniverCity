@@ -6,6 +6,8 @@
 [node name="universite" type="Node2D" unique_id=69348208]
 script = ExtResource("1_77lbw")
 building_cost = 2000
+science_production = 5
+money_production = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1134793267]
 scale = Vector2(0.35, 0.35)

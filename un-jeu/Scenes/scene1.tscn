@@ -6,7 +6,6 @@
 [ext_resource type="Texture2D" uid="uid://dhqjqkcgq3wn1" path="res://Assets/sol1.jpeg" id="2_beyuu"]
 [ext_resource type="Texture2D" uid="uid://bx0pe7bxhs6nh" path="res://Assets/Batiment/spritesheet_achat_bat.png" id="2_hoa6g"]
 [ext_resource type="Script" uid="uid://dcd2jcyacuewb" path="res://Scenes/island_zone.gd" id="3_hoa6g"]
-[ext_resource type="Texture2D" uid="uid://nqt2of0kisw" path="res://Assets/Batiment/fermeLock.png" id="4_2ni1t"]
 [ext_resource type="Texture2D" uid="uid://mrpxqe3rcaa7" path="res://Assets/batiment.png" id="4_2nq82"]
 [ext_resource type="Texture2D" uid="uid://024mi0ey68k" path="res://Assets/A-small-country-house,-viewed-from-the-f.svg" id="5_arbli"]
 [ext_resource type="Texture2D" uid="uid://b72nsx8qrdbqi" path="res://Assets/spritesheet (15).png" id="5_dfauo"]
@@ -1205,7 +1204,7 @@ texture = ExtResource("6_wo1nm")
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_yep82"]
 atlas = ExtResource("7_a66ic")
-region = Rect2(0, 0, 308.87933, 313.4845)
+region = Rect2(4.1499634, 5.0996094, 298.6983, 300.87427)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1fhrg"]
 atlas = ExtResource("9_chwmy")
@@ -1512,6 +1511,7 @@ polygon = PackedVector2Array(565.9999, -49.333237, 579.99976, -47.333237, 601.33
 polygon = PackedVector2Array(282.6666, 78.666664, 303.99994, 85.33333, 323.9999, 86.666664, 337.33325, 105.33333, 327.9999, 121.99999, 303.33325, 120.66666, 282.6666, 125.33333, 253.33327, 113.99999, 256.6666, 88.666664)
 
 [node name="CollisionPolygon2D22" type="CollisionPolygon2D" parent="ZonesBlocages" unique_id=1755347424]
+position = Vector2(0, -2.9802322e-08)
 polygon = PackedVector2Array(111.33331, 214.66664, 132.66666, 221.33331, 152.66669, 222.66666, 166, 241.33331, 156.66669, 257.99997, 131.99997, 256.66666, 111.33331, 261.33334, 81.999985, 249.99997, 85.33331, 224.66666)
 
 [node name="CollisionPolygon2D23" type="CollisionPolygon2D" parent="ZonesBlocages" unique_id=288806301]
@@ -1583,7 +1583,7 @@ layout_mode = 2
 
 [node name="BoutonInnovations" type="TextureButton" parent="CanvasLayer/PanneauGauche/VBoxContainer" unique_id=1086496012]
 custom_minimum_size = Vector2(150, 150)
-custom_maximum_size = Vector2(200, 200)
+custom_maximum_size = Vector2(180, 200)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -1794,7 +1794,6 @@ layout_mode = 2
 size_flags_horizontal = 4
 mouse_default_cursor_shape = 2
 texture_normal = SubResource("AtlasTexture_6cohq")
-texture_disabled = ExtResource("4_2ni1t")
 ignore_texture_size = true
 stretch_mode = 5
 
@@ -2203,7 +2202,6 @@ process_mode = 3
 oversampling_override = 1.0
 initial_position = 1
 size = Vector2i(1000, 650)
-visible = false
 
 [node name="FondMenu" type="TextureRect" parent="FenetrePalierSucces" unique_id=156366900]
 anchors_preset = 15

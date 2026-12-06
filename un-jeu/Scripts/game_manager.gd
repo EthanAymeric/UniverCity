@@ -113,6 +113,7 @@ const FARM_SCENE_PATH := "res://Scenes/farm.tscn"
 @onready var palier_desc: Label = $FenetrePalierSucces/PalierDesc
 
 # Gestion des jauges
+@onready var jauges: VBoxContainer = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges
 @onready var cadenas_tech: TextureRect = $CanvasLayer/CadenasTech
 @onready var cadenas_inge: TextureRect = $CanvasLayer/CadenasInge
 @onready var pic_tech: TextureRect = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/picTech

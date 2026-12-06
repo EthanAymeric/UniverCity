@@ -95,6 +95,41 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 		"cam_zoom": Vector2(1.0, 1.0)
 	})
 
+	liste.append({
+		"id": "batiments_travail_ecoles",
+		"type": TypeEtape.TEXTE_SEUL,
+		"texte": "Les bâtiments de travail vous rapportent de l'Argent (€), tandis que les bâtiments d'école produisent des Points de Savoir.",
+		"cible_ui": game_manager.usine_btn if game_manager else null,
+		"cam_pos": Vector2(242.33, 149.0),
+		"cam_zoom": Vector2(1.0, 1.0)
+	})
+
+	liste.append({
+		"id": "jauges_besoins",
+		"type": TypeEtape.TEXTE_SEUL,
+		"texte": "Les jauges à gauche affichent vos besoins en travailleurs (en haut) et l'effectif actuel (en bas) : Ouvriers, Techniciens et Ingénieurs.",
+		"cible_ui": game_manager.jauges if game_manager else null,
+		"cam_pos": Vector2(242.33, 149.0),
+		"cam_zoom": Vector2(1.0, 1.0)
+	})
+
+	liste.append({
+		"id": "destruction_batiments",
+		"type": TypeEtape.TEXTE_SEUL,
+		"texte": "Pour détruire un bâtiment, cliquez sur le bouton de suppression en bas à gauche, puis cliquez sur le bâtiment à retirer.",
+		"cible_ui": game_manager.delete_btn if game_manager else null,
+		"cam_pos": Vector2(242.33, 149.0),
+		"cam_zoom": Vector2(1.0, 1.0)
+	})
+
+	liste.append({
+		"id": "annuler_placement",
+		"type": TypeEtape.TEXTE_SEUL,
+		"texte": "Si vous changez d'avis pendant le placement d'un bâtiment, vous pouvez annuler à tout moment en effectuant un clic droit (ou Échap).",
+		"cam_pos": Vector2(242.33, 149.0),
+		"cam_zoom": Vector2(1.0, 1.0)
+	})
+
 	# =========================================================================
 	# 3. FIN (Obligatoire)
 	# =========================================================================

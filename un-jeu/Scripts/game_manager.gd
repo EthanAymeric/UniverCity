@@ -798,6 +798,10 @@ func _on_timer_tick(formatted_time: String) -> void:
 	# 1. Met à jour l'affichage du timer reçu du script séparé
 	timer_live.text = formatted_time
 
+	# Met en pause la progression de la jauge de science pendant le tutoriel
+	if tutoriel_manager and tutoriel_manager.est_actif():
+		return
+
 	# 2. Calcule la science en interrogeant chaque bâtiment unique
 	var unique_buildings = []
 	var science_gain = 0

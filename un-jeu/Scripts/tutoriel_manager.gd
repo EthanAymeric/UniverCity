@@ -71,7 +71,7 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 		"id": "ressources",
 		"type": TypeEtape.TEXTE_SEUL,
 		"texte": "En haut à gauche se trouvent vos ressources : l'Argent (€) pour construire, et les Points de Science pour débloquer de nouvelles innovations.",
-		"cible_ui": game_manager.panel_argent if game_manager else null,
+		"cible_ui": game_manager.panel_science if game_manager else null,
 		"cam_pos": Vector2(242.33, 149.0),
 		"cam_zoom": Vector2(1.0, 1.0)
 	})
@@ -90,7 +90,44 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 		"id": "innovations",
 		"type": TypeEtape.TEXTE_SEUL,
 		"texte": "Vos bâtiments produisent de la science avec le temps. Dès que la jauge est pleine, vous débloquez une nouvelle innovation !",
-		"cible_ui": game_manager.bouton_innovations if game_manager else null,
+		"cible_ui": game_manager.panel_science if game_manager else null,
+		"fleche_direction": "gauche",
+		"cam_pos": Vector2(242.33, 149.0),
+		"cam_zoom": Vector2(1.0, 1.0)
+	})
+
+	liste.append({
+		"id": "batiments_travail_ecoles",
+		"type": TypeEtape.TEXTE_SEUL,
+		"texte": "Les bâtiments de travail vous rapportent de l'Argent (€), tandis que les bâtiments d'école produisent des Points de Savoir.",
+		"cible_ui": game_manager.usine_btn if game_manager else null,
+		"cam_pos": Vector2(242.33, 149.0),
+		"cam_zoom": Vector2(1.0, 1.0)
+	})
+
+	liste.append({
+		"id": "jauges_besoins",
+		"type": TypeEtape.TEXTE_SEUL,
+		"texte": "Les jauges à gauche affichent vos besoins en travailleurs (en haut) et l'effectif actuel (en bas) : Ouvriers, Techniciens et Ingénieurs.",
+		"cible_ui": game_manager.jauges if game_manager else null,
+		"cam_pos": Vector2(242.33, 149.0),
+		"cam_zoom": Vector2(1.0, 1.0)
+	})
+
+	liste.append({
+		"id": "destruction_batiments",
+		"type": TypeEtape.TEXTE_SEUL,
+		"texte": "Pour détruire un bâtiment, cliquez sur le bouton de suppression en bas à gauche, puis cliquez sur le bâtiment à retirer.",
+		"cible_ui": game_manager.delete_btn if game_manager else null,
+		"cam_pos": Vector2(242.33, 149.0),
+		"cam_zoom": Vector2(1.0, 1.0)
+	})
+
+	liste.append({
+		"id": "annuler_placement",
+		"type": TypeEtape.TEXTE_SEUL,
+		"texte": "Si vous changez d'avis pendant le placement d'un bâtiment, vous pouvez annuler à tout moment en effectuant un clic droit (ou Échap).",
+		"autoriser_test_placement": true,
 		"cam_pos": Vector2(242.33, 149.0),
 		"cam_zoom": Vector2(1.0, 1.0)
 	})
@@ -111,6 +148,8 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 
 func _passer_etape_suivante() -> void:
 	_index_courant += 1
+	if game_manager and game_manager.has_method("cancel_placement"):
+		game_manager.cancel_placement()
 	if _index_courant >= _etapes.size():
 		arreter_tutoriel()
 		return
@@ -135,11 +174,20 @@ func _appliquer_restrictions_etape(etape: Dictionary, type_etape: int) -> void:
 
 	match type_etape:
 		TypeEtape.TEXTE_SEUL:
-			# Le joueur ne peut RIEN faire d'autre que cliquer sur "Suivant"
-			bloqueur_clics.visible = true
+			# Le joueur ne peut RIEN faire d'autre que cliquer sur "Suivant" (sauf test de placement si autorisé)
+			if etape.get("autoriser_test_placement", false):
+				bloqueur_clics.visible = false
+				if game_manager:
+					for i in range(mini(game_manager.unlocked_building_count, game_manager.building_buttons.size())):
+						var btn: TextureButton = game_manager.building_buttons[i]
+						if is_instance_valid(btn):
+							btn.disabled = false
+							btn.mouse_filter = Control.MOUSE_FILTER_STOP
+			else:
+				bloqueur_clics.visible = true
 			bouton_suivant.visible = true
 			bouton_suivant.disabled = false
-			_pointer_fleche_sur(etape.get("cible_ui", null))
+			_pointer_fleche_sur(etape.get("cible_ui", null), etape.get("fleche_direction", "bas"))
 
 		TypeEtape.PLACER_BATIMENT:
 			# Le joueur peut uniquement cliquer sur le bâtiment demandé, puis le poser
@@ -174,7 +222,7 @@ func _definir_ui_jeu_active(actif: bool) -> void:
 	if actif and game_manager.has_method("update_building_unlocks"):
 		game_manager.update_building_unlocks()
 
-func _pointer_fleche_sur(cible: Control) -> void:
+func _pointer_fleche_sur(cible: Control, direction: String = "bas") -> void:
 	if not fleche:
 		return
 	if _tween_fleche and _tween_fleche.is_valid():
@@ -185,12 +233,29 @@ func _pointer_fleche_sur(cible: Control) -> void:
 		return
 
 	fleche.visible = true
-	var pos_base := cible.global_position + Vector2(cible.size.x * 0.5 - fleche.size.x * 0.5, -fleche.size.y - 8.0)
-	fleche.position = pos_base
 
-	_tween_fleche = create_tween().set_loops()
-	_tween_fleche.tween_property(fleche, "position:y", pos_base.y - 10.0, 0.45).set_trans(Tween.TRANS_SINE)
-	_tween_fleche.tween_property(fleche, "position:y", pos_base.y, 0.45).set_trans(Tween.TRANS_SINE)
+	if direction == "gauche":
+		fleche.pivot_offset = fleche.size * 0.5
+		fleche.rotation = PI * 0.5
+		var centre_cible := Vector2(
+			cible.global_position.x + cible.size.x + 8.0 + fleche.size.y * 0.5,
+			cible.global_position.y + cible.size.y * 0.5
+		)
+		var pos_base := centre_cible - fleche.size * 0.5
+		fleche.position = pos_base
+
+		_tween_fleche = create_tween().set_loops()
+		_tween_fleche.tween_property(fleche, "position:x", pos_base.x + 10.0, 0.45).set_trans(Tween.TRANS_SINE)
+		_tween_fleche.tween_property(fleche, "position:x", pos_base.x, 0.45).set_trans(Tween.TRANS_SINE)
+	else:
+		fleche.pivot_offset = Vector2.ZERO
+		fleche.rotation = 0.0
+		var pos_base := cible.global_position + Vector2(cible.size.x * 0.5 - fleche.size.x * 0.5, -fleche.size.y - 8.0)
+		fleche.position = pos_base
+
+		_tween_fleche = create_tween().set_loops()
+		_tween_fleche.tween_property(fleche, "position:y", pos_base.y - 10.0, 0.45).set_trans(Tween.TRANS_SINE)
+		_tween_fleche.tween_property(fleche, "position:y", pos_base.y, 0.45).set_trans(Tween.TRANS_SINE)
 
 func _on_bouton_suivant_pressed() -> void:
 	if not _actif:
@@ -231,6 +296,9 @@ func placement_force_en_cours() -> bool:
 	var etape: Dictionary = _etapes[_index_courant]
 	return etape.get("type") == TypeEtape.PLACER_BATIMENT and _sous_etape_placement == 1
 
+func est_actif() -> bool:
+	return _actif
+
 func arreter_tutoriel() -> void:
 	_actif = false
 	visible = false
@@ -238,6 +306,8 @@ func arreter_tutoriel() -> void:
 		bloqueur_clics.visible = false
 	if fleche:
 		fleche.visible = false
+		fleche.rotation = 0.0
+		fleche.pivot_offset = Vector2.ZERO
 	if _tween_fleche and _tween_fleche.is_valid():
 		_tween_fleche.kill()
 	_definir_ui_jeu_active(true)

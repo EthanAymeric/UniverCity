@@ -6,38 +6,18 @@ signal population_changed(total_population: int)
 ## Émis lorsqu'un nouvel habitant rejoint la ville
 signal citizen_added(citizen: Citizen)
 
-@export_group("Références")
-@export var world_timer: GameTimer
-
-@export_group("Croissance Linéaire (Palier 1)")
-## Nombre d'habitants présents dès le lancement (en 1900/01/01, dans la 1ère maison)
-@export var initial_population: int = 4
-## Nombre de jours (secondes) entre chaque arrivée d'habitants
-@export_range(1, 365) var days_per_growth: int = 3
-## Nombre d'habitants ajoutés à chaque arrivée
-@export_range(1, 100) var citizens_per_growth: int = 1
+@export_group("Population Initiale")
+## Nombre d'habitants présents dès le lancement (fixé à 100, sans croissance)
+@export var initial_population: int = 100
 
 ## Liste complète des habitants de la ville
 var citizens: Array[Citizen] = []
-var _days_since_last_growth: int = 0
 
 func _ready() -> void:
 	if initial_population > 0:
 		add_citizens(initial_population)
 	else:
 		population_changed.emit(0)
-	
-	if not world_timer and get_parent():
-		world_timer = get_parent().get_node_or_null("WorldTimer") as GameTimer
-	
-	if world_timer and not world_timer.day_passed.is_connected(_on_day_passed):
-		world_timer.day_passed.connect(_on_day_passed)
-
-func _on_day_passed(_year: int, _month: int, _day: int) -> void:
-	_days_since_last_growth += 1
-	if _days_since_last_growth >= days_per_growth:
-		_days_since_last_growth = 0
-		add_citizens(citizens_per_growth)
 
 ## Ajoute un habitant unique et notifie les observateurs
 func add_citizen(

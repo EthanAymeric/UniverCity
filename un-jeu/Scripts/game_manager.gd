@@ -3,7 +3,6 @@ extends Node2D
 ## Références aux nœuds de la scène
 @onready var sol: TileMapLayer = $Sol
 @onready var decoration: TileMapLayer = $Decoration
-@onready var maisons: TileMapLayer = $Maisons
 @onready var buildings_container: Node2D = $Buildings
 @onready var preview_sprite: Sprite2D = $PreviewSprite
 @onready var island_zone: Polygon2D = $IslandZone
@@ -64,7 +63,6 @@ extends Node2D
 # Possitions des éléments du panneau latéral gauche
 @onready var position_argent: Vector2 = $CanvasLayer/PanelArgent.position
 @onready var position_science: Vector2 = $CanvasLayer/PanelScience.position
-@onready var position_population: Vector2 = $CanvasLayer/PanelPopulation.position
 
 ## Scène de bâtiment par défaut
 @export var building_scene: PackedScene = preload("res://Scenes/Building.tscn")
@@ -391,10 +389,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		# Touche Échap pour annuler
 		elif event.is_action_pressed("ui_cancel"):
 			cancel_deletion()
-	
-	## DEBUG : Touche P pour accélérer l'arrivée d'habitants et tester l'urbanisme
-	if event is InputEventKey and event.pressed and event.keycode == KEY_P:
-		population_manager.add_citizens(4)
 
 ## Vérifie si toutes les cases requises sont sur le sol et non occupées
 
@@ -423,9 +417,6 @@ func can_place(top_left: Vector2i, footprint: Vector2i) -> bool:
 
 			# 2. La case ne doit pas être déjà occupée
 			if occupied_cells.has(check_cell):
-				return false
-
-			if maisons and maisons.get_cell_source_id(check_cell) != -1:
 				return false
 
 			# 3. La case doit être à l'intérieur de l'île
@@ -789,7 +780,8 @@ func _on_population_changed(_total: int) -> void:
 	show_population()
 
 func show_population() -> void:
-	population_label.text = "%d" % population_manager.get_total_population()
+	if population_label:
+		population_label.text = "%d" % population_manager.get_total_population()
 
 ## Gestion du WorldTimer
 
@@ -837,7 +829,6 @@ func _on_extra_stats_toggle_pressed() -> void:
 		extra_stats_toggle_btn.texture_normal = text_plus
 		panel_argent.position = Vector2(300,2); 
 		panel_science.position = Vector2(2,2); 
-		#panel_population.position = Vector2(600,2);
 		bouton_home.visible = false;
 		bouton_info.visible = false;
 		cadenas_tech.visible = false;
@@ -848,7 +839,6 @@ func _on_extra_stats_toggle_pressed() -> void:
 		extra_stats_toggle_btn.texture_normal = text_moins
 		panel_argent.position = position_argent; 
 		panel_science.position = position_science; 
-		#panel_population.position = position_population; 
 		bouton_home.visible = true;
 		bouton_info.visible = true;
 		cadenas_tech.visible = true;

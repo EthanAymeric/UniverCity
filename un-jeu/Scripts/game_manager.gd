@@ -96,6 +96,10 @@ const FARM_SCENE_PATH := "res://Scenes/farm.tscn"
 @onready var credits_btn: TextureButton = $FenetreHome/CreditsBtn
 @onready var settings_btn: TextureButton = $FenetreHome/SettingsBtn
 
+#paramètres déblocage des btiments
+var palier_science: int = 1
+const PALIER_MAX: int = 4
+
 #Fenêtre Crédits
 @onready var fenetre_credit: Window = $FenetreCredit
 
@@ -193,9 +197,6 @@ var building_descriptions: Array[String] = [
 @onready var selection_objet: AudioStreamPlayer = $SelectionObjet
 @onready var ouverture_menu: AudioStreamPlayer = $OuvertureMenu
 @onready var menu_slide: AudioStreamPlayer = $MenuSlide
-
-# Nombre de bâtiments actuellement débloqués (1 au début : uniquement la ferme)
-var unlocked_building_count: int = 1
 
 ## Textures
 # Boutons pour les extra stats
@@ -790,56 +791,89 @@ func show_science():
 	science.text = "%d / %d" % [score_science, max_science]
 	
 func add_science(score):
-	# met à jour le score avec la valeur rajoutée
 	score_science += score
-	var palier_atteint: bool = false # pour savoir si on affiche la fenetre ou pas
-	var dernier_batiment_debloque: String = "" # pour stocker le nom du dernier bâtiment
-	var dernier_index_debloque: int = -1 # pour avoir l'index et récupérer la description correspondante
-	
-	# Tant qu'on atteint le palier et qu'il reste des bâtiments à débloquer
-	while score_science >= max_science and unlocked_building_count < building_buttons.size():
-		score_science -= max_science # Réinitialise la jauge tout en reportant le surplus
-		
-		# L'index du bâtiment qui vient d'être débloqué correspond à l'ancien unlocked_building_count
-		var unlocked_index: int = unlocked_building_count
-		unlocked_building_count += 1
-		update_building_unlocks()
-		palier_atteint = true
-		dernier_index_debloque = unlocked_index
-		
-		# Vérification de l'index		
-		if unlocked_index < building_names.size():
-			dernier_batiment_debloque = building_names[unlocked_index] # Mise à jour de la variable avec le nom du batiment qu'on vient de debloquer
-		elif unlocked_index < building_buttons.size() and is_instance_valid(building_buttons[unlocked_index]):
-			dernier_batiment_debloque = building_buttons[unlocked_index].name
-	
-	# Si tous les bâtiments sont débloqués, on bloque la jauge au maximum
-	if unlocked_building_count >= building_buttons.size() and score_science > max_science:
-		score_science = max_science
-	
-	# Si le palier est atteint, on affiche la fenetre de succes
-	if dernier_batiment_debloque != "" and palier_atteint:
-		ouvrir_fenetre_palier(dernier_batiment_debloque, dernier_index_debloque)
+	var derniers_debloques: Array[int] = []
 
-func ouvrir_fenetre_palier(nom_batiment: String, index_batiment: int = -1):
-	# Annule tout mode placement/suppression en cours avant la pause
+	while score_science >= max_science and palier_science < PALIER_MAX:
+		score_science -= max_science
+		palier_science += 1
+
+		var nouveaux := _get_batiments_du_palier(palier_science)
+		for idx in nouveaux:
+			if not derniers_debloques.has(idx):
+				derniers_debloques.append(idx)
+
+		update_building_unlocks()
+
+	if palier_science >= PALIER_MAX and score_science > max_science:
+		score_science = max_science
+
+	if not derniers_debloques.is_empty():
+		ouvrir_fenetre_palier(derniers_debloques)
+
+func _get_batiments_du_palier(palier: int) -> Array[int]:
+	match palier:
+		1:
+			return [1, 5] # Usine + École
+		2:
+			return [2, 6] # Gratte-ciel + Lycée
+		3:
+			return [3, 7] # Tour + Université
+		4:
+			return [4]    # Fusée
+		_:
+			return []
+
+func _is_building_unlocked(index: int) -> bool:
+	if index == 0:
+		return true
+	for p in range(1, palier_science + 1):
+		if _get_batiments_du_palier(p).has(index):
+			return true
+	return false
+
+func _get_total_unlocked_count() -> int:
+	var count := 0
+	for i in range(building_buttons.size()):
+		if _is_building_unlocked(i):
+			count += 1
+	return count
+
+func ouvrir_fenetre_palier(indices_debloques: Array[int]):
 	cancel_placement()
 	cancel_deletion()
-	
-	# Mise à jour du texte
+
+	var noms: Array[String] = []
+	var descriptions: Array[String] = []
+
+	for idx in indices_debloques:
+		if idx >= 0 and idx < building_names.size():
+			noms.append(building_names[idx])
+		elif idx >= 0 and idx < building_buttons.size() and is_instance_valid(building_buttons[idx]):
+			noms.append(building_buttons[idx].name)
+
+		if idx >= 0 and idx < building_descriptions.size():
+			descriptions.append(building_descriptions[idx])
+
 	if palier_debloque:
-		palier_debloque.text = "Vous avez débloqué :\n %s \n %d / %d" % [nom_batiment, unlocked_building_count, building_buttons.size()]
-		palier_desc.text = building_descriptions[index_batiment]
+		palier_debloque.text = "Vous avez débloqué :\n%s\n%d / %d" % [
+			" et ".join(noms),
+			_get_total_unlocked_count(),
+			building_buttons.size()
+		]
+		palier_desc.text = "\n\n".join(descriptions)
 	else:
 		palier_debloque.text = ""
 		palier_desc.text = ""
-	
-	# Pause l'arbre : tous ce qui est lié aux noeuds
+
 	get_tree().paused = true
-	# Enfin, affiche la fenetre
 	if fenetre_palier_succes:
 		fenetre_palier_succes.popup_centered()
 
+func update_building_unlocks() -> void:
+	for i in range(building_buttons.size()):
+		building_buttons[i].disabled = not _is_building_unlocked(i)
+		
 func _on_fermer_palier():
 	if fenetre_palier_succes:
 		fenetre_palier_succes.hide()
@@ -939,17 +973,22 @@ func _on_timer_tick(formatted_time: String) -> void:
 	# 2. Calcule la science en interrogeant chaque bâtiment unique
 	var unique_buildings = []
 	var science_gain = 0
+	var money_gain = 0
 	
 	for cell in occupied_cells:
 		var bld = occupied_cells[cell]
 		if is_instance_valid(bld) and not unique_buildings.has(bld):
 			unique_buildings.append(bld)
 			science_gain += bld.science_production # Utilise la production propre du bâtiment
+			money_gain += bld.money_production # Utilise la production propre du bâtiment
 
 	if science_gain > 0:
 		add_science(science_gain)
 		show_science()
-
+		
+	if money_gain > 0:
+		add_money(money_gain)
+		show_money()
 
 ## Boutons d'affichage
 # Fermeture de la fenêtre des routes des innovations quand on clique sur la croix

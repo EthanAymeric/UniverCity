@@ -7,6 +7,9 @@
 script = ExtResource("1_px3en")
 display_name = "Fusée"
 qualification_level = 3
+building_cost = 2000
+science_production = 0
+money_production = 100
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=169095732]
 scale = Vector2(0.35, 0.35)

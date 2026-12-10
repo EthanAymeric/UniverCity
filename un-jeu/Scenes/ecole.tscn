@@ -8,6 +8,8 @@ script = ExtResource("2_4cabj")
 display_name = "École"
 building_type = 1
 max_capacity = 30
+science_production = 1
+money_production = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=813927851]
 scale = Vector2(0.35, 0.35)

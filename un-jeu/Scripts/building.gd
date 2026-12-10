@@ -13,6 +13,8 @@ enum BuildingType {
 @export var display_name: String = "Bâtiment"
 @export var building_cost: int = 100
 @export var science_production: int = 10
+@export var money_production: int = 10
+
 
 @export_group("Population & Qualification")
 @export var building_type: BuildingType = BuildingType.PRODUCTION

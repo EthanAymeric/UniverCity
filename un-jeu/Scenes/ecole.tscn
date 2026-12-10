@@ -5,6 +5,7 @@
 
 [node name="ecole" type="Node2D" unique_id=2032408390]
 script = ExtResource("2_4cabj")
+display_name = "École"
 building_type = 1
 max_capacity = 30
 

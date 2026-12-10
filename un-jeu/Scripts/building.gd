@@ -10,6 +10,7 @@ enum BuildingType {
 @export var footprint: Vector2i = Vector2i(1, 1)
 
 ## Attributs propres au bâtiment
+@export var display_name: String = "Bâtiment"
 @export var building_cost: int = 100
 @export var science_production: int = 10
 
@@ -65,6 +66,21 @@ func get_training_progress() -> float:
 	if not is_training or training_duration <= 0.0:
 		return 0.0
 	return clampf(1.0 - (training_time_remaining / training_duration), 0.0, 1.0)
+
+## Rectangle local couvrant le visuel du bâtiment (ou son footprint en repli)
+func get_local_hit_rect() -> Rect2:
+	if sprite and sprite.texture:
+		var tex_size: Vector2 = sprite.region_rect.size if sprite.region_enabled else sprite.texture.get_size()
+		var scaled_size: Vector2 = Vector2(absf(tex_size.x * sprite.scale.x), absf(tex_size.y * sprite.scale.y))
+		return Rect2(sprite.position - scaled_size * 0.5, scaled_size)
+	var tile_size: Vector2 = Vector2(footprint) * 32.0
+	return Rect2(-tile_size * 0.5, tile_size)
+
+## Demi-hauteur du bâtiment en pixels écran (prend en compte le scale parent et le zoom caméra)
+func get_screen_half_height() -> float:
+	var local_rect: Rect2 = get_local_hit_rect()
+	var canvas_scale_y: float = absf(get_global_transform_with_canvas().get_scale().y)
+	return local_rect.size.y * 0.5 * canvas_scale_y
 
 func _play_construction_animation() -> void:
 	if not sprite or not chantier_anim or not chantier_anim.sprite_frames:

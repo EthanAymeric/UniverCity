@@ -5,6 +5,7 @@
 
 [node name="universite" type="Node2D" unique_id=69348208]
 script = ExtResource("1_77lbw")
+display_name = "Université"
 building_type = 1
 qualification_level = 3
 

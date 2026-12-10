@@ -7,6 +7,7 @@ extends Node2D
 @onready var preview_sprite: Sprite2D = $PreviewSprite
 @onready var island_zone: Polygon2D = $IslandZone
 @onready var zone_bloquees: Area2D = $ZonesBlocages
+@onready var canvas_layer: CanvasLayer = $CanvasLayer
 
 
 ### Bouton de suppression de bâtiments
@@ -214,6 +215,11 @@ var current_footprint: Vector2i = Vector2i(1, 1)
 var is_deleting: bool = false
 var current_hovered_building: Building = null
 
+## Prototype de popup au survol des bâtiments
+const HOVER_POPUP_HIDE_DELAY: float = 0.25
+var building_hover_popup: BuildingHoverPopup = null
+var _hover_popup_grace_timer: float = 0.0
+
 # Variables de score
 var score_money: int = 2000
 var score_science: int = 0
@@ -309,6 +315,11 @@ func _ready() -> void:
 		population_manager.population_changed.connect(_on_population_changed)
 	show_population()
 	update_employment_gauges()
+
+	# Prototype popup au survol des bâtiments pour assigner/former la population
+	building_hover_popup = BuildingHoverPopup.new()
+	canvas_layer.add_child(building_hover_popup)
+	building_hover_popup.setup(population_manager)
 	
 	# Affichage de la date initiale (1900/01/01) et lancement du Timer
 	timer_live.text = world_timer.get_formatted_date()
@@ -321,11 +332,17 @@ func _ready() -> void:
 		building_buttons[i].mouse_entered.connect(afficher_info.bind(i))
 		building_buttons[i].mouse_exited.connect(cacher_info)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if is_placing:
+		if building_hover_popup and building_hover_popup.visible:
+			building_hover_popup.hide_popup()
 		_process_placement()
 	elif is_deleting:
+		if building_hover_popup and building_hover_popup.visible:
+			building_hover_popup.hide_popup()
 		_process_deletion()
+	else:
+		_process_building_hover(delta)
 		
 	# TESTS
 	## DEBUG : Ajouter/Perdre des ressources
@@ -364,6 +381,68 @@ func _process_deletion() -> void:
 		current_hovered_building = building
 		if is_instance_valid(current_hovered_building):
 			current_hovered_building.modulate = Color(1.0, 0.35, 0.35, 0.8)
+
+func _process_building_hover(delta: float) -> void:
+	if not building_hover_popup:
+		return
+
+	if get_tree().paused or (tutoriel_manager and tutoriel_manager.visible) or (info_batiment and info_batiment.visible):
+		building_hover_popup.hide_popup()
+		return
+
+	var vp: Viewport = get_viewport()
+	var vp_size: Vector2 = vp.get_visible_rect().size
+	var mouse_screen: Vector2 = vp.get_mouse_position()
+	var hovered_ctrl: Control = vp.gui_get_hovered_control()
+
+	if building_hover_popup.visible:
+		building_hover_popup.update_screen_position(vp_size)
+		var target: Building = building_hover_popup.get_target_building()
+		if is_instance_valid(target) and target.is_school() and target.is_training:
+			building_hover_popup.refresh()
+
+	if building_hover_popup.is_pointer_in_safe_zone(mouse_screen, hovered_ctrl):
+		_hover_popup_grace_timer = HOVER_POPUP_HIDE_DELAY
+		return
+
+	if hovered_ctrl != null:
+		_hover_popup_grace_timer -= delta
+		if _hover_popup_grace_timer <= 0.0:
+			building_hover_popup.hide_popup()
+		return
+
+	var hovered_bld: Building = _get_hovered_map_building()
+	if is_instance_valid(hovered_bld):
+		_hover_popup_grace_timer = HOVER_POPUP_HIDE_DELAY
+		if building_hover_popup.get_target_building() != hovered_bld or not building_hover_popup.visible:
+			building_hover_popup.show_for_building(hovered_bld, vp_size)
+	else:
+		_hover_popup_grace_timer -= delta
+		if _hover_popup_grace_timer <= 0.0:
+			building_hover_popup.hide_popup()
+
+func _get_hovered_map_building() -> Building:
+	var cell: Vector2i = sol.local_to_map(sol.get_local_mouse_position())
+	var grid_bld: Building = occupied_cells.get(cell, null)
+	if is_instance_valid(grid_bld):
+		return grid_bld
+
+	if not buildings_container:
+		return null
+
+	var closest_bld: Building = null
+	var closest_dist: float = INF
+	for child: Node in buildings_container.get_children():
+		var bld: Building = child as Building
+		if not is_instance_valid(bld):
+			continue
+		var local_mouse: Vector2 = bld.get_local_mouse_position()
+		if bld.get_local_hit_rect().has_point(local_mouse):
+			var dist: float = local_mouse.length_squared()
+			if dist < closest_dist:
+				closest_dist = dist
+				closest_bld = bld
+	return closest_bld
 
 func _unhandled_input(event: InputEvent) -> void:
 	if is_placing:
@@ -504,6 +583,8 @@ func start_placement(scene: PackedScene) -> void:
 	if scene == null:
 		push_error("ERREUR : scene est null dans start_placement()")
 		return
+	if building_hover_popup:
+		building_hover_popup.hide_popup()
 	cancel_deletion()
 	current_scene_to_place = scene
 	is_placing = true
@@ -574,6 +655,8 @@ func cancel_placement() -> void:
 
 ## Active le mode suppression
 func start_deletion() -> void:
+	if building_hover_popup:
+		building_hover_popup.hide_popup()
 	cancel_placement()
 	is_deleting = true
 	delete_btn.modulate = Color(1.0, 0.4, 0.4) # Indication visuelle que le mode suppression est activé
@@ -598,6 +681,8 @@ func delete_building(building: Building) -> void:
 		
 	if current_hovered_building == building:
 		current_hovered_building = null
+	if building_hover_popup and building_hover_popup.get_target_building() == building:
+		building_hover_popup.hide_popup()
 		
 	# Libération de toutes les cases occupées par le bâtiment
 	for cell in building.occupied_cells:
@@ -788,6 +873,8 @@ func lose_science(score):
 func _on_population_changed(_total: int) -> void:
 	show_population()
 	update_employment_gauges()
+	if building_hover_popup and building_hover_popup.visible:
+		building_hover_popup.refresh()
 
 func show_population() -> void:
 	if population_label:

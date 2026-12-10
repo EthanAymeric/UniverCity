@@ -115,12 +115,15 @@ const FARM_SCENE_PATH := "res://Scenes/farm.tscn"
 @onready var cadenas_inge: TextureRect = $CanvasLayer/CadenasInge
 @onready var pic_tech: TextureRect = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/picTech
 @onready var pic_inge: TextureRect = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/picInge
-@onready var barre_besoin_ouvrier : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreBesoinNonQualifie
-@onready var barre_actuel_ouvrier : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreActuelNonQualifie
-@onready var barre_besoin_tech : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer/BarreBesoinTech
-@onready var barre_actuel_tech : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer/BarreActuelTech
-@onready var barre_besoin_inge : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer/BarreBesoinInge
-@onready var barre_actuel_inge : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer/BarreActuelInge
+@onready var barre_en_poste_ouvrier : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreEnPosteOuvrier
+@onready var barre_chomage_ouvrier : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreChomageOuvrier
+@onready var barre_en_poste_tech : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer/BarreEnPosteTech
+@onready var barre_chomage_tech : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer/BarreChomageTech
+@onready var barre_en_poste_inge : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer/BarreEnPosteInge
+@onready var barre_chomage_inge : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer/BarreChomageInge
+
+var tech_unlocked: bool = false
+var inge_unlocked: bool = false
 
 
 ## Infos sur les bâtiments : ATTENTION A BIEN LES GARDER DANS LE MEME ORDRE 
@@ -302,8 +305,10 @@ func _ready() -> void:
 	text_innovations.region = Rect2(0, 0, 300, 300)
 	
 	# Affichage initial et connexion de la population
-	population_manager.population_changed.connect(_on_population_changed)
+	if not population_manager.population_changed.is_connected(_on_population_changed):
+		population_manager.population_changed.connect(_on_population_changed)
 	show_population()
+	update_employment_gauges()
 	
 	# Affichage de la date initiale (1900/01/01) et lancement du Timer
 	timer_live.text = world_timer.get_formatted_date()
@@ -603,6 +608,10 @@ func delete_building(building: Building) -> void:
 		if occupied_cells[cell] == building:
 			occupied_cells.erase(cell)
 		
+	# Libère la population rattachée avant de supprimer le bâtiment
+	if population_manager:
+		population_manager.release_building(building)
+
 	# Lance le SFX de destruction	
 	if destruction_building and destruction_building.stream:
 		destruction_building.play()
@@ -778,10 +787,56 @@ func lose_science(score):
 ### Gestion/Affichage de la population
 func _on_population_changed(_total: int) -> void:
 	show_population()
+	update_employment_gauges()
 
 func show_population() -> void:
 	if population_label:
 		population_label.text = "%d" % population_manager.get_total_population()
+
+func update_employment_gauges() -> void:
+	if not population_manager:
+		return
+
+	if not tech_unlocked and population_manager.get_count_by_education(Citizen.EducationLevel.TECHNICIEN) > 0:
+		deverouiller_tech()
+	if not inge_unlocked and population_manager.get_count_by_education(Citizen.EducationLevel.INGENIEUR) > 0:
+		deverouiller_inge()
+
+	_update_gauge_pair(Citizen.EducationLevel.OUVRIER, "Ouvriers", barre_en_poste_ouvrier, barre_chomage_ouvrier)
+	_update_gauge_pair(Citizen.EducationLevel.TECHNICIEN, "Techniciens", barre_en_poste_tech, barre_chomage_tech)
+	_update_gauge_pair(Citizen.EducationLevel.INGENIEUR, "Ingénieurs", barre_en_poste_inge, barre_chomage_inge)
+
+func _update_gauge_pair(
+	level: Citizen.EducationLevel,
+	label_metier: String,
+	bar_en_poste: ProgressBar,
+	bar_chomage: ProgressBar
+) -> void:
+	var stats: Dictionary = population_manager.get_employment_ratios(level)
+	var working_pct: float = stats["working_ratio"] * 100.0
+	var unemployed_pct: float = stats["unemployed_ratio"] * 100.0
+
+	if bar_en_poste:
+		bar_en_poste.min_value = 0.0
+		bar_en_poste.max_value = 100.0
+		bar_en_poste.value = working_pct
+		bar_en_poste.tooltip_text = "%s en poste : %d / %d (%d%%)" % [
+			label_metier,
+			stats["working"],
+			stats["total"],
+			roundi(working_pct)
+		]
+
+	if bar_chomage:
+		bar_chomage.min_value = 0.0
+		bar_chomage.max_value = 100.0
+		bar_chomage.value = unemployed_pct
+		bar_chomage.tooltip_text = "%s au chômage : %d / %d (%d%%)" % [
+			label_metier,
+			stats["unemployed"],
+			stats["total"],
+			roundi(unemployed_pct)
+		]
 
 ## Gestion du WorldTimer
 
@@ -841,8 +896,8 @@ func _on_extra_stats_toggle_pressed() -> void:
 		panel_science.position = position_science; 
 		bouton_home.visible = true;
 		bouton_info.visible = true;
-		cadenas_tech.visible = true;
-		cadenas_inge.visible = true;
+		cadenas_tech.visible = not tech_unlocked;
+		cadenas_inge.visible = not inge_unlocked;
 	
 ## Home Menu
 func _on_home_btn_pressed() -> void:
@@ -977,35 +1032,32 @@ func d_lose_science():
 		show_science()
 		
 func deverouiller_tech():
+	tech_unlocked = true
 	cadenas_tech.visible = false
 	pic_tech.modulate = Color.WHITE
 	
 func deverouiller_inge():
+	inge_unlocked = true
 	cadenas_inge.visible = false
 	pic_inge.modulate = Color.WHITE
 	
-func _on_barre_besoin_non_qualifie_mouse_entered() -> void:
-	barre_besoin_ouvrier.tooltip_text = "Besoin Ouvriers"
+func _on_barre_en_poste_ouvrier_mouse_entered() -> void:
+	update_employment_gauges()
 
+func _on_barre_chomage_ouvrier_mouse_entered() -> void:
+	update_employment_gauges()
 
-func _on_barre_actuel_non_qualifie_mouse_entered() -> void:
-	barre_actuel_ouvrier.tooltip_text = "Actuel Ouvriers"
+func _on_barre_en_poste_tech_mouse_entered() -> void:
+	update_employment_gauges()
 
+func _on_barre_chomage_tech_mouse_entered() -> void:
+	update_employment_gauges()
 
-func _on_barre_besoin_tech_mouse_entered() -> void:
-	barre_besoin_tech.tooltip_text = "Besoin Techniciens"
+func _on_barre_en_poste_inge_mouse_entered() -> void:
+	update_employment_gauges()
 
-
-func _on_barre_actuel_tech_mouse_entered() -> void:
-	barre_actuel_tech.tooltip_text = "Actuel Techniciens"
-
-
-func _on_barre_besoin_inge_mouse_entered() -> void:
-	barre_besoin_inge.tooltip_text = "Besoin Ingénieurs"
-
-
-func _on_barre_actuel_inge_mouse_entered() -> void:
-	barre_actuel_inge.tooltip_text = "Actuel Ingénieurs"
+func _on_barre_chomage_inge_mouse_entered() -> void:
+	update_employment_gauges()
 	
 func afficher_info(index: int):
 	# Ne rien afficher si le bâtiment est verrouillé

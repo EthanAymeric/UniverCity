@@ -1258,23 +1258,21 @@ texture = SubResource("AtlasTexture_1fhrg")
 [node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer" unique_id=621270558]
 layout_mode = 2
 
-[node name="BarreBesoinNonQualifie" type="ProgressBar" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer" unique_id=1606529841]
+[node name="BarreEnPosteOuvrier" type="ProgressBar" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer" unique_id=1606529841]
 custom_minimum_size = Vector2(170, 20)
 layout_mode = 2
 size_flags_vertical = 4
 size_flags_stretch_ratio = 0.83
 theme_override_styles/background = SubResource("StyleBoxFlat_dra8o")
 theme_override_styles/fill = SubResource("StyleBoxFlat_chwmy")
-value = 50.0
 
-[node name="BarreActuelNonQualifie" type="ProgressBar" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer" unique_id=103998750]
+[node name="BarreChomageOuvrier" type="ProgressBar" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer" unique_id=103998750]
 custom_minimum_size = Vector2(170, 20)
 layout_mode = 2
 size_flags_vertical = 4
 size_flags_stretch_ratio = 0.83
 theme_override_styles/background = SubResource("StyleBoxFlat_dra8o")
 theme_override_styles/fill = SubResource("StyleBoxFlat_chwmy")
-value = 20.0
 
 [node name="HBoxContainer2" type="HBoxContainer" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges" unique_id=566142265]
 layout_mode = 2
@@ -1292,7 +1290,7 @@ stretch_mode = 5
 layout_mode = 2
 alignment = 1
 
-[node name="BarreBesoinTech" type="ProgressBar" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer" unique_id=492443591]
+[node name="BarreEnPosteTech" type="ProgressBar" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer" unique_id=492443591]
 custom_minimum_size = Vector2(170, 20)
 layout_mode = 2
 size_flags_vertical = 4
@@ -1300,7 +1298,7 @@ size_flags_stretch_ratio = 0.83
 theme_override_styles/background = SubResource("StyleBoxFlat_deps0")
 theme_override_styles/fill = SubResource("StyleBoxFlat_0fso4")
 
-[node name="BarreActuelTech" type="ProgressBar" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer" unique_id=1301771924]
+[node name="BarreChomageTech" type="ProgressBar" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer" unique_id=1301771924]
 custom_minimum_size = Vector2(170, 20)
 layout_mode = 2
 size_flags_vertical = 4
@@ -1322,7 +1320,7 @@ texture = SubResource("AtlasTexture_dllfk")
 [node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3" unique_id=593570182]
 layout_mode = 2
 
-[node name="BarreBesoinInge" type="ProgressBar" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer" unique_id=1948944902]
+[node name="BarreEnPosteInge" type="ProgressBar" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer" unique_id=1948944902]
 custom_minimum_size = Vector2(170, 20)
 layout_mode = 2
 size_flags_vertical = 4
@@ -1330,7 +1328,7 @@ size_flags_stretch_ratio = 0.83
 theme_override_styles/background = SubResource("StyleBoxFlat_xna76")
 theme_override_styles/fill = SubResource("StyleBoxFlat_wu2rp")
 
-[node name="BarreActuelInge" type="ProgressBar" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer" unique_id=1589423720]
+[node name="BarreChomageInge" type="ProgressBar" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer" unique_id=1589423720]
 custom_minimum_size = Vector2(170, 20)
 layout_mode = 2
 size_flags_vertical = 4
@@ -1913,12 +1911,12 @@ stream = ExtResource("30_kxahm")
 bus = &"Loud_SFX"
 
 [connection signal="pressed" from="CanvasLayer/PanneauGauche/VBoxContainer/BoutonInnovations" to="." method="_on_btn_inno_pressed"]
-[connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreBesoinNonQualifie" to="." method="_on_barre_besoin_non_qualifie_mouse_entered"]
-[connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreActuelNonQualifie" to="." method="_on_barre_actuel_non_qualifie_mouse_entered"]
-[connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer/BarreBesoinTech" to="." method="_on_barre_besoin_tech_mouse_entered"]
-[connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer/BarreActuelTech" to="." method="_on_barre_actuel_tech_mouse_entered"]
-[connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer/BarreBesoinInge" to="." method="_on_barre_besoin_inge_mouse_entered"]
-[connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer/BarreActuelInge" to="." method="_on_barre_actuel_inge_mouse_entered"]
+[connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreEnPosteOuvrier" to="." method="_on_barre_en_poste_ouvrier_mouse_entered"]
+[connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreChomageOuvrier" to="." method="_on_barre_chomage_ouvrier_mouse_entered"]
+[connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer/BarreEnPosteTech" to="." method="_on_barre_en_poste_tech_mouse_entered"]
+[connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer/BarreChomageTech" to="." method="_on_barre_chomage_tech_mouse_entered"]
+[connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer/BarreEnPosteInge" to="." method="_on_barre_en_poste_inge_mouse_entered"]
+[connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer/BarreChomageInge" to="." method="_on_barre_chomage_inge_mouse_entered"]
 [connection signal="pressed" from="CanvasLayer/BarreBatiment/HBoxContainer/Ferme" to="." method="_on_ferme_pressed"]
 [connection signal="pressed" from="CanvasLayer/BarreBatiment/HBoxContainer/Usine" to="." method="_on_usine_pressed"]
 [connection signal="pressed" from="CanvasLayer/BarreBatiment/HBoxContainer/Gratte-ciel" to="." method="_on_gratteciel_pressed"]

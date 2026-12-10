@@ -3,11 +3,11 @@ extends Node2D
 ## Références aux nœuds de la scène
 @onready var sol: TileMapLayer = $Sol
 @onready var decoration: TileMapLayer = $Decoration
-@onready var maisons: TileMapLayer = $Maisons
 @onready var buildings_container: Node2D = $Buildings
 @onready var preview_sprite: Sprite2D = $PreviewSprite
 @onready var island_zone: Polygon2D = $IslandZone
 @onready var zone_bloquees: Area2D = $ZonesBlocages
+@onready var canvas_layer: CanvasLayer = $CanvasLayer
 
 
 ### Bouton de suppression de bâtiments
@@ -65,7 +65,6 @@ extends Node2D
 # Possitions des éléments du panneau latéral gauche
 @onready var position_argent: Vector2 = $CanvasLayer/PanelArgent.position
 @onready var position_science: Vector2 = $CanvasLayer/PanelScience.position
-@onready var position_population: Vector2 = $CanvasLayer/PanelPopulation.position
 
 ## Scène de bâtiment par défaut
 @export var building_scene: PackedScene = preload("res://Scenes/Building.tscn")
@@ -118,12 +117,15 @@ const FARM_SCENE_PATH := "res://Scenes/farm.tscn"
 @onready var cadenas_inge: TextureRect = $CanvasLayer/CadenasInge
 @onready var pic_tech: TextureRect = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/picTech
 @onready var pic_inge: TextureRect = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/picInge
-@onready var barre_besoin_ouvrier : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreBesoinNonQualifie
-@onready var barre_actuel_ouvrier : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreActuelNonQualifie
-@onready var barre_besoin_tech : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer/BarreBesoinTech
-@onready var barre_actuel_tech : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer/BarreActuelTech
-@onready var barre_besoin_inge : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer/BarreBesoinInge
-@onready var barre_actuel_inge : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer/BarreActuelInge
+@onready var barre_en_poste_ouvrier : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreEnPosteOuvrier
+@onready var barre_chomage_ouvrier : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreChomageOuvrier
+@onready var barre_en_poste_tech : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer/BarreEnPosteTech
+@onready var barre_chomage_tech : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer/BarreChomageTech
+@onready var barre_en_poste_inge : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer/BarreEnPosteInge
+@onready var barre_chomage_inge : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer/BarreChomageInge
+
+var tech_unlocked: bool = false
+var inge_unlocked: bool = false
 
 
 ## Infos sur les bâtiments : ATTENTION A BIEN LES GARDER DANS LE MEME ORDRE 
@@ -213,6 +215,11 @@ var current_footprint: Vector2i = Vector2i(1, 1)
 ## Variables d'état de la suppression
 var is_deleting: bool = false
 var current_hovered_building: Building = null
+
+## Prototype de popup au survol des bâtiments
+const HOVER_POPUP_HIDE_DELAY: float = 0.25
+var building_hover_popup: BuildingHoverPopup = null
+var _hover_popup_grace_timer: float = 0.0
 
 # Variables de score
 var score_money: int = 2000
@@ -305,8 +312,15 @@ func _ready() -> void:
 	text_innovations.region = Rect2(0, 0, 300, 300)
 	
 	# Affichage initial et connexion de la population
-	population_manager.population_changed.connect(_on_population_changed)
+	if not population_manager.population_changed.is_connected(_on_population_changed):
+		population_manager.population_changed.connect(_on_population_changed)
 	show_population()
+	update_employment_gauges()
+
+	# Prototype popup au survol des bâtiments pour assigner/former la population
+	building_hover_popup = BuildingHoverPopup.new()
+	canvas_layer.add_child(building_hover_popup)
+	building_hover_popup.setup(population_manager)
 	
 	# Affichage de la date initiale (1900/01/01) et lancement du Timer
 	timer_live.text = world_timer.get_formatted_date()
@@ -318,11 +332,17 @@ func _ready() -> void:
 	for i in range(building_buttons.size()):
 		building_buttons[i].gui_input.connect(_on_building_gui_input.bind(i))
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if is_placing:
+		if building_hover_popup and building_hover_popup.visible:
+			building_hover_popup.hide_popup()
 		_process_placement()
 	elif is_deleting:
+		if building_hover_popup and building_hover_popup.visible:
+			building_hover_popup.hide_popup()
 		_process_deletion()
+	else:
+		_process_building_hover(delta)
 		
 	# TESTS
 	## DEBUG : Ajouter/Perdre des ressources
@@ -362,6 +382,68 @@ func _process_deletion() -> void:
 		if is_instance_valid(current_hovered_building):
 			current_hovered_building.modulate = Color(1.0, 0.35, 0.35, 0.8)
 
+func _process_building_hover(delta: float) -> void:
+	if not building_hover_popup:
+		return
+
+	if get_tree().paused or (tutoriel_manager and tutoriel_manager.visible) or (info_batiment and info_batiment.visible):
+		building_hover_popup.hide_popup()
+		return
+
+	var vp: Viewport = get_viewport()
+	var vp_size: Vector2 = vp.get_visible_rect().size
+	var mouse_screen: Vector2 = vp.get_mouse_position()
+	var hovered_ctrl: Control = vp.gui_get_hovered_control()
+
+	if building_hover_popup.visible:
+		building_hover_popup.update_screen_position(vp_size)
+		var target: Building = building_hover_popup.get_target_building()
+		if is_instance_valid(target) and target.is_school() and target.is_training:
+			building_hover_popup.refresh()
+
+	if building_hover_popup.is_pointer_in_safe_zone(mouse_screen, hovered_ctrl):
+		_hover_popup_grace_timer = HOVER_POPUP_HIDE_DELAY
+		return
+
+	if hovered_ctrl != null:
+		_hover_popup_grace_timer -= delta
+		if _hover_popup_grace_timer <= 0.0:
+			building_hover_popup.hide_popup()
+		return
+
+	var hovered_bld: Building = _get_hovered_map_building()
+	if is_instance_valid(hovered_bld):
+		_hover_popup_grace_timer = HOVER_POPUP_HIDE_DELAY
+		if building_hover_popup.get_target_building() != hovered_bld or not building_hover_popup.visible:
+			building_hover_popup.show_for_building(hovered_bld, vp_size)
+	else:
+		_hover_popup_grace_timer -= delta
+		if _hover_popup_grace_timer <= 0.0:
+			building_hover_popup.hide_popup()
+
+func _get_hovered_map_building() -> Building:
+	var cell: Vector2i = sol.local_to_map(sol.get_local_mouse_position())
+	var grid_bld: Building = occupied_cells.get(cell, null)
+	if is_instance_valid(grid_bld):
+		return grid_bld
+
+	if not buildings_container:
+		return null
+
+	var closest_bld: Building = null
+	var closest_dist: float = INF
+	for child: Node in buildings_container.get_children():
+		var bld: Building = child as Building
+		if not is_instance_valid(bld):
+			continue
+		var local_mouse: Vector2 = bld.get_local_mouse_position()
+		if bld.get_local_hit_rect().has_point(local_mouse):
+			var dist: float = local_mouse.length_squared()
+			if dist < closest_dist:
+				closest_dist = dist
+				closest_bld = bld
+	return closest_bld
+
 func _unhandled_input(event: InputEvent) -> void:
 	if is_placing:
 		# Clics de souris pour le placement
@@ -391,10 +473,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		# Touche Échap pour annuler
 		elif event.is_action_pressed("ui_cancel"):
 			cancel_deletion()
-	
-	## DEBUG : Touche P pour accélérer l'arrivée d'habitants et tester l'urbanisme
-	if event is InputEventKey and event.pressed and event.keycode == KEY_P:
-		population_manager.add_citizens(4)
 
 ## Vérifie si toutes les cases requises sont sur le sol et non occupées
 
@@ -423,9 +501,6 @@ func can_place(top_left: Vector2i, footprint: Vector2i) -> bool:
 
 			# 2. La case ne doit pas être déjà occupée
 			if occupied_cells.has(check_cell):
-				return false
-
-			if maisons and maisons.get_cell_source_id(check_cell) != -1:
 				return false
 
 			# 3. La case doit être à l'intérieur de l'île
@@ -508,6 +583,8 @@ func start_placement(scene: PackedScene) -> void:
 	if scene == null:
 		push_error("ERREUR : scene est null dans start_placement()")
 		return
+	if building_hover_popup:
+		building_hover_popup.hide_popup()
 	cancel_deletion()
 	current_scene_to_place = scene
 	is_placing = true
@@ -578,6 +655,8 @@ func cancel_placement() -> void:
 
 ## Active le mode suppression
 func start_deletion() -> void:
+	if building_hover_popup:
+		building_hover_popup.hide_popup()
 	cancel_placement()
 	is_deleting = true
 	delete_btn.modulate = Color(1.0, 0.4, 0.4) # Indication visuelle que le mode suppression est activé
@@ -602,6 +681,8 @@ func delete_building(building: Building) -> void:
 		
 	if current_hovered_building == building:
 		current_hovered_building = null
+	if building_hover_popup and building_hover_popup.get_target_building() == building:
+		building_hover_popup.hide_popup()
 		
 	# Libération de toutes les cases occupées par le bâtiment
 	for cell in building.occupied_cells:
@@ -612,6 +693,10 @@ func delete_building(building: Building) -> void:
 		if occupied_cells[cell] == building:
 			occupied_cells.erase(cell)
 		
+	# Libère la population rattachée avant de supprimer le bâtiment
+	if population_manager:
+		population_manager.release_building(building)
+
 	# Lance le SFX de destruction	
 	if destruction_building and destruction_building.stream:
 		destruction_building.play()
@@ -787,9 +872,58 @@ func lose_science(score):
 ### Gestion/Affichage de la population
 func _on_population_changed(_total: int) -> void:
 	show_population()
+	update_employment_gauges()
+	if building_hover_popup and building_hover_popup.visible:
+		building_hover_popup.refresh()
 
 func show_population() -> void:
-	population_label.text = "%d" % population_manager.get_total_population()
+	if population_label:
+		population_label.text = "%d" % population_manager.get_total_population()
+
+func update_employment_gauges() -> void:
+	if not population_manager:
+		return
+
+	if not tech_unlocked and population_manager.get_count_by_education(Citizen.EducationLevel.TECHNICIEN) > 0:
+		deverouiller_tech()
+	if not inge_unlocked and population_manager.get_count_by_education(Citizen.EducationLevel.INGENIEUR) > 0:
+		deverouiller_inge()
+
+	_update_gauge_pair(Citizen.EducationLevel.OUVRIER, "Ouvriers", barre_en_poste_ouvrier, barre_chomage_ouvrier)
+	_update_gauge_pair(Citizen.EducationLevel.TECHNICIEN, "Techniciens", barre_en_poste_tech, barre_chomage_tech)
+	_update_gauge_pair(Citizen.EducationLevel.INGENIEUR, "Ingénieurs", barre_en_poste_inge, barre_chomage_inge)
+
+func _update_gauge_pair(
+	level: Citizen.EducationLevel,
+	label_metier: String,
+	bar_en_poste: ProgressBar,
+	bar_chomage: ProgressBar
+) -> void:
+	var stats: Dictionary = population_manager.get_employment_ratios(level)
+	var working_pct: float = stats["working_ratio"] * 100.0
+	var unemployed_pct: float = stats["unemployed_ratio"] * 100.0
+
+	if bar_en_poste:
+		bar_en_poste.min_value = 0.0
+		bar_en_poste.max_value = 100.0
+		bar_en_poste.value = working_pct
+		bar_en_poste.tooltip_text = "%s en poste : %d / %d (%d%%)" % [
+			label_metier,
+			stats["working"],
+			stats["total"],
+			roundi(working_pct)
+		]
+
+	if bar_chomage:
+		bar_chomage.min_value = 0.0
+		bar_chomage.max_value = 100.0
+		bar_chomage.value = unemployed_pct
+		bar_chomage.tooltip_text = "%s au chômage : %d / %d (%d%%)" % [
+			label_metier,
+			stats["unemployed"],
+			stats["total"],
+			roundi(unemployed_pct)
+		]
 
 ## Gestion du WorldTimer
 
@@ -837,7 +971,6 @@ func _on_extra_stats_toggle_pressed() -> void:
 		extra_stats_toggle_btn.texture_normal = text_plus
 		panel_argent.position = Vector2(300,2); 
 		panel_science.position = Vector2(2,2); 
-		#panel_population.position = Vector2(600,2);
 		bouton_home.visible = false;
 		bouton_info.visible = false;
 		cadenas_tech.visible = false;
@@ -848,11 +981,10 @@ func _on_extra_stats_toggle_pressed() -> void:
 		extra_stats_toggle_btn.texture_normal = text_moins
 		panel_argent.position = position_argent; 
 		panel_science.position = position_science; 
-		#panel_population.position = position_population; 
 		bouton_home.visible = true;
 		bouton_info.visible = true;
-		cadenas_tech.visible = true;
-		cadenas_inge.visible = true;
+		cadenas_tech.visible = not tech_unlocked;
+		cadenas_inge.visible = not inge_unlocked;
 	
 ## Home Menu
 func _on_home_btn_pressed() -> void:
@@ -987,35 +1119,32 @@ func d_lose_science():
 		show_science()
 		
 func deverouiller_tech():
+	tech_unlocked = true
 	cadenas_tech.visible = false
 	pic_tech.modulate = Color.WHITE
 	
 func deverouiller_inge():
+	inge_unlocked = true
 	cadenas_inge.visible = false
 	pic_inge.modulate = Color.WHITE
 	
-func _on_barre_besoin_non_qualifie_mouse_entered() -> void:
-	barre_besoin_ouvrier.tooltip_text = "Besoin Ouvriers"
+func _on_barre_en_poste_ouvrier_mouse_entered() -> void:
+	update_employment_gauges()
 
+func _on_barre_chomage_ouvrier_mouse_entered() -> void:
+	update_employment_gauges()
 
-func _on_barre_actuel_non_qualifie_mouse_entered() -> void:
-	barre_actuel_ouvrier.tooltip_text = "Actuel Ouvriers"
+func _on_barre_en_poste_tech_mouse_entered() -> void:
+	update_employment_gauges()
 
+func _on_barre_chomage_tech_mouse_entered() -> void:
+	update_employment_gauges()
 
-func _on_barre_besoin_tech_mouse_entered() -> void:
-	barre_besoin_tech.tooltip_text = "Besoin Techniciens"
+func _on_barre_en_poste_inge_mouse_entered() -> void:
+	update_employment_gauges()
 
-
-func _on_barre_actuel_tech_mouse_entered() -> void:
-	barre_actuel_tech.tooltip_text = "Actuel Techniciens"
-
-
-func _on_barre_besoin_inge_mouse_entered() -> void:
-	barre_besoin_inge.tooltip_text = "Besoin Ingénieurs"
-
-
-func _on_barre_actuel_inge_mouse_entered() -> void:
-	barre_actuel_inge.tooltip_text = "Actuel Ingénieurs"
+func _on_barre_chomage_inge_mouse_entered() -> void:
+	update_employment_gauges()
 	
 func afficher_info(index: int):
 	# Ne rien afficher si le bâtiment est verrouillé

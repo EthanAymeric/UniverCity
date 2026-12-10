@@ -23,6 +23,7 @@ extends Node2D
 @onready var universite_btn: TextureButton = $CanvasLayer/BarreBatiment/HBoxContainer/Universite
 @onready var info_batiment = $CanvasLayer/InfoAchatBatiment
 @export var images_infos: Array[Texture2D]
+@onready var label_capacite: Label = $CanvasLayer/InfoAchatBatiment/LabelCapacite
 
 # Bouton pour afficher la route des innovations
 @onready var bouton_innovations: TextureButton = $CanvasLayer/PanneauGauche/VBoxContainer/BoutonInnovations
@@ -1022,6 +1023,10 @@ func afficher_info(index: int):
 		return
 
 	info_batiment.texture = images_infos[index]
+	if index>4:
+		label_capacite.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	else:
+		label_capacite.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	info_batiment.visible = true
 	info_batiment.position.x = 519 + 68 * index
 

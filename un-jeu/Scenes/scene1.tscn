@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://debvdbt0ks0ak" path="res://Assets/ville.png" id="2_1mf5u"]
 [ext_resource type="Texture2D" uid="uid://cefnwjji587dh" path="res://Assets/ferme.png" id="2_2xbvg"]
 [ext_resource type="Texture2D" uid="uid://dhqjqkcgq3wn1" path="res://Assets/sol1.jpeg" id="2_beyuu"]
-[ext_resource type="Texture2D" uid="uid://bx0pe7bxhs6nh" path="res://Assets/Batiment/spritesheet_achat_bat.png" id="2_hoa6g"]
+[ext_resource type="Texture2D" uid="uid://bc5ag41xed6ah" path="res://Assets/Batiment/popup_bat_achat.png" id="2_c8u50"]
 [ext_resource type="Script" uid="uid://dcd2jcyacuewb" path="res://Scenes/island_zone.gd" id="3_hoa6g"]
 [ext_resource type="Texture2D" uid="uid://mrpxqe3rcaa7" path="res://Assets/batiment.png" id="4_2nq82"]
 [ext_resource type="Texture2D" uid="uid://024mi0ey68k" path="res://Assets/A-small-country-house,-viewed-from-the-f.svg" id="5_arbli"]
@@ -27,6 +27,7 @@
 [ext_resource type="Texture2D" uid="uid://i4p06vikntgp" path="res://Assets/Ressources/menu_word.png" id="19_4fqm2"]
 [ext_resource type="Texture2D" uid="uid://djfkjx3xxf32c" path="res://Assets/Boutons/spritesheet_buttons.png" id="19_6cohq"]
 [ext_resource type="Texture2D" uid="uid://vbs3r1n4rtt0" path="res://Assets/Ressources/cadenas.png" id="21_beyuu"]
+[ext_resource type="Texture2D" uid="uid://pgyj60t5twhv" path="res://Assets/Batiment/popup_bat_poses.png" id="22_hoa6g"]
 [ext_resource type="AudioStream" uid="uid://crwvcupdnms8q" path="res://Assets/Musique/ambient_music.mp3" id="25_6cohq"]
 [ext_resource type="AudioStream" uid="uid://cd2phsxjqtod2" path="res://Assets/SFX/place_building.mp3" id="26_0xbhd"]
 [ext_resource type="AudioStream" uid="uid://desf52vnsdu8o" path="res://Assets/SFX/destroy_building.mp3" id="27_bqfsd"]
@@ -34,40 +35,37 @@
 [ext_resource type="AudioStream" uid="uid://bxe7vjnjc40s" path="res://Assets/SFX/open_menu.mp3" id="29_kfamv"]
 [ext_resource type="AudioStream" uid="uid://dniu3tgvdqdii" path="res://Assets/SFX/menu_slide.mp3" id="30_kxahm"]
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_c8u50"]
-load_path = "res://.godot/imported/spritesheet_achat_bat.png-6fb6e7fdb11424c96aae206e6493391f.ctex"
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_g0o2o"]
-atlas = SubResource("CompressedTexture2D_c8u50")
-region = Rect2(0, 0, 322.2727, 481.16174)
+atlas = ExtResource("2_c8u50")
+region = Rect2(0, 0, 324.06604, 483.0003)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_7xtfq"]
-atlas = ExtResource("2_hoa6g")
-region = Rect2(319.5492, 0, 322.2727, 481.16174)
+atlas = ExtResource("2_c8u50")
+region = Rect2(323.92825, 0, 324.24155, 481.16174)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_kwnha"]
-atlas = ExtResource("2_hoa6g")
-region = Rect2(968.39905, -0.34648132, 322.2727, 481.16174)
+atlas = ExtResource("2_c8u50")
+region = Rect2(972.2007, -0.34648132, 325.60022, 481.16174)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ol0ot"]
-atlas = ExtResource("2_hoa6g")
+atlas = ExtResource("2_c8u50")
 region = Rect2(322.1892, 482.15637, 322.2727, 481.16174)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_5nlvp"]
-atlas = ExtResource("2_hoa6g")
-region = Rect2(968.67285, 480.88232, 322.2727, 481.16174)
+atlas = ExtResource("2_c8u50")
+region = Rect2(971.90155, 480.88232, 323.73688, 481.16174)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_n257f"]
-atlas = ExtResource("2_hoa6g")
+atlas = ExtResource("2_c8u50")
 region = Rect2(645.9774, 0, 322.2727, 481.16174)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_rox53"]
-atlas = ExtResource("2_hoa6g")
+atlas = ExtResource("2_c8u50")
 region = Rect2(1.8896484, 480.95602, 322.2727, 481.16174)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_t8xje"]
-atlas = ExtResource("2_hoa6g")
-region = Rect2(645.1652, 482.32178, 322.2727, 481.16174)
+atlas = ExtResource("2_c8u50")
+region = Rect2(647.7667, 482.32178, 324.20813, 481.16174)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_sdcb8"]
 texture = ExtResource("2_1mf5u")
@@ -1383,8 +1381,16 @@ region = Rect2(2262.783, 0, 1131.8167, 1129.7698)
 load_path = "res://.godot/imported/cadenas.png-141923e22a7cfeea8b948b5afabcd2d8.ctex"
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_aylt2"]
-atlas = ExtResource("2_hoa6g")
+atlas = ExtResource("2_c8u50")
 region = Rect2(0, 0, 320.17493, 482.4604)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wlhyf"]
+atlas = ExtResource("22_hoa6g")
+region = Rect2(0, 0, 348.09122, 528.20026)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4wnib"]
+atlas = ExtResource("11_a66ic")
+region = Rect2(0, 165.4993, 638.01074, 166.5007)
 
 [sub_resource type="Theme" id="Theme_n1oij"]
 default_font_size = 20
@@ -1989,6 +1995,85 @@ offset_bottom = 584.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_aylt2")
 
+[node name="LabelPrixBatiment" type="Label" parent="CanvasLayer/InfoAchatBatiment" unique_id=597086929]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 49.0
+offset_right = 113.0
+offset_bottom = 73.0
+text = "3"
+horizontal_alignment = 1
+
+[node name="LabelArgentScience" type="Label" parent="CanvasLayer/InfoAchatBatiment" unique_id=1073294160]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 97.0
+offset_right = 134.0
+offset_bottom = 122.0
+theme_override_colors/font_color = Color(0.21568628, 0.42745098, 0.25490198, 1)
+text = "3"
+horizontal_alignment = 1
+
+[node name="LabelCapacite" type="Label" parent="CanvasLayer/InfoAchatBatiment" unique_id=1451873229]
+layout_mode = 0
+offset_left = 68.0
+offset_top = 137.0
+offset_right = 132.0
+offset_bottom = 166.0
+theme_override_colors/font_color = Color(0.21568628, 0.42745098, 0.25490198, 1)
+text = "3"
+horizontal_alignment = 1
+
+[node name="InfoBatimentPose" type="TextureRect" parent="CanvasLayer" unique_id=1956324744]
+custom_maximum_size = Vector2(150, 200)
+offset_left = 613.0
+offset_top = 130.0
+offset_right = 763.0
+offset_bottom = 330.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_wlhyf")
+
+[node name="TextureRect" type="TextureButton" parent="CanvasLayer/InfoBatimentPose" unique_id=2094047502]
+custom_maximum_size = Vector2(120, 30)
+layout_mode = 0
+offset_left = 12.0
+offset_top = 46.0
+offset_right = 132.0
+offset_bottom = 76.0
+mouse_default_cursor_shape = 2
+texture_normal = SubResource("AtlasTexture_4wnib")
+stretch_mode = 5
+
+[node name="LabelPrixBatiment" type="Label" parent="CanvasLayer/InfoBatimentPose/TextureRect" unique_id=1056412350]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 3.0
+offset_right = 97.0
+offset_bottom = 27.0
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LabelArgentScience" type="Label" parent="CanvasLayer/InfoBatimentPose" unique_id=1054718082]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 97.0
+offset_right = 134.0
+offset_bottom = 122.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "3"
+horizontal_alignment = 1
+
+[node name="LabelCapacite" type="Label" parent="CanvasLayer/InfoBatimentPose" unique_id=591909918]
+layout_mode = 0
+offset_left = 68.0
+offset_top = 137.0
+offset_right = 132.0
+offset_bottom = 166.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "3"
+horizontal_alignment = 1
+
 [node name="WorldTimer" type="Timer" parent="." unique_id=573023174]
 autostart = true
 script = ExtResource("7_cx2iu")
@@ -2202,6 +2287,7 @@ process_mode = 3
 oversampling_override = 1.0
 initial_position = 1
 size = Vector2i(1000, 650)
+visible = false
 
 [node name="FondMenu" type="TextureRect" parent="FenetrePalierSucces" unique_id=156366900]
 anchors_preset = 15

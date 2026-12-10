@@ -5,10 +5,11 @@
 
 [node name="universite" type="Node2D" unique_id=69348208]
 script = ExtResource("1_77lbw")
+building_type = 1
+qualification_level = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1134793267]
 scale = Vector2(0.35, 0.35)
 texture = ExtResource("2_xktcu")
 region_enabled = true
 region_rect = Rect2(0, 1285, 226.75, 211.5)
-script = ExtResource("1_77lbw")

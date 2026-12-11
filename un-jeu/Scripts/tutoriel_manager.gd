@@ -177,12 +177,8 @@ func _appliquer_restrictions_etape(etape: Dictionary, type_etape: int) -> void:
 			# Le joueur ne peut RIEN faire d'autre que cliquer sur "Suivant" (sauf test de placement si autorisé)
 			if etape.get("autoriser_test_placement", false):
 				bloqueur_clics.visible = false
-				if game_manager:
-					for i in range(mini(game_manager.unlocked_building_count, game_manager.building_buttons.size())):
-						var btn: TextureButton = game_manager.building_buttons[i]
-						if is_instance_valid(btn):
-							btn.disabled = false
-							btn.mouse_filter = Control.MOUSE_FILTER_STOP
+				if game_manager and game_manager.has_method("update_building_unlocks"):
+					game_manager.update_building_unlocks()
 			else:
 				bloqueur_clics.visible = true
 			bouton_suivant.visible = true

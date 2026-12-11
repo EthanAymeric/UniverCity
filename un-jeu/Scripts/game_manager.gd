@@ -96,6 +96,10 @@ const FARM_SCENE_PATH := "res://Scenes/farm.tscn"
 @onready var credits_btn: TextureButton = $FenetreHome/CreditsBtn
 @onready var settings_btn: TextureButton = $FenetreHome/SettingsBtn
 
+# Paramètres de déblocage des bâtiments par paliers de science
+var palier_science: int = 0
+const PALIER_MAX: int = 4
+
 #Fenêtre Crédits
 @onready var fenetre_credit: Window = $FenetreCredit
 
@@ -193,9 +197,6 @@ var building_descriptions: Array[String] = [
 @onready var selection_objet: AudioStreamPlayer = $SelectionObjet
 @onready var ouverture_menu: AudioStreamPlayer = $OuvertureMenu
 @onready var menu_slide: AudioStreamPlayer = $MenuSlide
-
-# Nombre de bâtiments actuellement débloqués (1 au début : uniquement la ferme)
-var unlocked_building_count: int = 1
 
 ## Textures
 # Boutons pour les extra stats
@@ -315,6 +316,8 @@ func _ready() -> void:
 	# Affichage initial et connexion de la population
 	if not population_manager.population_changed.is_connected(_on_population_changed):
 		population_manager.population_changed.connect(_on_population_changed)
+	if not population_manager.citizens_graduated.is_connected(_on_citizens_graduated):
+		population_manager.citizens_graduated.connect(_on_citizens_graduated)
 	show_population()
 	update_employment_gauges()
 
@@ -790,53 +793,94 @@ func show_science():
 	science.text = "%d / %d" % [score_science, max_science]
 	
 func add_science(score):
-	# met à jour le score avec la valeur rajoutée
 	score_science += score
-	var palier_atteint: bool = false # pour savoir si on affiche la fenetre ou pas
-	var dernier_batiment_debloque: String = "" # pour stocker le nom du dernier bâtiment
-	var dernier_index_debloque: int = -1 # pour avoir l'index et récupérer la description correspondante
-	
-	# Tant qu'on atteint le palier et qu'il reste des bâtiments à débloquer
-	while score_science >= max_science and unlocked_building_count < building_buttons.size():
-		score_science -= max_science # Réinitialise la jauge tout en reportant le surplus
-		
-		# L'index du bâtiment qui vient d'être débloqué correspond à l'ancien unlocked_building_count
-		var unlocked_index: int = unlocked_building_count
-		unlocked_building_count += 1
-		update_building_unlocks()
-		palier_atteint = true
-		dernier_index_debloque = unlocked_index
-		
-		# Vérification de l'index		
-		if unlocked_index < building_names.size():
-			dernier_batiment_debloque = building_names[unlocked_index] # Mise à jour de la variable avec le nom du batiment qu'on vient de debloquer
-		elif unlocked_index < building_buttons.size() and is_instance_valid(building_buttons[unlocked_index]):
-			dernier_batiment_debloque = building_buttons[unlocked_index].name
-	
-	# Si tous les bâtiments sont débloqués, on bloque la jauge au maximum
-	if unlocked_building_count >= building_buttons.size() and score_science > max_science:
-		score_science = max_science
-	
-	# Si le palier est atteint, on affiche la fenetre de succes
-	if dernier_batiment_debloque != "" and palier_atteint:
-		ouvrir_fenetre_palier(dernier_batiment_debloque, dernier_index_debloque)
+	var derniers_debloques: Array[int] = []
 
-func ouvrir_fenetre_palier(nom_batiment: String, index_batiment: int = -1):
+	while score_science >= max_science and palier_science < PALIER_MAX:
+		score_science -= max_science
+		palier_science += 1
+
+		var nouveaux := _get_batiments_du_palier(palier_science)
+		for idx in nouveaux:
+			if not derniers_debloques.has(idx):
+				derniers_debloques.append(idx)
+
+		update_building_unlocks()
+
+	if palier_science >= PALIER_MAX and score_science > max_science:
+		score_science = max_science
+
+	if not derniers_debloques.is_empty():
+		ouvrir_fenetre_palier(derniers_debloques)
+
+func _get_batiments_du_palier(palier: int) -> Array[int]:
+	match palier:
+		0:
+			return [0, 5] # Ferme + École (débloqués dès le départ)
+		1:
+			return [1]    # Usine
+		2:
+			return [2, 6] # Gratte-ciel + Lycée
+		3:
+			return [3, 7] # Tour + Université
+		4:
+			return [4]    # Fusée
+		_:
+			return []
+
+func is_building_unlocked(index: int) -> bool:
+	for p in range(0, palier_science + 1):
+		if _get_batiments_du_palier(p).has(index):
+			return true
+	return false
+
+func _get_total_unlocked_count() -> int:
+	var count := 0
+	for i in range(building_buttons.size()):
+		if is_building_unlocked(i):
+			count += 1
+	return count
+
+func ouvrir_fenetre_palier(indices_debloques: Array[int]):
 	# Annule tout mode placement/suppression en cours avant la pause
 	cancel_placement()
 	cancel_deletion()
-	
+	if building_hover_popup:
+		building_hover_popup.hide_popup()
+
+	var noms: Array[String] = []
+	var descriptions: Array[String] = []
+
+	for idx in indices_debloques:
+		if idx >= 0 and idx < building_names.size():
+			noms.append(building_names[idx])
+		elif idx >= 0 and idx < building_buttons.size() and is_instance_valid(building_buttons[idx]):
+			noms.append(building_buttons[idx].name)
+
+		if idx >= 0 and idx < building_descriptions.size():
+			descriptions.append(building_descriptions[idx])
+
+	var texte_noms := ""
+	if noms.size() == 1:
+		texte_noms = noms[0]
+	elif noms.size() > 1:
+		texte_noms = "%s et %s" % [", ".join(noms.slice(0, noms.size() - 1)), noms[-1]]
+
 	# Mise à jour du texte
 	if palier_debloque:
-		palier_debloque.text = "Vous avez débloqué :\n %s \n %d / %d" % [nom_batiment, unlocked_building_count, building_buttons.size()]
-		palier_desc.text = building_descriptions[index_batiment]
+		palier_debloque.text = "Vous avez débloqué :\n%s\n%d / %d" % [
+			texte_noms,
+			_get_total_unlocked_count(),
+			building_buttons.size()
+		]
+		palier_desc.text = "\n\n".join(descriptions)
 	else:
 		palier_debloque.text = ""
 		palier_desc.text = ""
-	
-	# Pause l'arbre : tous ce qui est lié aux noeuds
+
+	# Pause l'arbre : tout ce qui est lié aux noeuds
 	get_tree().paused = true
-	# Enfin, affiche la fenetre
+	# Enfin, affiche la fenêtre
 	if fenetre_palier_succes:
 		fenetre_palier_succes.popup_centered()
 
@@ -845,11 +889,11 @@ func _on_fermer_palier():
 		fenetre_palier_succes.hide()
 	get_tree().paused = false
 
-## Active ou désactive l'intéractivité et l'affichage des boutons selon la progression
+## Active ou désactive l'interactivité et l'affichage des boutons selon la progression
 func update_building_unlocks() -> void:
 	for i in range(building_buttons.size()):
 		var btn = building_buttons[i]
-		var unlocked = i < unlocked_building_count
+		var unlocked = is_building_unlocked(i)
 
 		btn.disabled = not unlocked
 
@@ -858,10 +902,6 @@ func update_building_unlocks() -> void:
 			btn.mouse_filter = Control.MOUSE_FILTER_STOP
 		else:
 			btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if i < unlocked_building_count:
-			btn.disabled = false  # Débloqué : cliquable et affichage normal
-		else:
-			btn.disabled = true   # Verrouillé : bascule automatiquement sur texture_disabled (fermeLock.png)
 
 func lose_science(score):
 	# Empêcher d'entrer en dette (pour l'instant)
@@ -876,6 +916,19 @@ func _on_population_changed(_total: int) -> void:
 	update_employment_gauges()
 	if building_hover_popup and building_hover_popup.visible:
 		building_hover_popup.refresh()
+
+func _on_citizens_graduated(
+	school: Building,
+	_new_level: Citizen.EducationLevel,
+	graduated_count: int,
+	_total_graduations: int
+) -> void:
+	if not is_instance_valid(school) or graduated_count <= 0:
+		return
+	var science_gain: int = school.science_production * graduated_count
+	if science_gain > 0:
+		add_science(science_gain)
+		show_science()
 
 func show_population() -> void:
 	if population_label:
@@ -936,19 +989,25 @@ func _on_timer_tick(formatted_time: String) -> void:
 	if tutoriel_manager and tutoriel_manager.est_actif():
 		return
 
-	# 2. Calcule la science en interrogeant chaque bâtiment unique
-	var unique_buildings = []
-	var science_gain = 0
+	# 2. Calcule l'argent généré par les bâtiments de production selon le nombre de travailleurs assignés
+	var unique_buildings: Array[Building] = []
+	var money_gain: int = 0
 	
 	for cell in occupied_cells:
-		var bld = occupied_cells[cell]
-		if is_instance_valid(bld) and not unique_buildings.has(bld):
+		var raw = occupied_cells[cell]
+		if not is_instance_valid(raw) or not (raw is Building):
+			continue
+		var bld: Building = raw
+		if not unique_buildings.has(bld):
 			unique_buildings.append(bld)
-			science_gain += bld.science_production # Utilise la production propre du bâtiment
+			if bld.is_production():
+				var workers: int = bld.get_assigned_count()
+				if workers > 0:
+					money_gain += bld.money_production * workers
 
-	if science_gain > 0:
-		add_science(science_gain)
-		show_science()
+	if money_gain > 0:
+		add_money(money_gain)
+		show_money()
 
 
 ## Boutons d'affichage
@@ -1153,7 +1212,7 @@ func _on_barre_chomage_inge_mouse_entered() -> void:
 	
 func afficher_info(index: int):
 	# Ne rien afficher si le bâtiment est verrouillé
-	if index >= unlocked_building_count:
+	if not is_building_unlocked(index):
 		return
 
 	info_batiment.texture = images_infos[index]

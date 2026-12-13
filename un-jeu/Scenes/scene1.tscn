@@ -20,6 +20,7 @@
 [ext_resource type="Texture2D" uid="uid://bt2xi6vnsbhit" path="res://Assets/spritesheet_batiments.png" id="11_dra8o"]
 [ext_resource type="Script" uid="uid://b7hlhr4wceuxm" path="res://Scripts/population_manager.gd" id="11_pop_mgr"]
 [ext_resource type="Texture2D" uid="uid://b1u716fxupeyp" path="res://Assets/Ressources/fond_delete.png" id="12_a66ic"]
+[ext_resource type="Texture2D" uid="uid://d4eke5dii0xvr" path="res://Assets/Ressources/metiers_icones.png" id="12_beyuu"]
 [ext_resource type="Texture2D" uid="uid://dytofnlfxsr2l" path="res://Assets/Ressources/time.png" id="15_dra8o"]
 [ext_resource type="Texture2D" uid="uid://swvkua4e8j10" path="res://Assets/Ressources/fond_menu.png" id="18_ust72"]
 [ext_resource type="Texture2D" uid="uid://i4p06vikntgp" path="res://Assets/Ressources/menu_word.png" id="19_4fqm2"]
@@ -851,9 +852,9 @@ texture = ExtResource("6_wo1nm")
 atlas = ExtResource("7_a66ic")
 region = Rect2(4.1499634, 5.0996094, 298.6983, 300.87427)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_1fhrg"]
-atlas = ExtResource("9_chwmy")
-region = Rect2(2.2019348, 0, 443.4584, 439.3402)
+[sub_resource type="AtlasTexture" id="AtlasTexture_8musy"]
+atlas = ExtResource("12_beyuu")
+region = Rect2(1513.0299, 671.6711, 665.5863, 664.60834)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dra8o"]
 bg_color = Color(0.84313726, 1, 0.84313726, 0.5176471)
@@ -867,6 +868,10 @@ anti_aliasing = false
 bg_color = Color(0.96862745, 0.41568628, 0.15686275, 1)
 corner_radius_top_left = 8
 corner_radius_bottom_left = 8
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1fhrg"]
+atlas = ExtResource("9_chwmy")
+region = Rect2(2.2019348, 0, 443.4584, 439.3402)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ejaxs"]
 atlas = ExtResource("9_chwmy")
@@ -1242,14 +1247,43 @@ stretch_mode = 5
 
 [node name="MarginContainer" type="MarginContainer" parent="CanvasLayer/PanneauGauche/VBoxContainer" unique_id=810747896]
 layout_mode = 2
-theme_override_constants/margin_top = 135
+theme_override_constants/margin_top = 114
 
 [node name="Control" type="Control" parent="CanvasLayer/PanneauGauche/VBoxContainer" unique_id=1435654588]
 layout_mode = 2
 
 [node name="Jauges" type="VBoxContainer" parent="CanvasLayer/PanneauGauche/VBoxContainer" unique_id=1595289699]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 10
+
+[node name="HBoxContainer4" type="HBoxContainer" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges" unique_id=864490223]
+layout_mode = 2
+alignment = 1
+
+[node name="picNonQualifie" type="TextureRect" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer4" unique_id=99128554]
+custom_minimum_size = Vector2(100, 100)
+custom_maximum_size = Vector2(40, 40)
+layout_mode = 2
+texture = SubResource("AtlasTexture_8musy")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer4" unique_id=832572937]
+layout_mode = 2
+
+[node name="BarreEnPosteOuvrier" type="ProgressBar" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer4/VBoxContainer" unique_id=1225388637]
+custom_minimum_size = Vector2(170, 20)
+layout_mode = 2
+size_flags_vertical = 4
+size_flags_stretch_ratio = 0.83
+theme_override_styles/background = SubResource("StyleBoxFlat_dra8o")
+theme_override_styles/fill = SubResource("StyleBoxFlat_chwmy")
+
+[node name="BarreChomageOuvrier" type="ProgressBar" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer4/VBoxContainer" unique_id=677483207]
+custom_minimum_size = Vector2(170, 20)
+layout_mode = 2
+size_flags_vertical = 4
+size_flags_stretch_ratio = 0.83
+theme_override_styles/background = SubResource("StyleBoxFlat_dra8o")
+theme_override_styles/fill = SubResource("StyleBoxFlat_chwmy")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges" unique_id=1249750074]
 layout_mode = 2
@@ -1612,17 +1646,17 @@ stretch_mode = 5
 [node name="CadenasTech" type="TextureRect" parent="CanvasLayer" unique_id=1308131248]
 custom_maximum_size = Vector2(25, 30)
 offset_left = 126.0
-offset_top = 427.0
+offset_top = 456.0
 offset_right = 151.0
-offset_bottom = 457.0
+offset_bottom = 486.0
 texture = ExtResource("21_beyuu")
 
 [node name="CadenasInge" type="TextureRect" parent="CanvasLayer" unique_id=598594251]
 custom_maximum_size = Vector2(25, 30)
-offset_left = 127.0
-offset_top = 496.0
-offset_right = 152.0
-offset_bottom = 526.0
+offset_left = 126.0
+offset_top = 512.0
+offset_right = 151.0
+offset_bottom = 542.0
 texture = SubResource("CompressedTexture2D_hoa6g")
 
 [node name="InfoAchatBatiment" type="TextureRect" parent="CanvasLayer" unique_id=340964515]
@@ -1995,6 +2029,8 @@ stream = ExtResource("30_kxahm")
 bus = &"Loud_SFX"
 
 [connection signal="pressed" from="CanvasLayer/PanneauGauche/VBoxContainer/BoutonInnovations" to="." method="_on_btn_inno_pressed"]
+[connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer4/VBoxContainer/BarreEnPosteOuvrier" to="." method="_on_barre_en_poste_ouvrier_mouse_entered"]
+[connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer4/VBoxContainer/BarreChomageOuvrier" to="." method="_on_barre_chomage_ouvrier_mouse_entered"]
 [connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreEnPosteOuvrier" to="." method="_on_barre_en_poste_ouvrier_mouse_entered"]
 [connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreChomageOuvrier" to="." method="_on_barre_chomage_ouvrier_mouse_entered"]
 [connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer/BarreEnPosteTech" to="." method="_on_barre_en_poste_tech_mouse_entered"]

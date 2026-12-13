@@ -110,11 +110,21 @@ const PALIER_MAX: int = 4
 @onready var fenetre_inno: Window = $InnovationsZoom
 
 # Fenetre Palier et bouton de fermeture
-@onready var fenetre_palier_succes: Window = $FenetrePalierSucces
-@onready var skip_palier_btn: TextureButton = $FenetrePalierSucces/SkipPalierBtn
-@onready var palier_succes: Label = $FenetrePalierSucces/PalierSucces
-@onready var palier_debloque: Label = $FenetrePalierSucces/PalierDebloque
-@onready var palier_desc: Label = $FenetrePalierSucces/PalierDesc
+@onready var fenetre_niveau: TextureRect = $CanvasLayer/PopupNiveau/fondInnovationNiveau
+@onready var image_niveau: TextureRect = $CanvasLayer/PopupNiveau/fondInnovationNiveau/picInnovationNiv
+@onready var texte_niveau: Label = $CanvasLayer/PopupNiveau/fondInnovationNiveau/lblInnovationNiv
+@onready var next_button: TextureButton = $CanvasLayer/PopupNiveau/fondInnovationNiveau/nextButton
+@onready var lbl_description: Label = $CanvasLayer/PopupNiveau/fondInnovationNiveau/lblDescription
+@export var spritesheet_paliers: Texture2D
+@export var taille_sprite: Vector2 = Vector2(128, 128)
+@onready var pic_nouv_bat1: TextureRect = $CanvasLayer/PopupNiveau/fondNouveauxBatiments/picNouvBat1
+@onready var pic_nouv_bat2: TextureRect = $CanvasLayer/PopupNiveau/fondNouveauxBatiments/picNouvBat2
+@onready var fond_nouveaux_batiments: TextureRect = $CanvasLayer/PopupNiveau/fondNouveauxBatiments
+@onready var next_button_batiments: TextureButton = $CanvasLayer/PopupNiveau/fondNouveauxBatiments/nextButton
+var etape_popup: int = 0
+
+@export var images_batiments: Array[Texture2D]
+@export var images_innovations: Array[Texture2D]
 
 # Gestion des jauges
 @onready var jauges: VBoxContainer = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges
@@ -160,36 +170,41 @@ var building_names: Array[String] = [
 	"Université"
 ]
 
+var noms_innovations: Array[String] = [
+	"Tracteur",
+	"Travail à la chaîne",
+	"Ordinateur",
+	"Robot industriel",
+	"Internet",
+	"Conquête spatiale"
+]
+
 ### TUTORIEL
 @onready var tutoriel_manager: TutorielManager = $TutorielOverlay
 
 # Descriptions affichés correspondant exactement à l'ordre de building_buttons
 # DEPEND DE L'INDEX CORRESPONDANT DANS BUILDING_BUTTONS
-var building_descriptions: Array[String] = [
-	# Description de la ferme
-	"Née avec la révolution néolithique il y a plus de 10 000 ans, l'agriculture a permis aux sociétés de se sédentariser et de créer des surplus alimentaires, premier moteur de la croissance économique. En libérant progressivement une partie de la population du travail des champs, elle a rendu possible l'essor des villes et, bien plus tard, la scolarisation d'un plus grand nombre.",
-	
-	# Description de l'usine
-	"Apparue à la fin du XVIIIe siècle avec la révolution industrielle, l'usine a concentré machines, énergie et main-d'œuvre pour produire en masse à moindre coût. Si le travail des enfants y fut longtemps fréquent, la complexité croissante des machines a peu à peu poussé à instruire davantage les travailleurs, alimentant à la fois la productivité et la montée de l'école.",
-	
-	# Description du gratte-ciel
-	"Émergeant à la fin du XIXe siècle grâce à l'acier, au béton et à l'ascenseur, le gratte-ciel a concentré bureaux, banques et services au cœur des métropoles. Il incarne l'économie tertiaire et urbaine, qui exige des employés mieux formés et stimule la diffusion de l'instruction secondaire et supérieure.",
-	
-	# Description de la tour (data center)
-	"Héritière des grandes infrastructures de communication et de calcul de l'ère numérique, le data center regroupe des milliers de serveurs qui stockent et traitent les données mondiales. Il soutient l'économie numérique, l'IA et les services à distance, tout en reposant sur une main-d'œuvre hautement qualifiée issue de la massification des études.",
-	
-	# Description de la fusée
-	"Issue des avancées scientifiques et industrielles du XXe siècle, la fusée a ouvert l'accès à l'orbite et aux satellites. Ces technologies ont transformé l'économie mondiale (télécommunications, météo, GPS, observation) et illustré la valeur stratégique de la recherche et de l'enseignement scientifique de masse.",
-	
-	# Description de l'école
-	"Longtemps réservée à une minorité, l'école s'est massifiée aux XIXe et XXe siècles avec l'instruction obligatoire. En élevant le niveau général de compétences et d'alphabétisation, elle a soutenu l'innovation, la mobilité sociale et la croissance économique de long terme.",
-	
-	# Description du lycée
-	"Héritier des établissements secondaires réformés aux XIXe et XXe siècles, le lycée a accompagné la massification scolaire en formant des cohortes beaucoup plus larges aux savoirs généraux, techniques et scientifiques. Il prépare une main-d'œuvre qualifiée capable de s'adapter aux mutations économiques et industrielles.",
-	
-	# Description de l'université
-	"Née au Moyen Âge puis largement ouverte au grand public au XXe siècle, l'université réunit enseignement supérieur et recherche. Sa massification a élargi l'accès aux métiers qualifiés, accéléré l'innovation technologique et renforcé la compétitivité des économies modernes."
+var afficher_description: bool = false
+var innovations_descriptions: Array[String] = [
+	# Tracteur
+	"Le tracteur remplace peu à peu les chevaux et les bras des agriculteurs. Un seul conducteur peut désormais faire le travail de plusieurs ouvriers. Mais attention, encore faut-il savoir conduire et réparer ce monstre mécanique !",
+
+	# Travail à la chaîne
+	"Grâce au travail à la chaîne, les usines produisent à toute vitesse. Les gestes sont simplifiés et les besoins en ouvriers diminuent. En revanche, il faut désormais des techniciens capables de faire tourner toute cette mécanique sans la transformer en tas de ferraille.",
+
+	# Ordinateur
+	"L'ordinateur avale les calculs, les dossiers et les tâches répétitives. Certains emplois disparaissent, mais de nouveaux apparaissent. Programmer une machine devient presque aussi important que savoir utiliser ses mains !",
+
+	# Robot industriel
+	"Les robots arrivent dans les usines et ne réclament ni pause-café ni congés payés ! Ils remplacent les ouvriers sur certaines tâches répétitives. Mais il faut des techniciens qualifiés pour les programmer et éviter qu'ils ne fassent n'importe quoi.",
+
+	# Internet
+	"Internet connecte le monde entier et automatise une foule de tâches. Certains métiers deviennent moins nécessaires, tandis que les compétences numériques deviennent indispensables. Désormais, savoir chercher sur Internet ne suffit plus : il faut aussi comprendre comment ça marche !",
+
+	# Conquête spatiale
+	"Envoyer des machines dans l'espace permet d'explorer, communiquer et observer sans envoyer des armées d'humains là-haut. Mais construire tout ça demande des scientifiques, des ingénieurs et des techniciens. Pour toucher les étoiles, il va falloir retourner à l'école !"
 ]
+
 ### Musique et Bruitages
 @onready var musique: AudioStreamPlayer = $Musique
 @onready var placement_building: AudioStreamPlayer = $PlacementBuilding
@@ -227,7 +242,7 @@ var _hover_popup_grace_timer: float = 0.0
 var score_money: int = 2000
 var score_science: int = 0
 # Nombre max de points de science pour atteindre la prochaine innovation
-var max_science: int = 100;
+var max_science: int = 10;
 
 ## Registre des cases occupées : clé = Vector2i, valeur = Building
 var occupied_cells: Dictionary = {}
@@ -270,12 +285,14 @@ func _ready() -> void:
 	
 
 	# Initialiser les liens pour ouvrir/fermer la fenetre
-	if fenetre_palier_succes:
-		fenetre_palier_succes.hide()
-		fenetre_palier_succes.close_requested.connect(_on_fermer_palier)
-		
-	if skip_palier_btn:
-		skip_palier_btn.pressed.connect(_on_fermer_palier)
+	fenetre_niveau.hide()
+	fond_nouveaux_batiments.hide()
+
+	next_button.pressed.connect(_on_next_niveau)
+	next_button_batiments.pressed.connect(_on_next_niveau)
+
+	next_button.process_mode = Node.PROCESS_MODE_ALWAYS
+	next_button_batiments.process_mode = Node.PROCESS_MODE_ALWAYS
 	
 	# Sous-fenêtres de type Window (Paramètres, Crédits)
 	if fenetre_param and not fenetre_param.close_requested.is_connected(_on_fenetre_param_close_requested):
@@ -829,9 +846,13 @@ func _get_batiments_du_palier(palier: int) -> Array[int]:
 			return []
 
 func is_building_unlocked(index: int) -> bool:
-	for p in range(0, palier_science + 1):
+	if index == 0 or index == 5:
+		return true
+
+	for p in range(1, palier_science + 1):
 		if _get_batiments_du_palier(p).has(index):
 			return true
+
 	return false
 
 func _get_total_unlocked_count() -> int:
@@ -841,53 +862,74 @@ func _get_total_unlocked_count() -> int:
 			count += 1
 	return count
 
-func ouvrir_fenetre_palier(indices_debloques: Array[int]):
-	# Annule tout mode placement/suppression en cours avant la pause
-	cancel_placement()
-	cancel_deletion()
-	if building_hover_popup:
-		building_hover_popup.hide_popup()
+var indices_niveaux_debloques: Array[int] = []
+var index_niveau_actuel: int = 0
 
-	var noms: Array[String] = []
-	var descriptions: Array[String] = []
 
-	for idx in indices_debloques:
-		if idx >= 0 and idx < building_names.size():
-			noms.append(building_names[idx])
-		elif idx >= 0 and idx < building_buttons.size() and is_instance_valid(building_buttons[idx]):
-			noms.append(building_buttons[idx].name)
-
-		if idx >= 0 and idx < building_descriptions.size():
-			descriptions.append(building_descriptions[idx])
-
-	var texte_noms := ""
-	if noms.size() == 1:
-		texte_noms = noms[0]
-	elif noms.size() > 1:
-		texte_noms = "%s et %s" % [", ".join(noms.slice(0, noms.size() - 1)), noms[-1]]
-
-	# Mise à jour du texte
-	if palier_debloque:
-		palier_debloque.text = "Vous avez débloqué :\n%s\n%d / %d" % [
-			texte_noms,
-			_get_total_unlocked_count(),
-			building_buttons.size()
-		]
-		palier_desc.text = "\n\n".join(descriptions)
-	else:
-		palier_debloque.text = ""
-		palier_desc.text = ""
-
-	# Pause l'arbre : tout ce qui est lié aux noeuds
+func ouvrir_fenetre_palier(indices_debloques: Array[int]) -> void:
+	indices_niveaux_debloques = indices_debloques
+	index_niveau_actuel = 0
+	afficher_description = false
+	etape_popup = 0
+	
+	fond_nouveaux_batiments.hide()
+	pic_nouv_bat1.hide()
+	pic_nouv_bat2.hide()
+	
+	afficher_niveau_actuel()
 	get_tree().paused = true
-	# Enfin, affiche la fenêtre
-	if fenetre_palier_succes:
-		fenetre_palier_succes.popup_centered()
+	fenetre_niveau.show()
 
-func _on_fermer_palier():
-	if fenetre_palier_succes:
-		fenetre_palier_succes.hide()
-	get_tree().paused = false
+
+func _on_next_niveau() -> void:
+	if etape_popup == 0:
+		# Étape 1 : afficher la description
+		etape_popup = 1
+		afficher_description = true
+		afficher_niveau_actuel()
+	elif etape_popup == 1:
+		# Étape 2 : afficher les nouveaux bâtiments
+		etape_popup = 2
+		fenetre_niveau.hide()
+		afficher_nouveaux_batiments()
+		fond_nouveaux_batiments.show()
+
+	elif etape_popup == 2:
+		# Étape 3 : fermer le popup et reprendre le jeu
+		fond_nouveaux_batiments.hide()
+		get_tree().paused = false
+
+
+func afficher_niveau_actuel() -> void:
+	var indice: int = indices_niveaux_debloques[index_niveau_actuel]
+
+	if not afficher_description:
+		texte_niveau.text = "Vous avez débloqué : " + noms_innovations[palier_science] + " !"
+		image_niveau.texture = images_innovations[palier_science]
+		texte_niveau.show()
+		lbl_description.hide()
+		image_niveau.show()
+	else:
+		lbl_description.text = innovations_descriptions[indice]
+		lbl_description.show()
+		texte_niveau.hide()
+		image_niveau.hide()
+
+
+func afficher_nouveaux_batiments() -> void:
+	if indices_niveaux_debloques.is_empty():
+		return
+		
+	var indice1: int = indices_niveaux_debloques[0]
+	pic_nouv_bat1.texture = images_batiments[indice1]
+	pic_nouv_bat1.show()
+	
+	if indices_niveaux_debloques.size() >= 2:
+		var indice2: int = indices_niveaux_debloques[1]
+		pic_nouv_bat2.texture = images_batiments[indice2]
+		pic_nouv_bat2.show()
+	else:
+		pic_nouv_bat2.hide()
 
 ## Active ou désactive l'interactivité et l'affichage des boutons selon la progression
 func update_building_unlocks() -> void:
@@ -1126,11 +1168,12 @@ func _ouvrir_fenetre_home() -> void:
 func _fermer_fenetre_home() -> void:
 	if fenetre_home:
 		fenetre_home.hide()
-	# Sécurité : ne relance le jeu que si la fenêtre de palier n'est pas ouverte
-	var palier_ouvert: bool = fenetre_palier_succes != null and fenetre_palier_succes.visible
+
+	# Ne relance le jeu que si le popup de niveau est fermé
+	var palier_ouvert: bool = fenetre_niveau != null and fenetre_niveau.visible
+
 	if not palier_ouvert:
 		get_tree().paused = false
-
 
 	
 func _on_btn_inno_pressed() -> void:
@@ -1233,3 +1276,4 @@ func _on_building_gui_input(event: InputEvent, index: int):
 				cacher_info()
 			else:
 				afficher_info(index)
+				

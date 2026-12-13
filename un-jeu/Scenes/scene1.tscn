@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://bc5ag41xed6ah" path="res://Assets/Batiment/popup_bat_achat.png" id="2_c8u50"]
 [ext_resource type="Script" uid="uid://dcd2jcyacuewb" path="res://Scenes/island_zone.gd" id="3_hoa6g"]
 [ext_resource type="Texture2D" uid="uid://mrpxqe3rcaa7" path="res://Assets/batiment.png" id="4_2nq82"]
+[ext_resource type="Texture2D" uid="uid://bg618hbdop22m" path="res://Assets/Ressources/innovations.png" id="4_deps0"]
 [ext_resource type="Texture2D" uid="uid://b72nsx8qrdbqi" path="res://Assets/spritesheet (15).png" id="5_dfauo"]
 [ext_resource type="Texture2D" uid="uid://opuy1wmt368y" path="res://Assets/Ressources/panneau_gauche.png" id="6_wo1nm"]
 [ext_resource type="Texture2D" uid="uid://c055iyvynhath" path="res://Assets/Ressources/spritesheet_innovations.png" id="7_a66ic"]
@@ -27,8 +28,12 @@
 [ext_resource type="Texture2D" uid="uid://djfkjx3xxf32c" path="res://Assets/Boutons/spritesheet_buttons.png" id="19_6cohq"]
 [ext_resource type="Texture2D" uid="uid://vbs3r1n4rtt0" path="res://Assets/Ressources/cadenas.png" id="21_beyuu"]
 [ext_resource type="Texture2D" uid="uid://pgyj60t5twhv" path="res://Assets/Batiment/popup_bat_poses.png" id="22_hoa6g"]
+[ext_resource type="Texture2D" uid="uid://bseul1yq1vtf7" path="res://Assets/Ressources/Passage_Niveau/fond_niv_suivant_ecrit.png" id="23_ahqdf"]
+[ext_resource type="Texture2D" uid="uid://bulvylcwr5jc0" path="res://Assets/Batiment/spritesheet_tiles_new_bat.png" id="24_ejaxs"]
 [ext_resource type="AudioStream" uid="uid://crwvcupdnms8q" path="res://Assets/Musique/ambient_music.mp3" id="25_6cohq"]
+[ext_resource type="FontFile" uid="uid://bx5q33l8a13jj" path="res://Fonts/Baloo2-VariableFont_wght.ttf" id="25_deps0"]
 [ext_resource type="AudioStream" uid="uid://cd2phsxjqtod2" path="res://Assets/SFX/place_building.mp3" id="26_0xbhd"]
+[ext_resource type="Texture2D" uid="uid://b0fglc0ok3o3h" path="res://Assets/Ressources/Passage_Niveau/fond_nouv_batiment.png" id="26_deps0"]
 [ext_resource type="AudioStream" uid="uid://desf52vnsdu8o" path="res://Assets/SFX/destroy_building.mp3" id="27_bqfsd"]
 [ext_resource type="AudioStream" uid="uid://dy0363to1pfjr" path="res://Assets/SFX/object_select.mp3" id="28_bqfsd"]
 [ext_resource type="AudioStream" uid="uid://bxe7vjnjc40s" path="res://Assets/SFX/open_menu.mp3" id="29_kfamv"]
@@ -65,6 +70,68 @@ region = Rect2(1.8896484, 480.95602, 322.2727, 481.16174)
 [sub_resource type="AtlasTexture" id="AtlasTexture_t8xje"]
 atlas = ExtResource("2_c8u50")
 region = Rect2(647.7667, 482.32178, 324.20813, 481.16174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qraf8"]
+atlas = ExtResource("24_ejaxs")
+region = Rect2(-1.0653076, 0, 447.39273, 422.17914)
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_8a816"]
+load_path = "res://.godot/imported/spritesheet_tiles_new_bat.png-c8620ee4729f29eb44aceb6a2bdd7413.ctex"
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nimlq"]
+atlas = SubResource("CompressedTexture2D_8a816")
+region = Rect2(446.49512, -1.1164551, 445.30762, 422.17914)
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_lvhew"]
+load_path = "res://.godot/imported/spritesheet_tiles_new_bat.png-c8620ee4729f29eb44aceb6a2bdd7413.ctex"
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kgqoy"]
+atlas = SubResource("CompressedTexture2D_lvhew")
+region = Rect2(892.04626, -1.4172668, 445.87146, 422.17914)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mi38v"]
+atlas = ExtResource("24_ejaxs")
+region = Rect2(1339.052, 422.08167, 447.39273, 422.17914)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_arnoq"]
+atlas = ExtResource("24_ejaxs")
+region = Rect2(445.96478, 421.48013, 446.091, 424.16068)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yo8jp"]
+atlas = ExtResource("24_ejaxs")
+region = Rect2(1336.9105, -0.2992859, 447.39273, 422.17914)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2q1cn"]
+atlas = ExtResource("24_ejaxs")
+region = Rect2(891.9001, 421.08792, 446.73737, 423.75693)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0cmfa"]
+atlas = ExtResource("24_ejaxs")
+region = Rect2(-1.3608704, 421.83405, 447.39273, 422.17914)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fpfdi"]
+atlas = ExtResource("4_deps0")
+region = Rect2(65.81985, 21.240158, 277.20065, 275.44067)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yhl4f"]
+atlas = ExtResource("4_deps0")
+region = Rect2(368.54056, 21.240158, 277.20065, 275.44067)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n1piq"]
+atlas = ExtResource("4_deps0")
+region = Rect2(671.3731, 21.240158, 277.20065, 275.44067)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cpnbr"]
+atlas = ExtResource("4_deps0")
+region = Rect2(973.4104, 21.282501, 277.20065, 275.44067)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f7ynt"]
+atlas = ExtResource("4_deps0")
+region = Rect2(1275.1648, 21.13948, 277.20065, 275.44067)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g3kni"]
+atlas = ExtResource("4_deps0")
+region = Rect2(1577.1423, 21.56511, 277.20065, 275.44067)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_sdcb8"]
 texture = ExtResource("2_1mf5u")
@@ -1044,6 +1111,18 @@ region = Rect2(0, 0, 348.09122, 528.20026)
 atlas = ExtResource("11_a66ic")
 region = Rect2(0, 165.4993, 638.01074, 166.5007)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_xna76"]
+atlas = ExtResource("24_ejaxs")
+region = Rect2(891.91266, -1.1692123, 445.2934, 422.52725)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wu2rp"]
+atlas = ExtResource("19_6cohq")
+region = Rect2(3492.9897, 1400.266, 931.24805, 585.516)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mrvfw"]
+atlas = ExtResource("24_ejaxs")
+region = Rect2(446.47983, 0, 446.16013, 421.11078)
+
 [sub_resource type="Theme" id="Theme_n1oij"]
 default_font_size = 20
 
@@ -1081,6 +1160,8 @@ load_path = "res://.godot/imported/fond_menu.png-8685cffa89f96326f4b4d03c43f3232
 scale = Vector2(1.5, 1.5)
 script = ExtResource("1_gm_script")
 images_infos = Array[Texture2D]([SubResource("AtlasTexture_g0o2o"), SubResource("AtlasTexture_7xtfq"), SubResource("AtlasTexture_kwnha"), SubResource("AtlasTexture_ol0ot"), SubResource("AtlasTexture_5nlvp"), SubResource("AtlasTexture_n257f"), SubResource("AtlasTexture_rox53"), SubResource("AtlasTexture_t8xje")])
+images_batiments = Array[Texture2D]([SubResource("AtlasTexture_qraf8"), SubResource("AtlasTexture_nimlq"), SubResource("AtlasTexture_kgqoy"), SubResource("AtlasTexture_mi38v"), SubResource("AtlasTexture_arnoq"), SubResource("AtlasTexture_yo8jp"), SubResource("AtlasTexture_2q1cn"), SubResource("AtlasTexture_0cmfa")])
+images_innovations = Array[Texture2D]([SubResource("AtlasTexture_fpfdi"), SubResource("AtlasTexture_yhl4f"), SubResource("AtlasTexture_n1piq"), SubResource("AtlasTexture_cpnbr"), SubResource("AtlasTexture_f7ynt"), SubResource("AtlasTexture_g3kni")])
 
 [node name="ZonesBlocages" type="Area2D" parent="." unique_id=1062239833]
 scale = Vector2(1.0000001, 1)
@@ -1699,6 +1780,7 @@ text = "3"
 horizontal_alignment = 1
 
 [node name="InfoBatimentPose" type="TextureRect" parent="CanvasLayer" unique_id=1956324744]
+visible = false
 custom_maximum_size = Vector2(150, 200)
 offset_left = 613.0
 offset_top = 130.0
@@ -1747,6 +1829,112 @@ offset_bottom = 166.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 text = "3"
 horizontal_alignment = 1
+
+[node name="PopupNiveau" type="Control" parent="CanvasLayer" unique_id=2035634957]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="fondInnovationNiveau" type="TextureRect" parent="CanvasLayer/PopupNiveau" unique_id=13896970]
+visible = false
+layout_mode = 0
+offset_left = 102.0
+offset_top = 12.0
+offset_right = 1275.0
+offset_bottom = 531.0
+texture = ExtResource("23_ahqdf")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="picInnovationNiv" type="TextureRect" parent="CanvasLayer/PopupNiveau/fondInnovationNiveau" unique_id=417138764]
+layout_mode = 0
+offset_left = 322.0
+offset_top = 240.0
+offset_right = 528.0
+offset_bottom = 453.0
+texture = SubResource("AtlasTexture_xna76")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="lblInnovationNiv" type="Label" parent="CanvasLayer/PopupNiveau/fondInnovationNiveau" unique_id=665861327]
+layout_mode = 0
+offset_left = 561.0
+offset_top = 283.0
+offset_right = 882.0
+offset_bottom = 402.0
+theme_override_fonts/font = ExtResource("25_deps0")
+theme_override_font_sizes/font_size = 36
+text = "Vous avez débloqué le travail à la chaîne !"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="nextButton" type="TextureButton" parent="CanvasLayer/PopupNiveau/fondInnovationNiveau" unique_id=2040465942]
+layout_mode = 0
+offset_left = 856.0
+offset_top = 443.0
+offset_right = 920.0
+offset_bottom = 475.0
+texture_normal = SubResource("AtlasTexture_wu2rp")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="lblDescription" type="Label" parent="CanvasLayer/PopupNiveau/fondInnovationNiveau" unique_id=1517833004]
+layout_mode = 0
+offset_left = 265.0
+offset_top = 227.0
+offset_right = 908.0
+offset_bottom = 486.0
+theme_override_fonts/font = ExtResource("25_deps0")
+theme_override_font_sizes/font_size = 26
+text = "texte description"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="fondNouveauxBatiments" type="TextureRect" parent="CanvasLayer/PopupNiveau" unique_id=113816526]
+layout_mode = 0
+offset_left = 102.0
+offset_top = 12.0
+offset_right = 1275.0
+offset_bottom = 531.0
+texture = ExtResource("26_deps0")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="picNouvBat1" type="TextureRect" parent="CanvasLayer/PopupNiveau/fondNouveauxBatiments" unique_id=442294792]
+layout_mode = 0
+offset_left = 324.0
+offset_top = 230.0
+offset_right = 567.0
+offset_bottom = 473.0
+texture = SubResource("AtlasTexture_mrvfw")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="picNouvBat2" type="TextureRect" parent="CanvasLayer/PopupNiveau/fondNouveauxBatiments" unique_id=61558742]
+layout_mode = 0
+offset_left = 600.0
+offset_top = 230.0
+offset_right = 843.0
+offset_bottom = 473.0
+texture = SubResource("AtlasTexture_xna76")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="nextButton" type="TextureButton" parent="CanvasLayer/PopupNiveau/fondNouveauxBatiments" unique_id=742576515]
+layout_mode = 0
+offset_left = 856.0
+offset_top = 443.0
+offset_right = 920.0
+offset_bottom = 475.0
+texture_normal = SubResource("AtlasTexture_wu2rp")
+ignore_texture_size = true
+stretch_mode = 5
 
 [node name="WorldTimer" type="Timer" parent="." unique_id=573023174]
 autostart = true
@@ -1967,6 +2155,12 @@ grow_vertical = 2
 texture = SubResource("CompressedTexture2D_dra8o")
 stretch_mode = 5
 
+[node name="TextureRect" type="TextureRect" parent="FenetrePalierSucces" unique_id=1269720302]
+offset_left = 4.0
+offset_top = 7.0
+offset_right = 996.0
+offset_bottom = 644.0
+
 [node name="SkipPalierBtn" type="TextureButton" parent="FenetrePalierSucces" unique_id=1538765824]
 process_mode = 3
 anchors_preset = -1
@@ -1978,6 +2172,7 @@ ignore_texture_size = true
 stretch_mode = 5
 
 [node name="PalierSucces" type="Label" parent="FenetrePalierSucces" unique_id=1191280407]
+visible = false
 anchors_preset = -1
 offset_left = 257.0
 offset_top = 9.0
@@ -1987,6 +2182,7 @@ theme_override_font_sizes/font_size = 50
 text = "!! NEWS FLASH !!"
 
 [node name="PalierDebloque" type="Label" parent="FenetrePalierSucces" unique_id=1629026960]
+visible = false
 offset_left = 163.0
 offset_top = 109.0
 offset_right = 770.0
@@ -1994,6 +2190,7 @@ offset_bottom = 151.0
 theme_override_font_sizes/font_size = 30
 
 [node name="PalierDesc" type="Label" parent="FenetrePalierSucces" unique_id=663037188]
+visible = false
 offset_left = 155.0
 offset_top = 238.0
 offset_right = 852.0

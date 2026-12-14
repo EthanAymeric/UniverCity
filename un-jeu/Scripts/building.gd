@@ -22,7 +22,7 @@ enum BuildingType {
 ## Pour PRODUCTION : niveau requis pour travailler (1 à 3).
 ## Pour SCHOOL : niveau de diplôme obtenu à la sortie (entrée = ce niveau - 1).
 @export var qualification_level: Citizen.EducationLevel = Citizen.EducationLevel.OUVRIER
-@export var training_duration: float = 20.0
+@export var training_duration: float = 3.0
 
 @onready var sprite: Sprite2D = get_node_or_null("Sprite2D") as Sprite2D
 @onready var chantier_anim: AnimatedSprite2D = get_node_or_null("ChantierAnim") as AnimatedSprite2D

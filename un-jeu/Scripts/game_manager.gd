@@ -17,6 +17,7 @@ extends Node2D
 @onready var usine_btn: TextureButton = $CanvasLayer/BarreBatiment/HBoxContainer/Usine
 @onready var gratte_ciel_btn: TextureButton = $"CanvasLayer/BarreBatiment/HBoxContainer/Gratte-ciel"
 @onready var tour_btn: TextureButton = $CanvasLayer/BarreBatiment/HBoxContainer/Tour
+@onready var centrale_nucleaire_btn: TextureButton = $"CanvasLayer/BarreBatiment/HBoxContainer/Centrale nucleaire"
 @onready var fusee_btn: TextureButton = $CanvasLayer/BarreBatiment/HBoxContainer/Fusee
 @onready var ecole_btn: TextureButton = $CanvasLayer/BarreBatiment/HBoxContainer/Ecole
 @onready var lycee_btn: TextureButton = $CanvasLayer/BarreBatiment/HBoxContainer/Lycee
@@ -74,6 +75,7 @@ const FARM_SCENE_PATH := "res://Scenes/farm.tscn"
 @export var bureaux_scene: PackedScene = preload("res://Scenes/bureaux.tscn")
 @export var datacenter_scene: PackedScene = preload("res://Scenes/datacenter.tscn")
 @export var fusee_scene: PackedScene = preload("res://Scenes/fusee.tscn")
+@export var centrale_nucleaire_scene: PackedScene = preload("res://Scenes/centrale_nucleaire.tscn")
 
 @export var ecole_scene: PackedScene = preload("res://Scenes/ecole.tscn")
 @export var lycee_scene: PackedScene = preload("res://Scenes/lycee.tscn")
@@ -98,7 +100,7 @@ const FARM_SCENE_PATH := "res://Scenes/farm.tscn"
 
 # Paramètres de déblocage des bâtiments par paliers de science
 var palier_science: int = 0
-const PALIER_MAX: int = 4
+const PALIER_MAX: int = 5
 
 #Fenêtre Crédits
 @onready var fenetre_credit: Window = $FenetreCredit
@@ -150,6 +152,7 @@ var inge_unlocked: bool = false
 	ferme_btn,
 	usine_btn,
 	gratte_ciel_btn,
+	centrale_nucleaire_btn,
 	tour_btn,
 	fusee_btn,
 	ecole_btn,
@@ -163,6 +166,7 @@ var building_names: Array[String] = [
 	"Ferme",
 	"Usine",
 	"Gratte-ciel",
+	"Centrale Nucléaire",
 	"Tour",
 	"Fusée",
 	"École",
@@ -190,13 +194,13 @@ var innovations_descriptions: Array[String] = [
 	"Le tracteur remplace peu à peu les chevaux et les bras des agriculteurs. Un seul conducteur peut désormais faire le travail de plusieurs ouvriers. Mais attention, encore faut-il savoir conduire et réparer ce monstre mécanique !",
 
 	# Travail à la chaîne
-	"Grâce au travail à la chaîne, les usines produisent à toute vitesse. Les gestes sont simplifiés et les besoins en ouvriers diminuent. En revanche, il faut désormais des techniciens capables de faire tourner toute cette mécanique sans la transformer en tas de ferraille.",
-
+	"Grâce au travail à la chaîne, les usines produisent à toute vitesse ! Chaque ouvrier répète le même geste des centaines de fois par jour. Pas besoin d'être un génie : il faut surtout des bras, beaucoup de bras !",
+	
 	# Ordinateur
-	"L'ordinateur avale les calculs, les dossiers et les tâches répétitives. Certains emplois disparaissent, mais de nouveaux apparaissent. Programmer une machine devient presque aussi important que savoir utiliser ses mains !",
-
+	"L'ordinateur change complètement la donne : il automatise les calculs, gère les données et ouvre la porte aux technologies du futur. Il remplace certaines tâches humaines, mais surtout, il faut désormais former des informaticiens capables de lui apprendre quoi faire. La révolution numérique ne fait que commencer !",
+	
 	# Robot industriel
-	"Les robots arrivent dans les usines et ne réclament ni pause-café ni congés payés ! Ils remplacent les ouvriers sur certaines tâches répétitives. Mais il faut des techniciens qualifiés pour les programmer et éviter qu'ils ne fassent n'importe quoi.",
+	"Les robots arrivent dans les usines et ne réclament ni pause-café ni congés payés ! Ils remplacent les ouvriers sur certaines tâches répétitives. Mais il faut des ingénieurs pour les programmer et éviter qu'ils ne fassent n'importe quoi.",
 
 	# Internet
 	"Internet connecte le monde entier et automatise une foule de tâches. Certains métiers deviennent moins nécessaires, tandis que les compétences numériques deviennent indispensables. Désormais, savoir chercher sur Internet ne suffit plus : il faut aussi comprendre comment ça marche !",
@@ -261,7 +265,10 @@ func _ready() -> void:
 
 	if not gratte_ciel_btn.pressed.is_connected(_on_gratteciel_pressed):
 		gratte_ciel_btn.pressed.connect(_on_gratteciel_pressed)
-
+		
+	if not centrale_nucleaire_btn.pressed.is_connected(_on_centrale_nucleaire_pressed):
+		centrale_nucleaire_btn.pressed.connect(_on_centrale_nucleaire_pressed)
+	
 	if not tour_btn.pressed.is_connected(_on_tour_pressed):
 		tour_btn.pressed.connect(_on_tour_pressed)
 
@@ -755,12 +762,19 @@ func _on_gratteciel_pressed() -> void:
 	if selection_objet and selection_objet.stream:
 		selection_objet.play()
 	start_placement(bureaux_scene)
+	
+func _on_centrale_nucleaire_pressed() -> void:
+	# Lance le SFX de placement
+	if selection_objet and selection_objet.stream:
+		selection_objet.play()
+	start_placement(centrale_nucleaire_scene)
 
 func _on_tour_pressed() -> void:
 	# Lance le SFX de placement
 	if selection_objet and selection_objet.stream:
 		selection_objet.play()
 	start_placement(datacenter_scene)
+	
 
 func _on_fusee_pressed() -> void:
 	# Lance le SFX de placement
@@ -833,20 +847,22 @@ func add_science(score):
 func _get_batiments_du_palier(palier: int) -> Array[int]:
 	match palier:
 		0:
-			return [0, 5] # Ferme + École (débloqués dès le départ)
+			return [0, 6] # Ferme (0) + École (6)
 		1:
-			return [1]    # Usine
+			return [1]    # Usine (1)
 		2:
-			return [2, 6] # Gratte-ciel + Lycée
+			return [2, 7] # Gratte-ciel (2) + Lycée (7)
 		3:
-			return [3, 7] # Tour + Université
+			return [3, 4, 8] # Centrale Nucléaire (3) + Tour (4) + Université (8) (à ajuster selon vos paliers)
 		4:
-			return [4]    # Fusée
+			return [5]    # Fusée (5)
+		5:
+			return [5]    # Fusée (5)
 		_:
 			return []
 
 func is_building_unlocked(index: int) -> bool:
-	if index == 0 or index == 5:
+	if index == 0 or index == 6: # <-- Pensez à changer 5 en 6 pour l'École !
 		return true
 
 	for p in range(1, palier_science + 1):
@@ -910,7 +926,7 @@ func afficher_niveau_actuel() -> void:
 		lbl_description.hide()
 		image_niveau.show()
 	else:
-		lbl_description.text = innovations_descriptions[indice]
+		lbl_description.text = innovations_descriptions[palier_science]
 		lbl_description.show()
 		texte_niveau.hide()
 		image_niveau.hide()

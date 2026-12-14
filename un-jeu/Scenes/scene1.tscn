@@ -23,9 +23,11 @@
 [ext_resource type="Texture2D" uid="uid://b1u716fxupeyp" path="res://Assets/Ressources/fond_delete.png" id="12_a66ic"]
 [ext_resource type="Texture2D" uid="uid://d4eke5dii0xvr" path="res://Assets/Ressources/metiers_icones.png" id="12_beyuu"]
 [ext_resource type="Texture2D" uid="uid://dytofnlfxsr2l" path="res://Assets/Ressources/time.png" id="15_dra8o"]
+[ext_resource type="Texture2D" uid="uid://dx3dhks1hrocu" path="res://Assets/Batiment/centrale_nucleaire.png" id="18_0fso4"]
 [ext_resource type="Texture2D" uid="uid://swvkua4e8j10" path="res://Assets/Ressources/fond_menu.png" id="18_ust72"]
 [ext_resource type="Texture2D" uid="uid://i4p06vikntgp" path="res://Assets/Ressources/menu_word.png" id="19_4fqm2"]
 [ext_resource type="Texture2D" uid="uid://djfkjx3xxf32c" path="res://Assets/Boutons/spritesheet_buttons.png" id="19_6cohq"]
+[ext_resource type="Texture2D" uid="uid://824ohedunov1" path="res://Assets/Batiment/centrale_nucleaire_lock.png" id="19_dllfk"]
 [ext_resource type="Texture2D" uid="uid://vbs3r1n4rtt0" path="res://Assets/Ressources/cadenas.png" id="21_beyuu"]
 [ext_resource type="Texture2D" uid="uid://pgyj60t5twhv" path="res://Assets/Batiment/popup_bat_poses.png" id="22_hoa6g"]
 [ext_resource type="Texture2D" uid="uid://bseul1yq1vtf7" path="res://Assets/Ressources/Passage_Niveau/fond_niv_suivant_ecrit.png" id="23_ahqdf"]
@@ -1002,6 +1004,14 @@ region = Rect2(0, 1498.0001, 227.20038, 217.34448)
 atlas = ExtResource("11_dra8o")
 region = Rect2(226.9743, 1496.7, 231.89746, 217.80005)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_lvhew"]
+atlas = ExtResource("18_0fso4")
+region = Rect2(-143.57416, -125.01338, 1196.3643, 1076.0596)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8a816"]
+atlas = ExtResource("19_dllfk")
+region = Rect2(-100.09369, -73.569, 1128.7595, 1013.10535)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_c8u50"]
 atlas = ExtResource("11_dra8o")
 region = Rect2(0, 873.49976, 230.57938, 169.00024)
@@ -1459,9 +1469,9 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_wu2rp")
 
 [node name="BarreBatiment" type="PanelContainer" parent="CanvasLayer" unique_id=2061337036]
 anchors_preset = -1
-offset_left = 434.0
+offset_left = 406.0
 offset_top = 574.0
-offset_right = 1129.0
+offset_right = 1145.0
 offset_bottom = 644.0
 theme_override_styles/panel = SubResource("StyleBoxTexture_qrm0x")
 
@@ -1493,6 +1503,15 @@ layout_mode = 2
 mouse_default_cursor_shape = 2
 texture_normal = SubResource("AtlasTexture_hoa6g")
 texture_disabled = SubResource("AtlasTexture_n8dah")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Centrale nucleaire" type="TextureButton" parent="CanvasLayer/BarreBatiment/HBoxContainer" unique_id=2098664371]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+texture_normal = SubResource("AtlasTexture_lvhew")
+texture_disabled = SubResource("AtlasTexture_8a816")
 ignore_texture_size = true
 stretch_mode = 5
 
@@ -2237,6 +2256,8 @@ bus = &"Loud_SFX"
 [connection signal="pressed" from="CanvasLayer/BarreBatiment/HBoxContainer/Ferme" to="." method="_on_ferme_pressed"]
 [connection signal="pressed" from="CanvasLayer/BarreBatiment/HBoxContainer/Usine" to="." method="_on_usine_pressed"]
 [connection signal="pressed" from="CanvasLayer/BarreBatiment/HBoxContainer/Gratte-ciel" to="." method="_on_gratteciel_pressed"]
+[connection signal="pressed" from="CanvasLayer/BarreBatiment/HBoxContainer/Centrale nucleaire" to="." method="_on_centrale_nucleaire_pressed"]
+[connection signal="pressed" from="CanvasLayer/BarreBatiment/HBoxContainer/Centrale nucleaire" to="." method="_on_gratteciel_pressed"]
 [connection signal="pressed" from="CanvasLayer/BarreBatiment/HBoxContainer/Tour" to="." method="_on_tour_pressed"]
 [connection signal="pressed" from="CanvasLayer/BarreBatiment/HBoxContainer/Fusee" to="." method="_on_fusee_pressed"]
 [connection signal="pressed" from="CanvasLayer/BarreBatiment/HBoxContainer/Ecole" to="." method="_on_ecole_pressed"]

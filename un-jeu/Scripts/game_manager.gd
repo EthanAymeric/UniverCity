@@ -853,9 +853,9 @@ func _get_batiments_du_palier(palier: int) -> Array[int]:
 		2:
 			return [2, 7] # Gratte-ciel (2) + Lycée (7)
 		3:
-			return [3, 4, 8] # Centrale Nucléaire (3) + Tour (4) + Université (8) (à ajuster selon vos paliers)
+			return [3] # Centrale Nucléaire (3) + Tour (4) + Université (8) (à ajuster selon vos paliers)
 		4:
-			return [5]    # Fusée (5)
+			return [4, 8]    # Fusée (5)
 		5:
 			return [5]    # Fusée (5)
 		_:

@@ -91,6 +91,9 @@ load_path = "res://.godot/imported/spritesheet_tiles_new_bat.png-c8620ee4729f29e
 atlas = SubResource("CompressedTexture2D_lvhew")
 region = Rect2(892.04626, -1.4172668, 445.87146, 422.17914)
 
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_dllfk"]
+load_path = "res://.godot/imported/tile_unlock_centrale_nucleaire.png-a79fc92bc04f065e5808aa485994e278.ctex"
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_mi38v"]
 atlas = ExtResource("24_ejaxs")
 region = Rect2(1339.052, 422.08167, 447.39273, 422.17914)
@@ -1170,7 +1173,7 @@ load_path = "res://.godot/imported/fond_menu.png-8685cffa89f96326f4b4d03c43f3232
 scale = Vector2(1.5, 1.5)
 script = ExtResource("1_gm_script")
 images_infos = Array[Texture2D]([SubResource("AtlasTexture_g0o2o"), SubResource("AtlasTexture_7xtfq"), SubResource("AtlasTexture_kwnha"), SubResource("AtlasTexture_ol0ot"), SubResource("AtlasTexture_5nlvp"), SubResource("AtlasTexture_n257f"), SubResource("AtlasTexture_rox53"), SubResource("AtlasTexture_t8xje")])
-images_batiments = Array[Texture2D]([SubResource("AtlasTexture_qraf8"), SubResource("AtlasTexture_nimlq"), SubResource("AtlasTexture_kgqoy"), SubResource("AtlasTexture_mi38v"), SubResource("AtlasTexture_arnoq"), SubResource("AtlasTexture_yo8jp"), SubResource("AtlasTexture_2q1cn"), SubResource("AtlasTexture_0cmfa")])
+images_batiments = Array[Texture2D]([SubResource("AtlasTexture_qraf8"), SubResource("AtlasTexture_nimlq"), SubResource("AtlasTexture_kgqoy"), SubResource("CompressedTexture2D_dllfk"), SubResource("AtlasTexture_mi38v"), SubResource("AtlasTexture_arnoq"), SubResource("AtlasTexture_yo8jp"), SubResource("AtlasTexture_2q1cn"), SubResource("AtlasTexture_0cmfa")])
 images_innovations = Array[Texture2D]([SubResource("AtlasTexture_fpfdi"), SubResource("AtlasTexture_yhl4f"), SubResource("AtlasTexture_n1piq"), SubResource("AtlasTexture_cpnbr"), SubResource("AtlasTexture_f7ynt"), SubResource("AtlasTexture_g3kni")])
 
 [node name="ZonesBlocages" type="Area2D" parent="." unique_id=1062239833]

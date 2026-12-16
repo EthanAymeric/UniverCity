@@ -18,7 +18,8 @@ signal tutoriel_termine
 ## Types d'actions autorisées pour une étape
 enum TypeEtape {
 	TEXTE_SEUL,        # Le joueur ne peut qu'appuyer sur "Suivant"
-	PLACER_BATIMENT    # Le joueur doit sélectionner un bâtiment précis puis le poser sur la carte
+	PLACER_BATIMENT,   # Le joueur doit sélectionner un bâtiment précis puis le poser sur la carte
+	MODIFIER_ECOLE     # Le joueur doit survoler une école et modifier le nombre d'élèves à former (+/-)
 }
 
 var _etapes: Array[Dictionary] = []
@@ -43,6 +44,10 @@ func _ready() -> void:
 
 ## Point d'entrée principal pour démarrer le tutoriel
 func demarrer_tutoriel() -> void:
+	if game_manager and game_manager.population_manager:
+		var pop_mgr: PopulationManager = game_manager.population_manager
+		if not pop_mgr.school_cycle_target_changed.is_connected(_on_school_cycle_target_changed):
+			pop_mgr.school_cycle_target_changed.connect(_on_school_cycle_target_changed)
 	_etapes = _construire_liste_etapes()
 	_actif = true
 	visible = true
@@ -70,7 +75,7 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 	liste.append({
 		"id": "ressources",
 		"type": TypeEtape.TEXTE_SEUL,
-		"texte": "En haut à gauche se trouvent vos ressources : l'Argent (€) pour construire, et les Points de Science pour débloquer de nouvelles innovations.",
+		"texte": "À gauche se trouvent vos ressources principales : les Points de Science pour débloquer des innovations, et l'Argent (€) pour construire.",
 		"cible_ui": game_manager.panel_science if game_manager else null,
 		"cam_pos": Vector2(242.33, 149.0),
 		"cam_zoom": Vector2(1.0, 1.0)
@@ -79,7 +84,7 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 	liste.append({
 		"id": "placer_ferme",
 		"type": TypeEtape.PLACER_BATIMENT,
-		"texte": "Commençons par nourrir la population ! Cliquez sur la Ferme en bas, puis placez-la où vous voulez sur la carte.",
+		"texte": "Commençons par produire de la nourriture ! Cliquez sur la Ferme en bas, puis placez-la où vous voulez sur la carte.",
 		"texte_pose": "Parfait ! Cliquez maintenant sur une case verte de la carte pour construire votre Ferme.",
 		"bouton_batiment": game_manager.ferme_btn if game_manager else null,
 		"cam_pos": Vector2(242.33, 149.0),
@@ -87,10 +92,68 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 	})
 
 	liste.append({
+		"id": "jauge_agricole",
+		"type": TypeEtape.TEXTE_SEUL,
+		"texte": "Au-dessus de la carte : la Ferme réalise des produits agricoles, nécessaires pour nourrir la population.",
+		"cible_ui": game_manager.panel_agricole if game_manager else null,
+		"fleche_direction": "haut",
+		"cam_pos": Vector2(242.33, 149.0),
+		"cam_zoom": Vector2(1.0, 1.0)
+	})
+
+	liste.append({
+		"id": "jauge_industrielle",
+		"type": TypeEtape.TEXTE_SEUL,
+		"texte": "L'Usine réalise des produits transformés, tout aussi nécessaires. Attention : si une de ces jauges tombe à 0, c'est Game Over !",
+		"cible_ui": game_manager.panel_industriel if game_manager else null,
+		"fleche_direction": "haut",
+		"cam_pos": Vector2(242.33, 149.0),
+		"cam_zoom": Vector2(1.0, 1.0)
+	})
+
+	liste.append({
+		"id": "placer_ecole",
+		"type": TypeEtape.PLACER_BATIMENT,
+		"texte": "Pour faire tourner vos fermes, formez des Ouvriers ! Cliquez sur l'École (niveau 1) en bas, puis placez-la sur la carte.",
+		"texte_pose": "Très bien ! Cliquez maintenant sur une case verte de la carte pour construire votre École.",
+		"bouton_batiment": game_manager.ecole_btn if game_manager else null,
+		"cam_pos": Vector2(242.33, 149.0),
+		"cam_zoom": Vector2(1.25, 1.25)
+	})
+
+	liste.append({
+		"id": "modifier_ecole",
+		"type": TypeEtape.MODIFIER_ECOLE,
+		"texte": "Une école forme instantanément un nombre prédéfini d'habitants, un par un, chacun donnant des Points de Science. Survolez l'École et cliquez sur + ou - pour modifier ce score.",
+		"autoriser_hover_popup": true,
+		"cam_pos": Vector2(242.33, 149.0),
+		"cam_zoom": Vector2(1.25, 1.25)
+	})
+
+	liste.append({
+		"id": "niveaux_ecoles",
+		"type": TypeEtape.TEXTE_SEUL,
+		"texte": "Plus une école est de haut niveau éducatif, plus la formation est longue, mais chaque personne formée rapporte plus de Points de Science !",
+		"cible_ui": game_manager.lycee_btn if game_manager else null,
+		"cam_pos": Vector2(242.33, 149.0),
+		"cam_zoom": Vector2(1.0, 1.0)
+	})
+
+	liste.append({
 		"id": "innovations",
 		"type": TypeEtape.TEXTE_SEUL,
-		"texte": "Vos bâtiments produisent de la science avec le temps. Dès que la jauge est pleine, vous débloquez une nouvelle innovation !",
+		"texte": "Chaque élève diplômé rapporte des Points de Science ! Dès que la jauge est pleine, vous débloquez une nouvelle innovation.",
 		"cible_ui": game_manager.panel_science if game_manager else null,
+		"fleche_direction": "gauche",
+		"cam_pos": Vector2(242.33, 149.0),
+		"cam_zoom": Vector2(1.0, 1.0)
+	})
+
+	liste.append({
+		"id": "route_innovations",
+		"type": TypeEtape.TEXTE_SEUL,
+		"texte": "Vous pouvez cliquer sur ce bouton en haut à gauche pour suivre votre progression et ouvrir la Route des innovations.",
+		"cible_ui": game_manager.bouton_innovations if game_manager else null,
 		"fleche_direction": "gauche",
 		"cam_pos": Vector2(242.33, 149.0),
 		"cam_zoom": Vector2(1.0, 1.0)
@@ -99,7 +162,7 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 	liste.append({
 		"id": "batiments_travail_ecoles",
 		"type": TypeEtape.TEXTE_SEUL,
-		"texte": "Les bâtiments de travail vous rapportent de l'Argent (€), tandis que les bâtiments d'école produisent des Points de Savoir.",
+		"texte": "Les bâtiments de travail (avec des employés) donnent de l'Argent (€) et des ressources ; les écoles forment vos habitants et donnent des Points de Science.",
 		"cible_ui": game_manager.usine_btn if game_manager else null,
 		"cam_pos": Vector2(242.33, 149.0),
 		"cam_zoom": Vector2(1.0, 1.0)
@@ -108,7 +171,7 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 	liste.append({
 		"id": "jauges_besoins",
 		"type": TypeEtape.TEXTE_SEUL,
-		"texte": "Les jauges à gauche affichent vos besoins en travailleurs (en haut) et l'effectif actuel (en bas) : Ouvriers, Techniciens et Ingénieurs.",
+		"texte": "Les jauges à gauche affichent la part d'Ouvriers, Techniciens et Ingénieurs en poste (en haut) et au chômage (en bas).",
 		"cible_ui": game_manager.jauges if game_manager else null,
 		"cam_pos": Vector2(242.33, 149.0),
 		"cam_zoom": Vector2(1.0, 1.0)
@@ -128,6 +191,15 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 		"type": TypeEtape.TEXTE_SEUL,
 		"texte": "Si vous changez d'avis pendant le placement d'un bâtiment, vous pouvez annuler à tout moment en effectuant un clic droit (ou Échap).",
 		"autoriser_test_placement": true,
+		"cam_pos": Vector2(242.33, 149.0),
+		"cam_zoom": Vector2(1.0, 1.0)
+	})
+
+	liste.append({
+		"id": "objectif_final",
+		"type": TypeEtape.TEXTE_SEUL,
+		"texte": "Votre objectif final : construire une Fusée et partir reproduire nos erreurs dans l'espace !",
+		"cible_ui": game_manager.fusee_btn if game_manager else null,
 		"cam_pos": Vector2(242.33, 149.0),
 		"cam_zoom": Vector2(1.0, 1.0)
 	})
@@ -177,8 +249,13 @@ func _appliquer_restrictions_etape(etape: Dictionary, type_etape: int) -> void:
 			# Le joueur ne peut RIEN faire d'autre que cliquer sur "Suivant" (sauf test de placement si autorisé)
 			if etape.get("autoriser_test_placement", false):
 				bloqueur_clics.visible = false
-				if game_manager and game_manager.has_method("update_building_unlocks"):
-					game_manager.update_building_unlocks()
+				if game_manager:
+					for i in range(game_manager.building_buttons.size()):
+						var btn: TextureButton = game_manager.building_buttons[i]
+						if is_instance_valid(btn) and game_manager.is_building_unlocked(i):
+							btn.disabled = false
+							btn.mouse_filter = Control.MOUSE_FILTER_STOP
+							btn.focus_mode = Control.FOCUS_ALL
 			else:
 				bloqueur_clics.visible = true
 			bouton_suivant.visible = true
@@ -192,16 +269,33 @@ func _appliquer_restrictions_etape(etape: Dictionary, type_etape: int) -> void:
 			var btn_cible: TextureButton = etape.get("bouton_batiment", null)
 			if is_instance_valid(btn_cible):
 				btn_cible.disabled = false
+				btn_cible.mouse_filter = Control.MOUSE_FILTER_STOP
+				btn_cible.focus_mode = Control.FOCUS_ALL
 				_pointer_fleche_sur(btn_cible)
+
+		TypeEtape.MODIFIER_ECOLE:
+			# Le joueur doit survoler l'école et modifier son nombre d'élèves à former (+/-)
+			bloqueur_clics.visible = false
+			bouton_suivant.visible = false
+			_pointer_fleche_sur(etape.get("cible_ui", null), etape.get("fleche_direction", "bas"))
 
 ## Active ou désactive tous les boutons interactifs du jeu principal
 func _definir_ui_jeu_active(actif: bool) -> void:
 	if not game_manager:
 		return
 
+	# Conserve l'état réel de déblocage des bâtiments pour ne pas afficher de cadenas sur les bâtiments déjà débloqués
+	if game_manager.has_method("update_building_unlocks"):
+		game_manager.update_building_unlocks()
+
 	for btn in game_manager.building_buttons:
 		if is_instance_valid(btn):
-			btn.disabled = not actif
+			if not actif:
+				btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				btn.focus_mode = Control.FOCUS_NONE
+				btn.release_focus()
+			else:
+				btn.focus_mode = Control.FOCUS_ALL
 
 	var autres_boutons: Array = [
 		game_manager.delete_btn,
@@ -213,10 +307,7 @@ func _definir_ui_jeu_active(actif: bool) -> void:
 	for btn in autres_boutons:
 		if is_instance_valid(btn):
 			btn.disabled = not actif
-
-	# À la réactivation normale du jeu, on rétablit le verrouillage réel des bâtiments débloqués
-	if actif and game_manager.has_method("update_building_unlocks"):
-		game_manager.update_building_unlocks()
+			btn.mouse_filter = Control.MOUSE_FILTER_STOP if actif else Control.MOUSE_FILTER_IGNORE
 
 func _pointer_fleche_sur(cible: Control, direction: String = "bas") -> void:
 	if not fleche:
@@ -243,6 +334,15 @@ func _pointer_fleche_sur(cible: Control, direction: String = "bas") -> void:
 		_tween_fleche = create_tween().set_loops()
 		_tween_fleche.tween_property(fleche, "position:x", pos_base.x + 10.0, 0.45).set_trans(Tween.TRANS_SINE)
 		_tween_fleche.tween_property(fleche, "position:x", pos_base.x, 0.45).set_trans(Tween.TRANS_SINE)
+	elif direction == "haut":
+		fleche.pivot_offset = fleche.size * 0.5
+		fleche.rotation = PI
+		var pos_base := cible.global_position + Vector2(cible.size.x * 0.5 - fleche.size.x * 0.5, cible.size.y + 8.0)
+		fleche.position = pos_base
+
+		_tween_fleche = create_tween().set_loops()
+		_tween_fleche.tween_property(fleche, "position:y", pos_base.y + 10.0, 0.45).set_trans(Tween.TRANS_SINE)
+		_tween_fleche.tween_property(fleche, "position:y", pos_base.y, 0.45).set_trans(Tween.TRANS_SINE)
 	else:
 		fleche.pivot_offset = Vector2.ZERO
 		fleche.rotation = 0.0
@@ -269,8 +369,10 @@ func notifier_bouton_batiment_clique(bouton: TextureButton) -> void:
 	if etape.get("type") == TypeEtape.PLACER_BATIMENT and _sous_etape_placement == 0:
 		if etape.get("bouton_batiment") == bouton:
 			_sous_etape_placement = 1
-			# On re-verrouille le bouton pour empêcher de recliquer ailleurs et on cache la flèche UI
-			bouton.disabled = true
+			# On bloque les clics sur le bouton sans passer par disabled = true pour garder sa texture débloquée
+			bouton.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			bouton.focus_mode = Control.FOCUS_NONE
+			bouton.release_focus()
 			if fleche:
 				fleche.visible = false
 			if etape.has("texte_pose"):
@@ -285,12 +387,26 @@ func notifier_batiment_place() -> void:
 	if etape.get("type") == TypeEtape.PLACER_BATIMENT and _sous_etape_placement == 1:
 		_passer_etape_suivante()
 
+func _on_school_cycle_target_changed(_school: Building, _new_target: int) -> void:
+	if not _actif or _index_courant < 0 or _index_courant >= _etapes.size():
+		return
+
+	var etape: Dictionary = _etapes[_index_courant]
+	if etape.get("type") == TypeEtape.MODIFIER_ECOLE:
+		_passer_etape_suivante()
+
 ## Indique au game_manager s'il doit bloquer l'annulation du placement (clic droit / Échap)
 func placement_force_en_cours() -> bool:
 	if not _actif or _index_courant < 0 or _index_courant >= _etapes.size():
 		return false
 	var etape: Dictionary = _etapes[_index_courant]
 	return etape.get("type") == TypeEtape.PLACER_BATIMENT and _sous_etape_placement == 1
+
+func hover_popup_autorise() -> bool:
+	if not _actif or _index_courant < 0 or _index_courant >= _etapes.size():
+		return true
+	var etape: Dictionary = _etapes[_index_courant]
+	return bool(etape.get("autoriser_hover_popup", false)) or etape.get("type") == TypeEtape.MODIFIER_ECOLE
 
 func est_actif() -> bool:
 	return _actif

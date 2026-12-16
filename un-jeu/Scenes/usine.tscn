@@ -10,9 +10,12 @@ region = Rect2(0, 213.625, 245.5, 243)
 [node name="usine" type="Node2D" unique_id=1910255084]
 script = ExtResource("1_wixy7")
 display_name = "Usine"
-max_capacity = 20
 building_cost = 200
 science_production = 0
+max_capacity = 20
+produced_resource = 2
+base_resource_production = 0.0
+worker_resource_production = 2.0
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1893007367]
 scale = Vector2(0.35, 0.35)

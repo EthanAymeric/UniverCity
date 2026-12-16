@@ -1378,6 +1378,7 @@ tile_set = SubResource("TileSet_xna76")
 tile_set = SubResource("TileSet_jki4h")
 
 [node name="Buildings" type="Node2D" parent="." unique_id=2073409821]
+y_sort_enabled = true
 
 [node name="PreviewSprite" type="Sprite2D" parent="." unique_id=1296524795]
 visible = false

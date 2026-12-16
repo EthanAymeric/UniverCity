@@ -293,7 +293,7 @@ func _ready() -> void:
 		game_over_layer.visible = false
 
 	preview_sprite.visible = false
-	preview_sprite.z_index = 1
+	preview_sprite.z_index = 25
 
 	actualiser_bouton_innovations()
 
@@ -437,15 +437,19 @@ func _process(delta: float) -> void:
 	s_add_science()
 	d_lose_science()
 
+func _get_placement_top_left(mouse_cell: Vector2i, footprint: Vector2i) -> Vector2i:
+	return mouse_cell - Vector2i(footprint.x / 2, footprint.y / 2)
+
 func _process_placement() -> void:
 	var mouse_pos: Vector2 = sol.get_local_mouse_position()
-	var cell: Vector2i = sol.local_to_map(mouse_pos)
+	var mouse_cell: Vector2i = sol.local_to_map(mouse_pos)
+	var top_left: Vector2i = _get_placement_top_left(mouse_cell, current_footprint)
 
-	var bottom_right_cell := cell + current_footprint - Vector2i(1, 1)
-	var center_pos := (sol.map_to_local(cell) + sol.map_to_local(bottom_right_cell)) / 2.0
+	var bottom_right_cell: Vector2i = top_left + current_footprint - Vector2i.ONE
+	var center_pos: Vector2 = (sol.map_to_local(top_left) + sol.map_to_local(bottom_right_cell)) / 2.0
 	preview_sprite.position = center_pos
 
-	if can_place(cell, current_footprint):
+	if can_place(top_left, current_footprint):
 		preview_sprite.modulate = Color(0.3, 1.0, 0.3, 0.7)
 	else:
 		preview_sprite.modulate = Color(1.0, 0.25, 0.25, 0.7)
@@ -539,9 +543,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed:
 			if event.button_index == MOUSE_BUTTON_LEFT:
 				var mouse_pos: Vector2 = sol.get_local_mouse_position()
-				var cell: Vector2i = sol.local_to_map(mouse_pos)
-				if can_place(cell, current_footprint):
-					place_building(cell, current_footprint)
+				var mouse_cell: Vector2i = sol.local_to_map(mouse_pos)
+				var top_left: Vector2i = _get_placement_top_left(mouse_cell, current_footprint)
+				if can_place(top_left, current_footprint):
+					place_building(top_left, current_footprint)
 			elif event.button_index == MOUSE_BUTTON_RIGHT:
 				cancel_placement()
 		elif event.is_action_pressed("ui_cancel"):
@@ -587,14 +592,13 @@ func can_place(top_left: Vector2i, footprint: Vector2i) -> bool:
 			if not island_zone.is_point_inside(world_position):
 				return false
 
-	var first_cell := sol.to_global(sol.map_to_local(top_left))
-	var last_cell := top_left + footprint - Vector2i.ONE
-	var last_cell_pos := sol.to_global(sol.map_to_local(last_cell))
+	var tile_size: Vector2 = Vector2(sol.tile_set.tile_size) if sol.tile_set else Vector2(32.0, 32.0)
+	var half_tile: Vector2 = tile_size * 0.5
+	var last_cell: Vector2i = top_left + footprint - Vector2i.ONE
+	var rect_min_global: Vector2 = sol.to_global(sol.map_to_local(top_left) - half_tile)
+	var rect_max_global: Vector2 = sol.to_global(sol.map_to_local(last_cell) + half_tile)
 
-	var building_rect := Rect2(
-		first_cell - Vector2(16, 16),
-		last_cell_pos - first_cell + Vector2(32, 32)
-	)
+	var building_rect := Rect2(rect_min_global, rect_max_global - rect_min_global)
 
 	if overlaps_blocking_zone(building_rect):
 		return false
@@ -659,12 +663,14 @@ func start_placement(scene: PackedScene) -> void:
 	if temp_bld:
 		current_footprint = temp_bld.footprint
 		current_building_cost = temp_bld.building_cost
-		var bld_sprite := temp_bld.get_node_or_null("Sprite2D")
+		var bld_sprite := temp_bld.get_node_or_null("Sprite2D") as Sprite2D
 		if bld_sprite:
 			preview_sprite.texture = bld_sprite.texture
 			preview_sprite.region_enabled = bld_sprite.region_enabled
 			preview_sprite.region_rect = bld_sprite.region_rect
 			preview_sprite.scale = bld_sprite.scale
+			preview_sprite.centered = bld_sprite.centered
+			preview_sprite.offset = bld_sprite.offset
 		temp_bld.queue_free()
 
 	preview_sprite.visible = true

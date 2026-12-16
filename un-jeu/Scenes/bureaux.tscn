@@ -5,6 +5,7 @@
 
 [node name="bureaux" type="Node2D" unique_id=213782184]
 script = ExtResource("1_v72md")
+footprint = Vector2i(2, 2)
 display_name = "Bureaux"
 building_cost = 500
 science_production = 0

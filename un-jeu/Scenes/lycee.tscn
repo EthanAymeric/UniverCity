@@ -5,6 +5,7 @@
 
 [node name="lycee" type="Node2D" unique_id=1003954086]
 script = ExtResource("1_5ehro")
+footprint = Vector2i(3, 2)
 display_name = "Lycée"
 building_type = 1
 max_capacity = 20

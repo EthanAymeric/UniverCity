@@ -44,15 +44,37 @@ func _ready() -> void:
 
 ## Point d'entrée principal pour démarrer le tutoriel
 func demarrer_tutoriel() -> void:
-	if game_manager and game_manager.population_manager:
-		var pop_mgr: PopulationManager = game_manager.population_manager
-		if not pop_mgr.school_cycle_target_changed.is_connected(_on_school_cycle_target_changed):
-			pop_mgr.school_cycle_target_changed.connect(_on_school_cycle_target_changed)
+	if game_manager:
+		if game_manager.has_method("cancel_placement"):
+			game_manager.cancel_placement()
+		if game_manager.has_method("cancel_deletion"):
+			game_manager.cancel_deletion()
+		if game_manager.has_method("cacher_info"):
+			game_manager.cacher_info()
+		if is_instance_valid(game_manager.popup):
+			game_manager.popup.hide()
+		if is_instance_valid(game_manager.panneau_gauche) and not game_manager.panneau_gauche.visible:
+			if game_manager.has_method("_on_extra_stats_toggle_pressed"):
+				game_manager._on_extra_stats_toggle_pressed()
+		if game_manager.population_manager:
+			var pop_mgr: PopulationManager = game_manager.population_manager
+			if not pop_mgr.school_cycle_target_changed.is_connected(_on_school_cycle_target_changed):
+				pop_mgr.school_cycle_target_changed.connect(_on_school_cycle_target_changed)
 	_etapes = _construire_liste_etapes()
 	_actif = true
 	visible = true
 	_index_courant = -1
 	_passer_etape_suivante()
+
+func _control_si_valide(noeud: Variant) -> Control:
+	if noeud is Control and is_instance_valid(noeud):
+		return noeud as Control
+	return null
+
+func _bouton_si_valide(noeud: Variant) -> TextureButton:
+	if noeud is TextureButton and is_instance_valid(noeud):
+		return noeud as TextureButton
+	return null
 
 ## Construit la séquence complète : Début + Étapes intermédiaires + Fin
 func _construire_liste_etapes() -> Array[Dictionary]:
@@ -76,7 +98,7 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 		"id": "ressources",
 		"type": TypeEtape.TEXTE_SEUL,
 		"texte": "À gauche se trouvent vos ressources principales : les Points de Science pour débloquer des innovations, et l'Argent (€) pour construire.",
-		"cible_ui": game_manager.panel_science if game_manager else null,
+		"cible_ui": _control_si_valide(game_manager.panel_science if game_manager else null),
 		"cam_pos": Vector2(242.33, 149.0),
 		"cam_zoom": Vector2(1.0, 1.0)
 	})
@@ -86,7 +108,7 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 		"type": TypeEtape.PLACER_BATIMENT,
 		"texte": "Commençons par produire de la nourriture ! Cliquez sur la Ferme en bas, puis placez-la où vous voulez sur la carte.",
 		"texte_pose": "Parfait ! Cliquez maintenant sur une case verte de la carte pour construire votre Ferme.",
-		"bouton_batiment": game_manager.ferme_btn if game_manager else null,
+		"bouton_batiment": _bouton_si_valide(game_manager.ferme_btn if game_manager else null),
 		"cam_pos": Vector2(242.33, 149.0),
 		"cam_zoom": Vector2(1.25, 1.25)
 	})
@@ -94,19 +116,29 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 	liste.append({
 		"id": "jauge_agricole",
 		"type": TypeEtape.TEXTE_SEUL,
-		"texte": "Au-dessus de la carte : la Ferme réalise des produits agricoles, nécessaires pour nourrir la population.",
-		"cible_ui": game_manager.panel_agricole if game_manager else null,
+		"texte": "En haut à droite : la Ferme produit des denrées agricoles pour nourrir la population. Si cette jauge reste vide trop longtemps avant l'ère des pilules, c'est Game Over !",
+		"cible_ui": _control_si_valide(game_manager.panel_agricole if game_manager else null),
 		"fleche_direction": "haut",
 		"cam_pos": Vector2(242.33, 149.0),
 		"cam_zoom": Vector2(1.0, 1.0)
 	})
 
 	liste.append({
-		"id": "jauge_industrielle",
+		"id": "jauge_pilules",
 		"type": TypeEtape.TEXTE_SEUL,
-		"texte": "L'Usine réalise des produits transformés, tout aussi nécessaires. Attention : si une de ces jauges tombe à 0, c'est Game Over !",
-		"cible_ui": game_manager.panel_industriel if game_manager else null,
+		"texte": "Au palier 3, les Pilules se débloquent ! Les produits agricoles continuent d'être consommés, mais tant qu'il vous reste soit de l'agricole soit des pilules, vous survivez : le Game Over n'arrive que si les deux jauges sont vides !",
+		"cible_ui": _control_si_valide(game_manager.panel_pilules if game_manager else null),
 		"fleche_direction": "haut",
+		"cam_pos": Vector2(242.33, 149.0),
+		"cam_zoom": Vector2(1.0, 1.0)
+	})
+
+	liste.append({
+		"id": "labo_pilules",
+		"type": TypeEtape.TEXTE_SEUL,
+		"texte": "Le Labo (débloqué au palier 3) fabrique ces pilules grâce à vos Techniciens pour nourrir toute la ville dès cette ère.",
+		"cible_ui": _control_si_valide(game_manager.labo_btn if game_manager else null),
+		"fleche_direction": "bas",
 		"cam_pos": Vector2(242.33, 149.0),
 		"cam_zoom": Vector2(1.0, 1.0)
 	})
@@ -114,9 +146,9 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 	liste.append({
 		"id": "placer_ecole",
 		"type": TypeEtape.PLACER_BATIMENT,
-		"texte": "Pour faire tourner vos fermes, formez des Ouvriers ! Cliquez sur l'École (niveau 1) en bas, puis placez-la sur la carte.",
+		"texte": "Pour faire tourner vos bâtiments de production, formez des Ouvriers ! Cliquez sur l'École (niveau 1) en bas, puis placez-la sur la carte.",
 		"texte_pose": "Très bien ! Cliquez maintenant sur une case verte de la carte pour construire votre École.",
-		"bouton_batiment": game_manager.ecole_btn if game_manager else null,
+		"bouton_batiment": _bouton_si_valide(game_manager.ecole_btn if game_manager else null),
 		"cam_pos": Vector2(242.33, 149.0),
 		"cam_zoom": Vector2(1.25, 1.25)
 	})
@@ -124,7 +156,7 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 	liste.append({
 		"id": "modifier_ecole",
 		"type": TypeEtape.MODIFIER_ECOLE,
-		"texte": "Une école forme instantanément un nombre prédéfini d'habitants, un par un, chacun donnant des Points de Science. Survolez l'École et cliquez sur + ou - pour modifier ce score.",
+		"texte": "Une école forme un habitant à la fois dès sa pose (relançable après chaque cycle) : chaque diplômé donne de la Science et cherche un emploi. Survolez l'École et cliquez sur + ou - pour ajuster le cycle.",
 		"autoriser_hover_popup": true,
 		"cam_pos": Vector2(242.33, 149.0),
 		"cam_zoom": Vector2(1.25, 1.25)
@@ -133,8 +165,8 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 	liste.append({
 		"id": "niveaux_ecoles",
 		"type": TypeEtape.TEXTE_SEUL,
-		"texte": "Plus une école est de haut niveau éducatif, plus la formation est longue, mais chaque personne formée rapporte plus de Points de Science !",
-		"cible_ui": game_manager.lycee_btn if game_manager else null,
+		"texte": "Plus une école est de haut niveau (École, Lycée, Université), plus la formation est longue, mais chaque personne formée rapporte plus de Points de Science et accède à de meilleurs postes !",
+		"cible_ui": _control_si_valide(game_manager.lycee_btn if game_manager else null),
 		"cam_pos": Vector2(242.33, 149.0),
 		"cam_zoom": Vector2(1.0, 1.0)
 	})
@@ -142,8 +174,8 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 	liste.append({
 		"id": "innovations",
 		"type": TypeEtape.TEXTE_SEUL,
-		"texte": "Chaque élève diplômé rapporte des Points de Science ! Dès que la jauge est pleine, vous débloquez une nouvelle innovation.",
-		"cible_ui": game_manager.panel_science if game_manager else null,
+		"texte": "Chaque élève diplômé rapporte des Points de Science ! Dès que la jauge est pleine, vous débloquez un nouveau palier d'innovation et de nouveaux bâtiments.",
+		"cible_ui": _control_si_valide(game_manager.panel_science if game_manager else null),
 		"fleche_direction": "gauche",
 		"cam_pos": Vector2(242.33, 149.0),
 		"cam_zoom": Vector2(1.0, 1.0)
@@ -152,8 +184,8 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 	liste.append({
 		"id": "route_innovations",
 		"type": TypeEtape.TEXTE_SEUL,
-		"texte": "Vous pouvez cliquer sur ce bouton en haut à gauche pour suivre votre progression et ouvrir la Route des innovations.",
-		"cible_ui": game_manager.bouton_innovations if game_manager else null,
+		"texte": "Vous pouvez cliquer sur ce bouton en haut à gauche (ou sur l'icône à gauche de la jauge de Science) pour ouvrir la Route des innovations.",
+		"cible_ui": _control_si_valide(game_manager.bouton_innovations if game_manager else null),
 		"fleche_direction": "gauche",
 		"cam_pos": Vector2(242.33, 149.0),
 		"cam_zoom": Vector2(1.0, 1.0)
@@ -162,8 +194,8 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 	liste.append({
 		"id": "batiments_travail_ecoles",
 		"type": TypeEtape.TEXTE_SEUL,
-		"texte": "Les bâtiments de travail (avec des employés) donnent de l'Argent (€) et des ressources ; les écoles forment vos habitants et donnent des Points de Science.",
-		"cible_ui": game_manager.usine_btn if game_manager else null,
+		"texte": "Les bâtiments de travail embauchent automatiquement vos diplômés pour produire de l'Argent (€) et des ressources ; les écoles forment vos habitants et donnent des Points de Science.",
+		"cible_ui": _control_si_valide(game_manager.usine_btn if game_manager else null),
 		"cam_pos": Vector2(242.33, 149.0),
 		"cam_zoom": Vector2(1.0, 1.0)
 	})
@@ -171,8 +203,9 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 	liste.append({
 		"id": "jauges_besoins",
 		"type": TypeEtape.TEXTE_SEUL,
-		"texte": "Les jauges à gauche affichent la part d'Ouvriers, Techniciens et Ingénieurs en poste (en haut) et au chômage (en bas).",
-		"cible_ui": game_manager.jauges if game_manager else null,
+		"texte": "Les jauges à gauche affichent vos habitants non diplômés ainsi que la part d'Ouvriers, Techniciens et Ingénieurs en poste (en haut) et au chômage (en bas).",
+		"cible_ui": _control_si_valide(game_manager.jauges if game_manager else null),
+		"fleche_direction": "gauche",
 		"cam_pos": Vector2(242.33, 149.0),
 		"cam_zoom": Vector2(1.0, 1.0)
 	})
@@ -181,7 +214,7 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 		"id": "destruction_batiments",
 		"type": TypeEtape.TEXTE_SEUL,
 		"texte": "Pour détruire un bâtiment, cliquez sur le bouton de suppression en bas à gauche, puis cliquez sur le bâtiment à retirer.",
-		"cible_ui": game_manager.delete_btn if game_manager else null,
+		"cible_ui": _control_si_valide(game_manager.delete_btn if game_manager else null),
 		"cam_pos": Vector2(242.33, 149.0),
 		"cam_zoom": Vector2(1.0, 1.0)
 	})
@@ -198,8 +231,8 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 	liste.append({
 		"id": "objectif_final",
 		"type": TypeEtape.TEXTE_SEUL,
-		"texte": "Votre objectif final : construire une Fusée et partir reproduire nos erreurs dans l'espace !",
-		"cible_ui": game_manager.fusee_btn if game_manager else null,
+		"texte": "Votre objectif final (palier 5) : construire une Fusée et partir reproduire nos erreurs dans l'espace !",
+		"cible_ui": _control_si_valide(game_manager.fusee_btn if game_manager else null),
 		"cam_pos": Vector2(242.33, 149.0),
 		"cam_zoom": Vector2(1.0, 1.0)
 	})
@@ -220,6 +253,7 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 
 func _passer_etape_suivante() -> void:
 	_index_courant += 1
+	_sous_etape_placement = 0
 	if game_manager and game_manager.has_method("cancel_placement"):
 		game_manager.cancel_placement()
 	if _index_courant >= _etapes.size():
@@ -228,7 +262,6 @@ func _passer_etape_suivante() -> void:
 
 	var etape: Dictionary = _etapes[_index_courant]
 	var type_etape: int = etape.get("type", TypeEtape.TEXTE_SEUL)
-	_sous_etape_placement = 0
 
 	# Texte de la bulle
 	texte_bulle.text = etape.get("texte", "")
@@ -297,15 +330,17 @@ func _definir_ui_jeu_active(actif: bool) -> void:
 			else:
 				btn.focus_mode = Control.FOCUS_ALL
 
+	var zoomin_route: BaseButton = game_manager.get_node_or_null("CanvasLayer/PanelScience/ContainerScience/ZoominRoute") as BaseButton
 	var autres_boutons: Array = [
 		game_manager.delete_btn,
 		game_manager.bouton_innovations,
+		zoomin_route,
 		game_manager.bouton_home,
 		game_manager.bouton_info,
 		game_manager.extra_stats_toggle_btn
 	]
 	for btn in autres_boutons:
-		if is_instance_valid(btn):
+		if is_instance_valid(btn) and btn is BaseButton:
 			btn.disabled = not actif
 			btn.mouse_filter = Control.MOUSE_FILTER_STOP if actif else Control.MOUSE_FILTER_IGNORE
 
@@ -354,7 +389,7 @@ func _pointer_fleche_sur(cible: Control, direction: String = "bas") -> void:
 		_tween_fleche.tween_property(fleche, "position:y", pos_base.y, 0.45).set_trans(Tween.TRANS_SINE)
 
 func _on_bouton_suivant_pressed() -> void:
-	if not _actif:
+	if not _actif or _index_courant < 0 or _index_courant >= _etapes.size():
 		return
 	var etape: Dictionary = _etapes[_index_courant]
 	if etape.get("type") == TypeEtape.TEXTE_SEUL:

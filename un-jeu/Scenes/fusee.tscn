@@ -5,6 +5,7 @@
 
 [node name="fusee" type="Node2D" unique_id=470288870]
 script = ExtResource("1_px3en")
+footprint = Vector2i(3, 3)
 display_name = "Fusée"
 qualification_level = 3
 building_cost = 2000

@@ -7,28 +7,33 @@ extends Node2D
 @onready var preview_sprite: Sprite2D = $PreviewSprite
 @onready var island_zone: Polygon2D = $IslandZone
 @onready var zone_bloquees: Area2D = $ZonesBlocages
+@onready var map_background: Sprite2D = $MapBackground
 @onready var canvas_layer: CanvasLayer = $CanvasLayer
-
 
 ### Bouton de suppression de bâtiments
 @onready var delete_btn: TextureButton = $CanvasLayer/BarreDelete/delete
-### Bâtiments
+
+### Bâtiments (ordre strict 0..8)
 @onready var ferme_btn: TextureButton = $CanvasLayer/BarreBatiment/HBoxContainer/Ferme
 @onready var usine_btn: TextureButton = $CanvasLayer/BarreBatiment/HBoxContainer/Usine
 @onready var gratte_ciel_btn: TextureButton = $"CanvasLayer/BarreBatiment/HBoxContainer/Gratte-ciel"
+@onready var labo_btn: TextureButton = $CanvasLayer/BarreBatiment/HBoxContainer/Labo
 @onready var tour_btn: TextureButton = $CanvasLayer/BarreBatiment/HBoxContainer/Tour
 @onready var fusee_btn: TextureButton = $CanvasLayer/BarreBatiment/HBoxContainer/Fusee
 @onready var ecole_btn: TextureButton = $CanvasLayer/BarreBatiment/HBoxContainer/Ecole
 @onready var lycee_btn: TextureButton = $CanvasLayer/BarreBatiment/HBoxContainer/Lycee
 @onready var universite_btn: TextureButton = $CanvasLayer/BarreBatiment/HBoxContainer/Universite
-@onready var info_batiment = $CanvasLayer/InfoAchatBatiment
+
+@onready var info_batiment: TextureRect = $CanvasLayer/InfoAchatBatiment
 @export var images_infos: Array[Texture2D]
+@onready var label_prix_batiment: Label = $CanvasLayer/InfoAchatBatiment/LabelPrixBatiment
+@onready var label_argent_science: Label = $CanvasLayer/InfoAchatBatiment/LabelArgentScience
 @onready var label_capacite: Label = $CanvasLayer/InfoAchatBatiment/LabelCapacite
 
 # Bouton pour afficher la route des innovations
 @onready var bouton_innovations: TextureButton = $CanvasLayer/PanneauGauche/VBoxContainer/BoutonInnovations
 
-## Ressources : argent, science et population
+## Ressources : argent, science, population et besoins
 @onready var money: Label = $CanvasLayer/PanelArgent/HBoxContainer/BoxArgent/Argent
 @onready var progress_bar_science: ProgressBar = $CanvasLayer/PanelScience/ContainerScience/BoxScience/ProgressBarScience
 @onready var science: Label = $CanvasLayer/PanelScience/ContainerScience/BoxScience/ProgressBarScience/Science
@@ -36,20 +41,19 @@ extends Node2D
 @onready var population_manager: PopulationManager = $PopulationManager
 @onready var resource_manager: ResourceManager = $ResourceManager
 
-## HUD Ressources (Agricole & Industriel)
-@onready var ressources_hud: HBoxContainer = $CanvasLayer/RessourcesHUD
-@onready var panel_agricole: PanelContainer = $CanvasLayer/RessourcesHUD/PanelAgricole
-@onready var icon_agricole: TextureRect = $CanvasLayer/RessourcesHUD/PanelAgricole/Margin/HBox/IconAgricole
-@onready var agricole_label: Label = $CanvasLayer/RessourcesHUD/PanelAgricole/Margin/HBox/VBox/AgricoleLabel
-@onready var agricole_bar: ProgressBar = $CanvasLayer/RessourcesHUD/PanelAgricole/Margin/HBox/VBox/AgricoleBar
-@onready var agricole_status_label: Label = $CanvasLayer/RessourcesHUD/PanelAgricole/Margin/HBox/VBox/AgricoleStatusLabel
+## HUD Ressources (Agricole = PanneauFoodBio, Pilules = PanneauFoodPill)
+@onready var panel_agricole: PanelContainer = $CanvasLayer/PanneauFoodBio
+@onready var pic_food_bio: TextureRect = $CanvasLayer/PanneauFoodBio/HBoxContainer/PicFoodBio
+@onready var barre_food_bio: ProgressBar = $CanvasLayer/PanneauFoodBio/HBoxContainer/VBoxBio/BarreFoodBio
+@onready var value_food_bio: Label = $CanvasLayer/PanneauFoodBio/HBoxContainer/VBoxBio/BarreFoodBio/ValueFoodBio
+@onready var status_food_bio: Label = $CanvasLayer/PanneauFoodBio/HBoxContainer/VBoxBio/StatusFoodBio
 
-@onready var panel_industriel: PanelContainer = $CanvasLayer/RessourcesHUD/PanelIndustriel
-@onready var icon_industriel: TextureRect = $CanvasLayer/RessourcesHUD/PanelIndustriel/Margin/HBox/IconContainer/IconIndustriel
-@onready var lock_industriel: TextureRect = $CanvasLayer/RessourcesHUD/PanelIndustriel/Margin/HBox/IconContainer/LockIndustriel
-@onready var industriel_label: Label = $CanvasLayer/RessourcesHUD/PanelIndustriel/Margin/HBox/VBox/IndustrielLabel
-@onready var industriel_bar: ProgressBar = $CanvasLayer/RessourcesHUD/PanelIndustriel/Margin/HBox/VBox/IndustrielBar
-@onready var industriel_status_label: Label = $CanvasLayer/RessourcesHUD/PanelIndustriel/Margin/HBox/VBox/IndustrielStatusLabel
+@onready var panel_pilules: PanelContainer = $CanvasLayer/PanneauFoodPill
+@onready var pic_food_pill: TextureRect = $CanvasLayer/PanneauFoodPill/HBoxContainer/IconContainer/PicFoodPill
+@onready var lock_food_pill: TextureRect = $CanvasLayer/PanneauFoodPill/HBoxContainer/IconContainer/LockFoodPill
+@onready var barre_food_pill: ProgressBar = $CanvasLayer/PanneauFoodPill/HBoxContainer/VBoxPill/BarreFoodPill
+@onready var value_food_pill: Label = $CanvasLayer/PanneauFoodPill/HBoxContainer/VBoxPill/BarreFoodPill/ValueFoodPill
+@onready var status_food_pill: Label = $CanvasLayer/PanneauFoodPill/HBoxContainer/VBoxPill/StatusFoodPill
 
 ## Game Over
 @onready var game_over_layer: CanvasLayer = $GameOverLayer
@@ -58,15 +62,25 @@ extends Node2D
 @onready var restart_game_over_btn: Button = $GameOverLayer/CenterContainer/Panel/VBox/ButtonsBox/RestartGameOverBtn
 @onready var main_menu_game_over_btn: Button = $GameOverLayer/CenterContainer/Panel/VBox/ButtonsBox/MainMenuGameOverBtn
 
-## Timer
-# Label du timer qui affiche le temps à chaque fois
-@onready var timer_live: Label = $CanvasLayer/PanneauTimer/HBoxContainer/BoxTimer/TimerLive
-# WorldTimer
+## WorldTimer
 @onready var world_timer: GameTimer = $WorldTimer
 
-## Autres
-# Route des innovations
-@onready var popup = $InnovationsZoom
+## Route des innovations
+@onready var popup: Control = $CanvasLayer/PopupRouteInnovation
+@onready var pics_innovations: Array[TextureRect] = [
+	$CanvasLayer/PopupRouteInnovation/fondInnovationNiveau/picInnovation2,
+	$CanvasLayer/PopupRouteInnovation/fondInnovationNiveau/picInnovation3,
+	$CanvasLayer/PopupRouteInnovation/fondInnovationNiveau/picInnovation4,
+	$CanvasLayer/PopupRouteInnovation/fondInnovationNiveau/picInnovation5,
+	$CanvasLayer/PopupRouteInnovation/fondInnovationNiveau/picInnovation6
+]
+@onready var fleches_innovations: Array[CleanArrow] = [
+	$CanvasLayer/PopupRouteInnovation/fondInnovationNiveau/fleche1,
+	$CanvasLayer/PopupRouteInnovation/fondInnovationNiveau/fleche2,
+	$CanvasLayer/PopupRouteInnovation/fondInnovationNiveau/fleche3,
+	$CanvasLayer/PopupRouteInnovation/fondInnovationNiveau/fleche4,
+	$CanvasLayer/PopupRouteInnovation/fondInnovationNiveau/fleche5
+]
 
 # Bouton pour afficher les stats supplémentaires
 @onready var extra_stats_toggle_btn: TextureButton = $CanvasLayer/ExtraStatsToggle
@@ -76,7 +90,7 @@ extends Node2D
 @onready var panel_population: PanelContainer = $CanvasLayer/PanelPopulation
 
 # Boutons home et info
-@onready var bouton_home : TextureButton = $CanvasLayer/HomeBtn
+@onready var bouton_home: TextureButton = $CanvasLayer/HomeBtn
 @onready var bouton_info: TextureButton = $CanvasLayer/InfosBtn
 
 # Boutons pour les paramètres
@@ -85,23 +99,23 @@ extends Node2D
 
 @onready var bouton_inno: TextureButton = $CanvasLayer/PanneauGauche/VBoxContainer/BoutonInnovations
 
-# Possitions des éléments du panneau latéral gauche
+# Positions des éléments du panneau latéral gauche
 @onready var position_argent: Vector2 = $CanvasLayer/PanelArgent.position
 @onready var position_science: Vector2 = $CanvasLayer/PanelScience.position
 
-## Scène de bâtiment par défaut
+## Scènes de bâtiments
 @export var building_scene: PackedScene = preload("res://Scenes/Building.tscn")
 const FARM_SCENE_PATH := "res://Scenes/farm.tscn"
 @export var farm_scene: PackedScene = preload("res://Scenes/farm.tscn")
 @export var usine_scene: PackedScene = preload("res://Scenes/usine.tscn")
 @export var bureaux_scene: PackedScene = preload("res://Scenes/bureaux.tscn")
+@export var labo_scene: PackedScene = preload("res://Scenes/labo.tscn")
 @export var datacenter_scene: PackedScene = preload("res://Scenes/datacenter.tscn")
 @export var fusee_scene: PackedScene = preload("res://Scenes/fusee.tscn")
 
 @export var ecole_scene: PackedScene = preload("res://Scenes/ecole.tscn")
 @export var lycee_scene: PackedScene = preload("res://Scenes/lycee.tscn")
 @export var universite_scene: PackedScene = preload("res://Scenes/universite.tscn")
-
 
 ## Fenêtre Quitter
 @onready var fenetre_exit: ConfirmationDialog = $FenetreExit
@@ -112,7 +126,6 @@ const FARM_SCENE_PATH := "res://Scenes/farm.tscn"
 ## Home Menu
 @onready var fenetre_home: Window = $FenetreHome
 @onready var infos_btn: TextureButton = $CanvasLayer/InfosBtn
-# Boutons
 @onready var quit_btn: TextureButton = $FenetreHome/QuitBtn
 @onready var exit_btn: TextureButton = $FenetreHome/ExitBtn
 @onready var restart_btn: TextureButton = $FenetreHome/RestartBtn
@@ -121,23 +134,29 @@ const FARM_SCENE_PATH := "res://Scenes/farm.tscn"
 
 # Paramètres de déblocage des bâtiments par paliers de science
 var palier_science: int = 0
-const PALIER_MAX: int = 4
+const PALIER_MAX: int = 5
 
-#Fenêtre Crédits
+# Fenêtres Crédits / Paramètres
 @onready var fenetre_credit: Window = $FenetreCredit
-
-#Fenêtre Paramètres
 @onready var fenetre_param: Window = $FenetreParam
 
-#Fenêtre Innovation
-@onready var fenetre_inno: Window = $InnovationsZoom
+# Popup Palier (PopupNiveau)
+@onready var popup_niveau: Control = $CanvasLayer/PopupNiveau
+@onready var fenetre_niveau: TextureRect = $CanvasLayer/PopupNiveau/fondInnovationNiveau
+@onready var image_niveau: TextureRect = $CanvasLayer/PopupNiveau/fondInnovationNiveau/picInnovationNiv
+@onready var texte_niveau: Label = $CanvasLayer/PopupNiveau/fondInnovationNiveau/lblInnovationNiv
+@onready var next_button: TextureButton = $CanvasLayer/PopupNiveau/fondInnovationNiveau/nextButton
+@onready var lbl_description: Label = $CanvasLayer/PopupNiveau/fondInnovationNiveau/lblDescription
+@export var spritesheet_paliers: Texture2D
+@export var taille_sprite: Vector2 = Vector2(128, 128)
+@onready var pic_nouv_bat1: TextureRect = $CanvasLayer/PopupNiveau/fondNouveauxBatiments/picNouvBat1
+@onready var pic_nouv_bat2: TextureRect = $CanvasLayer/PopupNiveau/fondNouveauxBatiments/picNouvBat2
+@onready var fond_nouveaux_batiments: TextureRect = $CanvasLayer/PopupNiveau/fondNouveauxBatiments
+@onready var next_button_batiments: TextureButton = $CanvasLayer/PopupNiveau/fondNouveauxBatiments/nextButton
+var etape_popup: int = 0
 
-# Fenetre Palier et bouton de fermeture
-@onready var fenetre_palier_succes: Window = $FenetrePalierSucces
-@onready var skip_palier_btn: TextureButton = $FenetrePalierSucces/SkipPalierBtn
-@onready var palier_succes: Label = $FenetrePalierSucces/PalierSucces
-@onready var palier_debloque: Label = $FenetrePalierSucces/PalierDebloque
-@onready var palier_desc: Label = $FenetrePalierSucces/PalierDesc
+@export var images_batiments: Array[Texture2D]
+@export var images_innovations: Array[Texture2D]
 
 # Gestion des jauges
 @onready var jauges: VBoxContainer = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges
@@ -145,33 +164,43 @@ const PALIER_MAX: int = 4
 @onready var cadenas_inge: TextureRect = $CanvasLayer/CadenasInge
 @onready var pic_tech: TextureRect = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/picTech
 @onready var pic_inge: TextureRect = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/picInge
-@onready var barre_en_poste_ouvrier : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreEnPosteOuvrier
-@onready var barre_chomage_ouvrier : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreChomageOuvrier
-@onready var barre_en_poste_tech : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer/BarreEnPosteTech
-@onready var barre_chomage_tech : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer/BarreChomageTech
-@onready var barre_en_poste_inge : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer/BarreEnPosteInge
-@onready var barre_chomage_inge : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer/BarreChomageInge
+@onready var barre_non_qualif: ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer4/VBoxContainer/BarreChomageOuvrier
+@onready var lbl_nonQualif: Label = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer4/VBoxContainer/BarreChomageOuvrier/lblNonQualif
+@onready var lbl_ouvrier_chomage: Label = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreChomageOuvrier/lblOuvrierChomage
+@onready var lbl_ouvrier_poste: Label = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreEnPosteOuvrier/lblOuvrierPoste
+@onready var lbl_tech_chomage: Label = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer/BarreChomageTech/lblTechChomage
+@onready var lbl_tech_poste: Label = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer/BarreEnPosteTech/lblTechPoste
+@onready var lbl_inge_chomage: Label = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer/BarreChomageInge/lblIngeChomage
+@onready var lbl_inge_poste: Label = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer/BarreEnPosteInge/lblIngePoste
+@onready var barre_en_poste_ouvrier: ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreEnPosteOuvrier
+@onready var barre_chomage_ouvrier: ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreChomageOuvrier
+@onready var barre_en_poste_tech: ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer/BarreEnPosteTech
+@onready var barre_chomage_tech: ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer/BarreChomageTech
+@onready var barre_en_poste_inge: ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer/BarreEnPosteInge
+@onready var barre_chomage_inge: ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer/BarreChomageInge
 
 var tech_unlocked: bool = false
 var inge_unlocked: bool = false
 var is_game_over: bool = false
 var _bar_fill_styles: Dictionary = {}
+var _building_info_cache: Dictionary = {}
+var _current_info_index: int = -1
+var _map_bg_image: Image = null
+var _map_bg_texture: ImageTexture = null
 
 const MAIN_MENU_SCENE_PATH := "res://Scenes/main_menu.tscn"
-const COLOR_AGRI_NORMAL := Color(0.35, 0.78, 0.25, 1.0)
-const COLOR_IND_NORMAL := Color(0.92, 0.56, 0.16, 1.0)
+const COLOR_AGRI_NORMAL := Color(0.91, 0.47, 0.31, 1.0)
+const COLOR_PILL_NORMAL := Color(0.53, 0.46, 0.82, 1.0)
 const COLOR_RESOURCE_WARNING := Color(0.96, 0.64, 0.14, 1.0)
 const COLOR_RESOURCE_CRITICAL := Color(0.92, 0.18, 0.18, 1.0)
 const COLOR_RESOURCE_LOCKED := Color(0.45, 0.48, 0.45, 0.7)
 
-
-## Infos sur les bâtiments : ATTENTION A BIEN LES GARDER DANS LE MEME ORDRE 
-## ENTRE BUILDING_BUTTONS ET BUILDING_NAMES
-# Liste ordonnée de tous les boutons de bâtiments
+## Infos sur les bâtiments : ATTENTION A BIEN LES GARDER DANS LE MEME ORDRE (0..8)
 @onready var building_buttons: Array[TextureButton] = [
 	ferme_btn,
 	usine_btn,
 	gratte_ciel_btn,
+	labo_btn,
 	tour_btn,
 	fusee_btn,
 	ecole_btn,
@@ -179,12 +208,11 @@ const COLOR_RESOURCE_LOCKED := Color(0.45, 0.48, 0.45, 0.7)
 	universite_btn
 ]
 
-# Noms affichés correspondant exactement à l'ordre de building_buttons
-# DEPEND DE L'INDEX CORRESPONDANT DANS BUILDING_BUTTONS
 var building_names: Array[String] = [
 	"Ferme",
 	"Usine",
 	"Gratte-ciel",
+	"Labo",
 	"Tour",
 	"Fusée",
 	"École",
@@ -192,36 +220,34 @@ var building_names: Array[String] = [
 	"Université"
 ]
 
+var noms_innovations: Array[String] = [
+	"Tracteur",
+	"Travail à la chaîne",
+	"Ordinateur",
+	"Robot industriel",
+	"Internet",
+	"Conquête spatiale"
+]
+
 ### TUTORIEL
 @onready var tutoriel_manager: TutorielManager = $TutorielOverlay
 
-# Descriptions affichés correspondant exactement à l'ordre de building_buttons
-# DEPEND DE L'INDEX CORRESPONDANT DANS BUILDING_BUTTONS
-var building_descriptions: Array[String] = [
-	# Description de la ferme
-	"Née avec la révolution néolithique il y a plus de 10 000 ans, l'agriculture a permis aux sociétés de se sédentariser et de créer des surplus alimentaires, premier moteur de la croissance économique. En libérant progressivement une partie de la population du travail des champs, elle a rendu possible l'essor des villes et, bien plus tard, la scolarisation d'un plus grand nombre.",
-	
-	# Description de l'usine
-	"Apparue à la fin du XVIIIe siècle avec la révolution industrielle, l'usine a concentré machines, énergie et main-d'œuvre pour produire en masse à moindre coût. Si le travail des enfants y fut longtemps fréquent, la complexité croissante des machines a peu à peu poussé à instruire davantage les travailleurs, alimentant à la fois la productivité et la montée de l'école.",
-	
-	# Description du gratte-ciel
-	"Émergeant à la fin du XIXe siècle grâce à l'acier, au béton et à l'ascenseur, le gratte-ciel a concentré bureaux, banques et services au cœur des métropoles. Il incarne l'économie tertiaire et urbaine, qui exige des employés mieux formés et stimule la diffusion de l'instruction secondaire et supérieure.",
-	
-	# Description de la tour (data center)
-	"Héritière des grandes infrastructures de communication et de calcul de l'ère numérique, le data center regroupe des milliers de serveurs qui stockent et traitent les données mondiales. Il soutient l'économie numérique, l'IA et les services à distance, tout en reposant sur une main-d'œuvre hautement qualifiée issue de la massification des études.",
-	
-	# Description de la fusée
-	"Issue des avancées scientifiques et industrielles du XXe siècle, la fusée a ouvert l'accès à l'orbite et aux satellites. Ces technologies ont transformé l'économie mondiale (télécommunications, météo, GPS, observation) et illustré la valeur stratégique de la recherche et de l'enseignement scientifique de masse.",
-	
-	# Description de l'école
-	"Longtemps réservée à une minorité, l'école s'est massifiée aux XIXe et XXe siècles avec l'instruction obligatoire. En élevant le niveau général de compétences et d'alphabétisation, elle a soutenu l'innovation, la mobilité sociale et la croissance économique de long terme.",
-	
-	# Description du lycée
-	"Héritier des établissements secondaires réformés aux XIXe et XXe siècles, le lycée a accompagné la massification scolaire en formant des cohortes beaucoup plus larges aux savoirs généraux, techniques et scientifiques. Il prépare une main-d'œuvre qualifiée capable de s'adapter aux mutations économiques et industrielles.",
-	
-	# Description de l'université
-	"Née au Moyen Âge puis largement ouverte au grand public au XXe siècle, l'université réunit enseignement supérieur et recherche. Sa massification a élargi l'accès aux métiers qualifiés, accéléré l'innovation technologique et renforcé la compétitivité des économies modernes."
+var afficher_description: bool = false
+var innovations_descriptions: Array[String] = [
+	# Tracteur
+	"Le tracteur remplace peu à peu les chevaux et les bras des agriculteurs. Un seul conducteur peut désormais faire le travail de plusieurs ouvriers. Mais attention, encore faut-il savoir conduire et réparer ce monstre mécanique !",
+	# Travail à la chaîne
+	"Grâce au travail à la chaîne, les usines produisent à toute vitesse ! Chaque ouvrier répète le même geste des centaines de fois par jour. Pas besoin d'être un génie : il faut surtout des bras, beaucoup de bras !",
+	# Ordinateur
+	"L'ordinateur change complètement la donne : il automatise les calculs, gère les données et ouvre la porte aux technologies du futur. Il remplace certaines tâches humaines, mais surtout, il faut désormais former des informaticiens capables de lui apprendre quoi faire. La révolution numérique ne fait que commencer !",
+	# Robot industriel
+	"Les robots arrivent dans les usines et ne réclament ni pause-café ni congés payés ! Ils remplacent les ouvriers sur certaines tâches répétitives. Mais il faut des ingénieurs pour les programmer et éviter qu'ils ne fassent n'importe quoi.",
+	# Internet
+	"Internet connecte le monde entier et automatise une foule de tâches. Certains métiers deviennent moins nécessaires, tandis que les compétences numériques deviennent indispensables. Désormais, savoir chercher sur Internet ne suffit plus : il faut aussi comprendre comment ça marche !",
+	# Conquête spatiale
+	"Envoyer des machines dans l'espace permet d'explorer, communiquer et observer sans envoyer des armées d'humains là-haut. Mais construire tout ça demande des scientifiques, des ingénieurs et des techniciens. Pour toucher les étoiles, il va falloir retourner à l'école !"
 ]
+
 ### Musique et Bruitages
 @onready var musique: AudioStreamPlayer = $Musique
 @onready var placement_building: AudioStreamPlayer = $PlacementBuilding
@@ -231,12 +257,9 @@ var building_descriptions: Array[String] = [
 @onready var menu_slide: AudioStreamPlayer = $MenuSlide
 
 ## Textures
-# Boutons pour les extra stats
 var text_plus: Texture2D = preload("res://Assets/Boutons/plus_icon.png")
 var text_moins: Texture2D = preload("res://Assets/Boutons/close_icon.png")
 var text_innovations: AtlasTexture
-
-
 
 ## Coût de placement d'un bâtiment
 var current_building_cost: int = 100
@@ -258,11 +281,13 @@ var _hover_popup_grace_timer: float = 0.0
 # Variables de score
 var score_money: int = 2000
 var score_science: int = 0
-# Nombre max de points de science pour atteindre la prochaine innovation
-var max_science: int = 100;
+var max_science: int = 10
 
 ## Registre des cases occupées : clé = Vector2i, valeur = Building
 var occupied_cells: Dictionary = {}
+
+var indices_niveaux_debloques: Array[int] = []
+var index_niveau_actuel: int = 0
 
 func _ready() -> void:
 	get_tree().paused = false
@@ -270,50 +295,57 @@ func _ready() -> void:
 	if game_over_layer:
 		game_over_layer.visible = false
 
-	# Cache l'aperçu au démarrage
 	preview_sprite.visible = false
-	preview_sprite.z_index = 1
-	
+	preview_sprite.z_index = 25
+
+	actualiser_bouton_innovations()
+
 	# Connexion des boutons de bâtiment
-	if not ferme_btn.pressed.is_connected(_on_ferme_pressed):
-		ferme_btn.pressed.connect(_on_ferme_pressed)
+	var building_callbacks: Array[Callable] = [
+		_on_ferme_pressed,
+		_on_usine_pressed,
+		_on_gratteciel_pressed,
+		_on_labo_pressed,
+		_on_tour_pressed,
+		_on_fusee_pressed,
+		_on_ecole_pressed,
+		_on_lycee_pressed,
+		_on_universite_pressed
+	]
+	for i: int in range(building_buttons.size()):
+		var btn: TextureButton = building_buttons[i]
+		if not is_instance_valid(btn):
+			continue
+		if i < building_callbacks.size() and not btn.pressed.is_connected(building_callbacks[i]):
+			btn.pressed.connect(building_callbacks[i])
+		var gui_cb := _on_building_gui_input.bind(i)
+		if not btn.gui_input.is_connected(gui_cb):
+			btn.gui_input.connect(gui_cb)
 
-	if not usine_btn.pressed.is_connected(_on_usine_pressed):
-		usine_btn.pressed.connect(_on_usine_pressed)
+	if delete_btn and not delete_btn.pressed.is_connected(_on_delete_pressed):
+		delete_btn.pressed.connect(_on_delete_pressed)
 
-	if not gratte_ciel_btn.pressed.is_connected(_on_gratteciel_pressed):
-		gratte_ciel_btn.pressed.connect(_on_gratteciel_pressed)
+	if bouton_innovations and not bouton_innovations.pressed.is_connected(_on_bouton_innovations_pressed):
+		bouton_innovations.pressed.connect(_on_bouton_innovations_pressed)
+	if popup:
+		popup.hide()
 
-	if not tour_btn.pressed.is_connected(_on_tour_pressed):
-		tour_btn.pressed.connect(_on_tour_pressed)
+	# PopupNiveau (paliers)
+	if popup_niveau:
+		popup_niveau.hide()
+	if fenetre_niveau:
+		fenetre_niveau.hide()
+	if fond_nouveaux_batiments:
+		fond_nouveaux_batiments.hide()
+	if next_button:
+		next_button.process_mode = Node.PROCESS_MODE_ALWAYS
+		if not next_button.pressed.is_connected(_on_next_niveau):
+			next_button.pressed.connect(_on_next_niveau)
+	if next_button_batiments:
+		next_button_batiments.process_mode = Node.PROCESS_MODE_ALWAYS
+		if not next_button_batiments.pressed.is_connected(_on_next_niveau):
+			next_button_batiments.pressed.connect(_on_next_niveau)
 
-	if not fusee_btn.pressed.is_connected(_on_fusee_pressed):
-		fusee_btn.pressed.connect(_on_fusee_pressed)
-
-	if not ecole_btn.pressed.is_connected(_on_ecole_pressed):
-		ecole_btn.pressed.connect(_on_ecole_pressed)
-
-	if not lycee_btn.pressed.is_connected(_on_lycee_pressed):
-		lycee_btn.pressed.connect(_on_lycee_pressed)
-
-	if not universite_btn.pressed.is_connected(_on_universite_pressed):
-		universite_btn.pressed.connect(_on_universite_pressed)
-	
-	# Connexion du bouton de suppression des bâtiments
-	delete_btn.pressed.connect(_on_delete_pressed)
-	
-	# Initialiser le verrouillage des bâtiments
-	update_building_unlocks()
-	
-
-	# Initialiser les liens pour ouvrir/fermer la fenetre
-	if fenetre_palier_succes:
-		fenetre_palier_succes.hide()
-		fenetre_palier_succes.close_requested.connect(_on_fermer_palier)
-		
-	if skip_palier_btn:
-		skip_palier_btn.pressed.connect(_on_fermer_palier)
-	
 	# Sous-fenêtres de type Window (Paramètres, Crédits)
 	if fenetre_param and not fenetre_param.close_requested.is_connected(_on_fenetre_param_close_requested):
 		fenetre_param.close_requested.connect(_on_fenetre_param_close_requested)
@@ -328,69 +360,61 @@ func _ready() -> void:
 	if fenetre_restart and not fenetre_restart.confirmed.is_connected(_on_fenetre_restart_confirmed):
 		fenetre_restart.confirmed.connect(_on_fenetre_restart_confirmed)
 
-	# Paramètres
+	# Paramètres audio
 	if slider_musique:
-		slider_musique.value = 1.0 # Volume max par défaut
+		slider_musique.value = 1.0
 		if not slider_musique.value_changed.is_connected(_on_slider_musique_value_changed):
 			slider_musique.value_changed.connect(_on_slider_musique_value_changed)
-	
 	if slider_sfx:
 		slider_sfx.value = 1.0
 		if not slider_sfx.value_changed.is_connected(_on_slider_sfx_value_changed):
 			slider_sfx.value_changed.connect(_on_slider_sfx_value_changed)
 
-	
-	# Affichage du score d'argent possédé
 	show_money()
-	
 	show_science()
-	
-	# Prépare le bouton pour l'affichage de la fenêtre et cache cette dernière comme elle n'est pas encore appelée
-	bouton_innovations.pressed.connect(_on_bouton_innovations_pressed)
-	popup.hide()
-	
-	# Gestion de la texture des innovations : initialisation
+	actualiser_images_innovations()
+	actualiser_fleches_innovations()
+
 	text_innovations = AtlasTexture.new()
 	text_innovations.atlas = preload("res://Assets/Ressources/spritesheet_innovations.png")
 	text_innovations.region = Rect2(0, 0, 300, 300)
-	
-	# Affichage initial et connexion de la population
-	if not population_manager.population_changed.is_connected(_on_population_changed):
-		population_manager.population_changed.connect(_on_population_changed)
-	if not population_manager.citizens_graduated.is_connected(_on_citizens_graduated):
-		population_manager.citizens_graduated.connect(_on_citizens_graduated)
+
+	# Population
+	if population_manager:
+		if not population_manager.population_changed.is_connected(_on_population_changed):
+			population_manager.population_changed.connect(_on_population_changed)
+		if not population_manager.citizens_graduated.is_connected(_on_citizens_graduated):
+			population_manager.citizens_graduated.connect(_on_citizens_graduated)
 	show_population()
 	update_employment_gauges()
 
-	# Prototype popup au survol des bâtiments pour assigner/former la population
+	# Popup au survol des bâtiments
 	building_hover_popup = BuildingHoverPopup.new()
 	canvas_layer.add_child(building_hover_popup)
 	building_hover_popup.setup(population_manager)
 
-	# Initialisation du gestionnaire de ressources (Agricole & Industriel) et Game Over
+	# Initialisation du gestionnaire de ressources (Agricole & Pilules) et Game Over
 	if resource_manager:
 		resource_manager.setup(buildings_container)
 		if not resource_manager.resources_updated.is_connected(_update_resources_hud):
 			resource_manager.resources_updated.connect(_update_resources_hud)
 		if not resource_manager.game_over_triggered.is_connected(_on_game_over_triggered):
 			resource_manager.game_over_triggered.connect(_on_game_over_triggered)
-		resource_manager.reset_resources(is_building_unlocked(1))
-		_update_resources_hud()
+		resource_manager.reset_resources(palier_science >= 3 or is_building_unlocked(3))
+
+	update_building_unlocks()
+	_update_resources_hud()
 
 	if restart_game_over_btn and not restart_game_over_btn.pressed.is_connected(_on_restart_game_over_pressed):
 		restart_game_over_btn.pressed.connect(_on_restart_game_over_pressed)
 	if main_menu_game_over_btn and not main_menu_game_over_btn.pressed.is_connected(_on_main_menu_game_over_pressed):
 		main_menu_game_over_btn.pressed.connect(_on_main_menu_game_over_pressed)
-	
-	# Affichage de la date initiale (1900/01/01) et lancement du Timer
-	timer_live.text = world_timer.get_formatted_date()
-	world_timer.second_tick.connect(_on_timer_tick)
-	
-	if bouton_info and tutoriel_manager:
-		bouton_info.pressed.connect(tutoriel_manager.demarrer_tutoriel)
 
-	for i in range(building_buttons.size()):
-		building_buttons[i].gui_input.connect(_on_building_gui_input.bind(i))
+	if world_timer and not world_timer.second_tick.is_connected(_on_timer_tick):
+		world_timer.second_tick.connect(_on_timer_tick)
+
+	if bouton_info and tutoriel_manager and not bouton_info.pressed.is_connected(tutoriel_manager.demarrer_tutoriel):
+		bouton_info.pressed.connect(tutoriel_manager.demarrer_tutoriel)
 
 func _process(delta: float) -> void:
 	if resource_manager:
@@ -409,38 +433,35 @@ func _process(delta: float) -> void:
 		_process_deletion()
 	else:
 		_process_building_hover(delta)
-		
-	# TESTS
+
 	## DEBUG : Ajouter/Perdre des ressources
 	a_add_money()
 	z_lose_money()
 	s_add_science()
 	d_lose_science()
 
+func _get_placement_top_left(mouse_cell: Vector2i, footprint: Vector2i) -> Vector2i:
+	return mouse_cell - Vector2i(footprint.x / 2, footprint.y / 2)
+
 func _process_placement() -> void:
-	# 1. Récupérer la position de la souris sur la grille
 	var mouse_pos: Vector2 = sol.get_local_mouse_position()
-	var cell: Vector2i = sol.local_to_map(mouse_pos)
-	
-	# 2. Centrer l'aperçu sur la zone occupée par le bâtiment (footprint)
-	var bottom_right_cell = cell + current_footprint - Vector2i(1, 1)
-	var center_pos = (sol.map_to_local(cell) + sol.map_to_local(bottom_right_cell)) / 2.0
+	var mouse_cell: Vector2i = sol.local_to_map(mouse_pos)
+	var top_left: Vector2i = _get_placement_top_left(mouse_cell, current_footprint)
+
+	var bottom_right_cell: Vector2i = top_left + current_footprint - Vector2i.ONE
+	var center_pos: Vector2 = (sol.map_to_local(top_left) + sol.map_to_local(bottom_right_cell)) / 2.0
 	preview_sprite.position = center_pos
-	
-	# 3. Vérifier si l'emplacement est valide pour colorer l'aperçu
-	if can_place(cell, current_footprint):
-		preview_sprite.modulate = Color(0.3, 1.0, 0.3, 0.7) # Vert : constructible
+
+	if can_place(top_left, current_footprint):
+		preview_sprite.modulate = Color(0.3, 1.0, 0.3, 0.7)
 	else:
-		preview_sprite.modulate = Color(1.0, 0.25, 0.25, 0.7) # Rouge : impossible
-		
-	
+		preview_sprite.modulate = Color(1.0, 0.25, 0.25, 0.7)
 
 func _process_deletion() -> void:
 	var mouse_pos: Vector2 = sol.get_local_mouse_position()
 	var cell: Vector2i = sol.local_to_map(mouse_pos)
 	var building: Building = occupied_cells.get(cell, null)
-	
-	# Met en surbrillance rouge le bâtiment sous le curseur
+
 	if building != current_hovered_building:
 		if is_instance_valid(current_hovered_building):
 			current_hovered_building.modulate = Color.WHITE
@@ -452,7 +473,14 @@ func _process_building_hover(delta: float) -> void:
 	if not building_hover_popup:
 		return
 
-	if get_tree().paused or (tutoriel_manager and not tutoriel_manager.hover_popup_autorise()) or (info_batiment and info_batiment.visible):
+	var modal_open: bool = (
+		get_tree().paused
+		or (tutoriel_manager != null and not tutoriel_manager.hover_popup_autorise())
+		or (info_batiment != null and info_batiment.visible)
+		or (popup != null and popup.visible)
+		or (popup_niveau != null and popup_niveau.visible)
+	)
+	if modal_open:
 		building_hover_popup.hide_popup()
 		return
 
@@ -511,23 +539,23 @@ func _get_hovered_map_building() -> Building:
 	return closest_bld
 
 func _unhandled_input(event: InputEvent) -> void:
+	if is_game_over:
+		return
+
 	if is_placing:
-		# Clics de souris pour le placement
 		if event is InputEventMouseButton and event.pressed:
 			if event.button_index == MOUSE_BUTTON_LEFT:
 				var mouse_pos: Vector2 = sol.get_local_mouse_position()
-				var cell: Vector2i = sol.local_to_map(mouse_pos)
-				if can_place(cell, current_footprint):
-					place_building(cell, current_footprint)
+				var mouse_cell: Vector2i = sol.local_to_map(mouse_pos)
+				var top_left: Vector2i = _get_placement_top_left(mouse_cell, current_footprint)
+				if can_place(top_left, current_footprint):
+					place_building(top_left, current_footprint)
 			elif event.button_index == MOUSE_BUTTON_RIGHT:
 				cancel_placement()
-		
-		# Touche Échap pour annuler
 		elif event.is_action_pressed("ui_cancel"):
 			cancel_placement()
-			
+
 	elif is_deleting:
-		# Clics de souris pour la suppression
 		if event is InputEventMouseButton and event.pressed:
 			if event.button_index == MOUSE_BUTTON_LEFT:
 				var mouse_pos: Vector2 = sol.get_local_mouse_position()
@@ -535,114 +563,250 @@ func _unhandled_input(event: InputEvent) -> void:
 				delete_building_at(cell)
 			elif event.button_index == MOUSE_BUTTON_RIGHT:
 				cancel_deletion()
-		
-		# Touche Échap pour annuler
 		elif event.is_action_pressed("ui_cancel"):
 			cancel_deletion()
 
-## Vérifie si toutes les cases requises sont sur le sol et non occupées
-
-
 func can_place(top_left: Vector2i, footprint: Vector2i) -> bool:
-	# Vérification de l'argent disponible
 	if score_money < current_building_cost:
 		return false
 
 	for x in range(footprint.x):
 		for y in range(footprint.y):
-			var check_cell = top_left + Vector2i(x, y)
+			var check_cell := top_left + Vector2i(x, y)
 
-			# 1. La case doit exister sur le sol
 			if sol.get_cell_source_id(check_cell) == -1:
 				return false
 
-			var tiledata = sol.get_cell_tile_data(check_cell)
+			var tiledata := sol.get_cell_tile_data(check_cell)
 			if tiledata == null or tiledata.get_custom_data("interdit"):
 				return false
 
 			if decoration and decoration.get_cell_source_id(check_cell) != -1:
-				var tiledata_route = decoration.get_cell_tile_data(check_cell)
+				var tiledata_route := decoration.get_cell_tile_data(check_cell)
 				if tiledata_route and tiledata_route.get_custom_data("interdit"):
 					return false
 
-			# 2. La case ne doit pas être déjà occupée
 			if occupied_cells.has(check_cell):
 				return false
 
-			# 3. La case doit être à l'intérieur de l'île
-			var cell_position = sol.map_to_local(check_cell)
-			var world_position = sol.to_global(cell_position)
+			var cell_position := sol.map_to_local(check_cell)
+			var world_position := sol.to_global(cell_position)
 
 			if not island_zone.is_point_inside(world_position):
 				return false
 
-	# 4. Vérifier les collisions avec les arbres et les rochers
-	var first_cell = sol.to_global(sol.map_to_local(top_left))
-	var last_cell = top_left + footprint - Vector2i.ONE
-	var last_cell_pos = sol.to_global(sol.map_to_local(last_cell))
-
-	var building_rect = Rect2(
-		first_cell - Vector2(16, 16),
-		last_cell_pos - first_cell + Vector2(32, 32)
-	)
-
-	if overlaps_blocking_zone(building_rect):
-		return false
-
 	return true
 
+func _get_building_world_rect(top_left: Vector2i, footprint: Vector2i) -> Rect2:
+	var tile_size: Vector2 = Vector2(sol.tile_set.tile_size) if sol.tile_set else Vector2(32.0, 32.0)
+	var half_tile: Vector2 = tile_size * 0.5
+	var last_cell: Vector2i = top_left + footprint - Vector2i.ONE
+	var rect_min_global: Vector2 = sol.to_global(sol.map_to_local(top_left) - half_tile)
+	var rect_max_global: Vector2 = sol.to_global(sol.map_to_local(last_cell) + half_tile)
+	return Rect2(rect_min_global, rect_max_global - rect_min_global)
 
-func overlaps_blocking_zone(world_rect: Rect2) -> bool:
-	var zones = zone_bloquees.get_children()
+func _zone_overlaps_rect(zone: CollisionPolygon2D, world_rect: Rect2) -> bool:
+	if not is_instance_valid(zone) or zone.disabled:
+		return false
+	var polygon: PackedVector2Array = zone.polygon
+	if polygon.size() < 3:
+		return false
+	var zone_xform: Transform2D = zone.global_transform
+	var points := PackedVector2Array()
+	for point: Vector2 in polygon:
+		points.append(zone_xform * point)
 
-	for zone in zones:
-		if zone is CollisionPolygon2D:
-			var polygon = zone.polygon
-			var global_transform = zone.global_transform
+	var corners: Array[Vector2] = [
+		world_rect.position,
+		world_rect.position + Vector2(world_rect.size.x, 0.0),
+		world_rect.position + Vector2(0.0, world_rect.size.y),
+		world_rect.position + world_rect.size
+	]
 
-			# Transformer les points du polygone en coordonnées globales
-			var points = PackedVector2Array()
+	for corner: Vector2 in corners:
+		if Geometry2D.is_point_in_polygon(corner, points):
+			return true
 
-			for point in polygon:
-				points.append(global_transform * point)
+	for point: Vector2 in points:
+		if world_rect.has_point(point):
+			return true
 
-			# Vérifier si le rectangle du bâtiment touche le polygone
-			var corners = [
-				world_rect.position,
-				world_rect.position + Vector2(world_rect.size.x, 0),
-				world_rect.position + Vector2(0, world_rect.size.y),
-				world_rect.position + world_rect.size
-			]
+	var rect_points := PackedVector2Array([
+		corners[0], corners[1],
+		corners[3], corners[2]
+	])
 
-			# Un coin du bâtiment dans la zone
-			for corner in corners:
-				if Geometry2D.is_point_in_polygon(corner, points):
-					return true
-
-			# Un sommet de la zone dans le bâtiment
-			for point in points:
-				if world_rect.has_point(point):
-					return true
-
-			# Vérifier les intersections entre les côtés
-			var rect_points = PackedVector2Array([
-				corners[0], corners[1],
-				corners[3], corners[2]
-			])
-
-			for i in range(points.size()):
-				var a = points[i]
-				var b = points[(i + 1) % points.size()]
-
-				for j in range(rect_points.size()):
-					var c = rect_points[j]
-					var d = rect_points[(j + 1) % rect_points.size()]
-
-					if Geometry2D.segment_intersects_segment(a, b, c, d) != null:
-						return true
+	for i: int in range(points.size()):
+		var a: Vector2 = points[i]
+		var b: Vector2 = points[(i + 1) % points.size()]
+		for j: int in range(rect_points.size()):
+			var c: Vector2 = rect_points[j]
+			var d: Vector2 = rect_points[(j + 1) % rect_points.size()]
+			if Geometry2D.segment_intersects_segment(a, b, c, d) != null:
+				return true
 
 	return false
 
+func _get_overlapping_decoration_zones(world_rect: Rect2) -> Array[CollisionPolygon2D]:
+	var result: Array[CollisionPolygon2D] = []
+	if not is_instance_valid(zone_bloquees):
+		return result
+	for zone: Node in zone_bloquees.get_children():
+		if zone is CollisionPolygon2D and _zone_overlaps_rect(zone as CollisionPolygon2D, world_rect):
+			result.append(zone as CollisionPolygon2D)
+	return result
+
+func overlaps_blocking_zone(world_rect: Rect2) -> bool:
+	return not _get_overlapping_decoration_zones(world_rect).is_empty()
+
+## Détruit les décorations (arbres, rochers, buissons, tuiles non-interdites) sous un bâtiment posé
+func _destroy_decorations_under_building(
+	top_left: Vector2i,
+	footprint: Vector2i,
+	cells: Array[Vector2i]
+) -> void:
+	if decoration:
+		for c: Vector2i in cells:
+			if decoration.get_cell_source_id(c) == -1:
+				continue
+			var td := decoration.get_cell_tile_data(c)
+			if td == null or not bool(td.get_custom_data("interdit")):
+				decoration.erase_cell(c)
+
+	var world_rect: Rect2 = _get_building_world_rect(top_left, footprint)
+	var hit_zones: Array[CollisionPolygon2D] = _get_overlapping_decoration_zones(world_rect)
+	if hit_zones.is_empty():
+		return
+
+	if not _ensure_editable_map_background():
+		for zone: CollisionPolygon2D in hit_zones:
+			zone.disabled = true
+		return
+
+	var img_size := Vector2(_map_bg_image.get_size())
+	var modified := false
+	for zone: CollisionPolygon2D in hit_zones:
+		zone.disabled = true
+		var img_poly := PackedVector2Array()
+		var zone_xform: Transform2D = zone.global_transform
+		for p: Vector2 in zone.polygon:
+			var gp: Vector2 = zone_xform * p
+			img_poly.append(map_background.to_local(gp) + img_size * 0.5)
+		_erase_decoration_polygon(_map_bg_image, img_poly, 14.0, 10.0)
+		modified = true
+
+	if modified and _map_bg_texture:
+		_map_bg_texture.update(_map_bg_image)
+
+func _ensure_editable_map_background() -> bool:
+	if _map_bg_image != null and _map_bg_texture != null:
+		return true
+	if not is_instance_valid(map_background) or map_background.texture == null:
+		return false
+	var src_img: Image = map_background.texture.get_image()
+	if src_img == null:
+		return false
+	_map_bg_image = src_img.duplicate() as Image
+	if _map_bg_image.is_compressed():
+		_map_bg_image.decompress()
+	if _map_bg_image.get_format() != Image.FORMAT_RGBA8:
+		_map_bg_image.convert(Image.FORMAT_RGBA8)
+	_map_bg_texture = ImageTexture.create_from_image(_map_bg_image)
+	map_background.texture = _map_bg_texture
+	return true
+
+func _erase_decoration_polygon(
+	img: Image,
+	poly: PackedVector2Array,
+	expand_px: float,
+	feather_px: float
+) -> void:
+	if poly.size() < 3:
+		return
+	var w: int = img.get_width()
+	var h: int = img.get_height()
+	var min_x: float = INF
+	var min_y: float = INF
+	var max_x: float = -INF
+	var max_y: float = -INF
+	var centroid: Vector2 = Vector2.ZERO
+	for p: Vector2 in poly:
+		min_x = minf(min_x, p.x)
+		min_y = minf(min_y, p.y)
+		max_x = maxf(max_x, p.x)
+		max_y = maxf(max_y, p.y)
+		centroid += p
+	centroid /= float(poly.size())
+
+	var expanded := PackedVector2Array()
+	for p: Vector2 in poly:
+		var dir: Vector2 = p - centroid
+		var len_d: float = dir.length()
+		expanded.append(p + (dir / len_d) * expand_px if len_d > 0.001 else p)
+
+	var sample_pad: int = int(ceil(expand_px + feather_px + 20.0))
+	var sx0: int = maxi(0, int(floor(min_x)) - sample_pad)
+	var sy0: int = maxi(0, int(floor(min_y)) - sample_pad)
+	var sx1: int = mini(w - 1, int(ceil(max_x)) + sample_pad)
+	var sy1: int = mini(h - 1, int(ceil(max_y)) + sample_pad)
+
+	var r_sum: float = 0.0
+	var g_sum: float = 0.0
+	var b_sum: float = 0.0
+	var count: int = 0
+	for y: int in range(sy0, sy1 + 1, 2):
+		for x: int in range(sx0, sx1 + 1, 2):
+			var pt := Vector2(float(x), float(y))
+			if Geometry2D.is_point_in_polygon(pt, expanded):
+				continue
+			var d: float = _dist_to_polygon_edges(pt, expanded)
+			if d >= feather_px and d <= feather_px + 18.0:
+				var c: Color = img.get_pixel(x, y)
+				if c.g > c.r + 0.08 and c.g > c.b + 0.20 and c.g > 0.55 and c.r > 0.35:
+					r_sum += c.r
+					g_sum += c.g
+					b_sum += c.b
+					count += 1
+
+	var grass_col := Color(0.525, 0.725, 0.255, 1.0)
+	if count > 0:
+		grass_col = Color(r_sum / float(count), g_sum / float(count), b_sum / float(count), 1.0)
+
+	var bx0: int = maxi(0, int(floor(min_x - expand_px - feather_px - 2.0)))
+	var by0: int = maxi(0, int(floor(min_y - expand_px - feather_px - 2.0)))
+	var bx1: int = mini(w - 1, int(ceil(max_x + expand_px + feather_px + 2.0)))
+	var by1: int = mini(h - 1, int(ceil(max_y + expand_px + feather_px + 2.0)))
+
+	for y: int in range(by0, by1 + 1):
+		for x: int in range(bx0, bx1 + 1):
+			var pt := Vector2(float(x), float(y))
+			var in_core: bool = Geometry2D.is_point_in_polygon(pt, poly)
+			var alpha: float = 0.0
+			if in_core or Geometry2D.is_point_in_polygon(pt, expanded):
+				alpha = 1.0
+			else:
+				var d: float = _dist_to_polygon_edges(pt, expanded)
+				if d < feather_px:
+					var t: float = 1.0 - (d / maxf(feather_px, 0.001))
+					alpha = t * t * (3.0 - 2.0 * t)
+			if alpha > 0.001:
+				var orig: Color = img.get_pixel(x, y)
+				if not in_core:
+					var is_water: bool = orig.b > orig.g
+					var is_sand: bool = orig.r > 0.72 and orig.g > 0.60 and orig.b > 0.38
+					if is_water or is_sand:
+						continue
+				img.set_pixel(x, y, orig.lerp(grass_col, alpha))
+
+func _dist_to_polygon_edges(pt: Vector2, poly: PackedVector2Array) -> float:
+	var best: float = INF
+	var n: int = poly.size()
+	for i: int in range(n):
+		var a: Vector2 = poly[i]
+		var b: Vector2 = poly[(i + 1) % n]
+		var closest: Vector2 = Geometry2D.get_closest_point_to_segment(pt, a, b)
+		best = minf(best, pt.distance_to(closest))
+	return best
 
 ## Démarre le mode placement en copiant automatiquement le visuel et la taille de la scène
 func start_placement(scene: PackedScene) -> void:
@@ -654,72 +818,68 @@ func start_placement(scene: PackedScene) -> void:
 	cancel_deletion()
 	current_scene_to_place = scene
 	is_placing = true
-	
-	# Récupération automatique du sprite et du footprint depuis la scène du bâtiment
-	var temp_bld = scene.instantiate() as Building
+
+	var temp_bld := scene.instantiate() as Building
 	if temp_bld:
 		current_footprint = temp_bld.footprint
-		current_building_cost = temp_bld.building_cost # Récupère le coût depuis le bâtiment
-		var bld_sprite = temp_bld.get_node_or_null("Sprite2D")
+		current_building_cost = temp_bld.building_cost
+		var bld_sprite := temp_bld.get_node_or_null("Sprite2D") as Sprite2D
 		if bld_sprite:
 			preview_sprite.texture = bld_sprite.texture
 			preview_sprite.region_enabled = bld_sprite.region_enabled
 			preview_sprite.region_rect = bld_sprite.region_rect
 			preview_sprite.scale = bld_sprite.scale
+			preview_sprite.centered = bld_sprite.centered
+			preview_sprite.offset = bld_sprite.offset
 		temp_bld.queue_free()
-	
+
 	preview_sprite.visible = true
 
 ## Pose définitivement le bâtiment dans le monde
 func place_building(top_left: Vector2i, footprint: Vector2i) -> void:
 	if not current_scene_to_place:
 		return
-		
-	# Déduire l'argent et mettre à jour l'affichage
+
 	lose_money(current_building_cost)
 	show_money()
-		
+
 	var building: Building = current_scene_to_place.instantiate() as Building
 	buildings_container.add_child(building)
-	
-	# Lance le SFX de placement
+
 	if placement_building and placement_building.stream:
 		placement_building.play()
-	
-	# Positionnement au centre des cases
-	var bottom_right_cell = top_left + footprint - Vector2i(1, 1)
-	var center_pos = (sol.map_to_local(top_left) + sol.map_to_local(bottom_right_cell)) / 2.0
+
+	var bottom_right_cell := top_left + footprint - Vector2i(1, 1)
+	var center_pos := (sol.map_to_local(top_left) + sol.map_to_local(bottom_right_cell)) / 2.0
 	building.position = center_pos
-	
-	# Enregistrement des cases occupées
+
 	var cells: Array[Vector2i] = []
 	for x in range(footprint.x):
 		for y in range(footprint.y):
-			var c = top_left + Vector2i(x, y)
+			var c := top_left + Vector2i(x, y)
 			occupied_cells[c] = building
 			cells.append(c)
-			
+
+	_destroy_decorations_under_building(top_left, footprint, cells)
+
 	building.setup(cells)
 	if building.is_school() and not building.school_relaunch_requested.is_connected(_on_school_relaunch_requested):
 		building.school_relaunch_requested.connect(_on_school_relaunch_requested)
 	if population_manager:
 		population_manager.register_building(building)
 	_update_resources_hud()
-	
-	# Si Shift n'est pas enfoncé, on quitte le mode placement
+
 	if not Input.is_key_pressed(KEY_SHIFT):
 		cancel_placement()
-		
-	## Gestion du tutoriel
+
 	if tutoriel_manager:
 		tutoriel_manager.notifier_batiment_place()
 
 ## Annule le mode placement
 func cancel_placement() -> void:
-	# Eviter l'annulation de placement durant le tuto
 	if tutoriel_manager and tutoriel_manager.placement_force_en_cours():
 		return
-		
+
 	is_placing = false
 	current_scene_to_place = null
 	preview_sprite.visible = false
@@ -730,7 +890,7 @@ func start_deletion() -> void:
 		building_hover_popup.hide_popup()
 	cancel_placement()
 	is_deleting = true
-	delete_btn.modulate = Color(1.0, 0.4, 0.4) # Indication visuelle que le mode suppression est activé
+	delete_btn.modulate = Color(1.0, 0.4, 0.4)
 
 ## Désactive le mode suppression
 func cancel_deletion() -> void:
@@ -749,29 +909,25 @@ func delete_building_at(cell: Vector2i) -> void:
 func delete_building(building: Building) -> void:
 	if not is_instance_valid(building):
 		return
-		
+
 	if current_hovered_building == building:
 		current_hovered_building = null
 	if building_hover_popup and building_hover_popup.get_target_building() == building:
 		building_hover_popup.hide_popup()
-		
-	# Libération de toutes les cases occupées par le bâtiment
+
 	for cell in building.occupied_cells:
 		occupied_cells.erase(cell)
-		
-	# Sécurité supplémentaire au cas où des cases feraient encore référence à ce bâtiment
+
 	for cell in occupied_cells.keys():
 		if occupied_cells[cell] == building:
 			occupied_cells.erase(cell)
-		
-	# Libère la population rattachée avant de supprimer le bâtiment
+
 	if population_manager:
 		population_manager.release_building(building)
 
-	# Lance le SFX de destruction	
 	if destruction_building and destruction_building.stream:
 		destruction_building.play()
-			
+
 	building.queue_free()
 	_update_resources_hud()
 
@@ -780,90 +936,83 @@ func _on_delete_pressed() -> void:
 		cancel_deletion()
 	else:
 		start_deletion()
-		
+
 ### Placement des bâtiments
-## Par exemple, clic sur le bouton de la ferme dans l'interface
 func _on_ferme_pressed() -> void:
-	var resource = ResourceLoader.load(FARM_SCENE_PATH)
-	var scene := resource as PackedScene
-	# Lance le SFX de placement
+	var scene := farm_scene
+	if scene == null:
+		scene = ResourceLoader.load(FARM_SCENE_PATH) as PackedScene
 	if selection_objet and selection_objet.stream:
 		selection_objet.play()
-	#start_placement(farm_scene)
 	start_placement(scene)
-	# Gestion du tutoriel : placement obligatoire d'une ferme
 	if tutoriel_manager:
-		tutoriel_manager.notifier_bouton_batiment_clique(ferme_btn)	
-		
+		tutoriel_manager.notifier_bouton_batiment_clique(ferme_btn)
+
 func _on_usine_pressed() -> void:
-	# Lance le SFX de placement
 	if selection_objet and selection_objet.stream:
 		selection_objet.play()
 	start_placement(usine_scene)
+	if tutoriel_manager:
+		tutoriel_manager.notifier_bouton_batiment_clique(usine_btn)
 
 func _on_gratteciel_pressed() -> void:
-	# Lance le SFX de placement
 	if selection_objet and selection_objet.stream:
 		selection_objet.play()
 	start_placement(bureaux_scene)
 
+func _on_labo_pressed() -> void:
+	if selection_objet and selection_objet.stream:
+		selection_objet.play()
+	start_placement(labo_scene)
+	if tutoriel_manager:
+		tutoriel_manager.notifier_bouton_batiment_clique(labo_btn)
+
 func _on_tour_pressed() -> void:
-	# Lance le SFX de placement
 	if selection_objet and selection_objet.stream:
 		selection_objet.play()
 	start_placement(datacenter_scene)
 
 func _on_fusee_pressed() -> void:
-	# Lance le SFX de placement
 	if selection_objet and selection_objet.stream:
 		selection_objet.play()
 	start_placement(fusee_scene)
 
 func _on_ecole_pressed() -> void:
-	# Lance le SFX de placement
 	if selection_objet and selection_objet.stream:
 		selection_objet.play()
 	start_placement(ecole_scene)
-	# Gestion du tutoriel : placement d'une école de niveau 1
 	if tutoriel_manager:
 		tutoriel_manager.notifier_bouton_batiment_clique(ecole_btn)
 
 func _on_lycee_pressed() -> void:
-	# Lance le SFX de placement
 	if selection_objet and selection_objet.stream:
 		selection_objet.play()
 	start_placement(lycee_scene)
 
 func _on_universite_pressed() -> void:
-	# Lance le SFX de placement
 	if selection_objet and selection_objet.stream:
 		selection_objet.play()
 	start_placement(universite_scene)
 
-
 ### Gestion/Affichage de l'argent gagné
-# Affichage du score
-func show_money():
+func show_money() -> void:
 	money.text = str(score_money) + " €"
-	
-# Ajout d'une somme 'score' choisi par le jeu d'argent
-func add_money(score):
-	score_money += score
-	
-func lose_money(score):
-	# Empêcher d'entrer en dette (pour l'instant)
-	if score_money <= 0:
-		score_money = 0
-	else:
-		score_money -= score
+
+func add_money(score: int) -> void:
+	score_money += maxi(score, 0)
+
+func lose_money(score: int) -> void:
+	score_money = maxi(score_money - maxi(score, 0), 0)
 
 ### Gestion/Affichage des points de science gagnés
-func show_science():
+func show_science() -> void:
 	progress_bar_science.max_value = max_science
 	progress_bar_science.value = score_science
 	science.text = "%d / %d" % [score_science, max_science]
-	
-func add_science(score):
+
+func add_science(score: int) -> void:
+	if score <= 0:
+		return
 	score_science += score
 	var derniers_debloques: Array[int] = []
 
@@ -878,31 +1027,42 @@ func add_science(score):
 
 		update_building_unlocks()
 
+	actualiser_images_innovations()
+	actualiser_bouton_innovations()
+
 	if palier_science >= PALIER_MAX and score_science > max_science:
 		score_science = max_science
 
 	if not derniers_debloques.is_empty():
 		ouvrir_fenetre_palier(derniers_debloques)
 
+	actualiser_fleches_innovations()
+
 func _get_batiments_du_palier(palier: int) -> Array[int]:
 	match palier:
 		0:
-			return [0, 5] # Ferme + École (débloqués dès le départ)
+			return [0, 6] # Ferme (0) + École (6)
 		1:
-			return [1]    # Usine
+			return [1]    # Usine (1)
 		2:
-			return [2, 6] # Gratte-ciel + Lycée
+			return [2, 7] # Gratte-ciel (2) + Lycée (7)
 		3:
-			return [3, 7] # Tour + Université
+			return [3]    # Labo / Pilules (3)
 		4:
-			return [4]    # Fusée
+			return [4, 8] # Tour (4) + Université (8)
+		5:
+			return [5]    # Fusée (5)
 		_:
 			return []
 
 func is_building_unlocked(index: int) -> bool:
-	for p in range(0, palier_science + 1):
+	if index == 0 or index == 6:
+		return true
+
+	for p in range(1, palier_science + 1):
 		if _get_batiments_du_palier(p).has(index):
 			return true
+
 	return false
 
 func _get_total_unlocked_count() -> int:
@@ -912,78 +1072,115 @@ func _get_total_unlocked_count() -> int:
 			count += 1
 	return count
 
-func ouvrir_fenetre_palier(indices_debloques: Array[int]):
-	# Annule tout mode placement/suppression en cours avant la pause
+func ouvrir_fenetre_palier(indices_debloques: Array[int]) -> void:
+	if is_game_over:
+		return
 	cancel_placement()
 	cancel_deletion()
+	cacher_info()
 	if building_hover_popup:
 		building_hover_popup.hide_popup()
+	if popup:
+		popup.hide()
 
-	var noms: Array[String] = []
-	var descriptions: Array[String] = []
+	indices_niveaux_debloques = indices_debloques
+	index_niveau_actuel = 0
+	afficher_description = false
+	etape_popup = 0
 
-	for idx in indices_debloques:
-		if idx >= 0 and idx < building_names.size():
-			noms.append(building_names[idx])
-		elif idx >= 0 and idx < building_buttons.size() and is_instance_valid(building_buttons[idx]):
-			noms.append(building_buttons[idx].name)
+	if fond_nouveaux_batiments:
+		fond_nouveaux_batiments.hide()
+	if pic_nouv_bat1:
+		pic_nouv_bat1.hide()
+	if pic_nouv_bat2:
+		pic_nouv_bat2.hide()
 
-		if idx >= 0 and idx < building_descriptions.size():
-			descriptions.append(building_descriptions[idx])
-
-	var texte_noms := ""
-	if noms.size() == 1:
-		texte_noms = noms[0]
-	elif noms.size() > 1:
-		texte_noms = "%s et %s" % [", ".join(noms.slice(0, noms.size() - 1)), noms[-1]]
-
-	# Mise à jour du texte
-	if palier_debloque:
-		palier_debloque.text = "Vous avez débloqué :\n%s\n%d / %d" % [
-			texte_noms,
-			_get_total_unlocked_count(),
-			building_buttons.size()
-		]
-		palier_desc.text = "\n\n".join(descriptions)
-	else:
-		palier_debloque.text = ""
-		palier_desc.text = ""
-
-	# Pause l'arbre : tout ce qui est lié aux noeuds
+	afficher_niveau_actuel()
 	get_tree().paused = true
-	# Enfin, affiche la fenêtre
-	if fenetre_palier_succes:
-		_popup_window_clamped(fenetre_palier_succes)
+	if popup_niveau:
+		popup_niveau.show()
+	if fenetre_niveau:
+		fenetre_niveau.show()
 
-func _on_fermer_palier():
-	if fenetre_palier_succes:
-		fenetre_palier_succes.hide()
-	get_tree().paused = false
+func _on_next_niveau() -> void:
+	update_employment_gauges()
+	if etape_popup == 0:
+		etape_popup = 1
+		afficher_description = true
+		afficher_niveau_actuel()
+	elif etape_popup == 1:
+		etape_popup = 2
+		if fenetre_niveau:
+			fenetre_niveau.hide()
+		afficher_nouveaux_batiments()
+		if fond_nouveaux_batiments:
+			fond_nouveaux_batiments.show()
+	elif etape_popup == 2:
+		if fond_nouveaux_batiments:
+			fond_nouveaux_batiments.hide()
+		if popup_niveau:
+			popup_niveau.hide()
+		if not is_game_over:
+			get_tree().paused = false
+
+func afficher_niveau_actuel() -> void:
+	var safe_palier := clampi(palier_science, 0, noms_innovations.size() - 1)
+	if not afficher_description:
+		if texte_niveau and safe_palier < noms_innovations.size():
+			texte_niveau.text = "Vous avez débloqué : " + noms_innovations[safe_palier] + " !"
+			texte_niveau.show()
+		if image_niveau and safe_palier < images_innovations.size():
+			image_niveau.texture = images_innovations[safe_palier]
+			image_niveau.show()
+		if lbl_description:
+			lbl_description.hide()
+	else:
+		if lbl_description and safe_palier < innovations_descriptions.size():
+			lbl_description.text = innovations_descriptions[safe_palier]
+			lbl_description.show()
+		if texte_niveau:
+			texte_niveau.hide()
+		if image_niveau:
+			image_niveau.hide()
+
+func afficher_nouveaux_batiments() -> void:
+	if indices_niveaux_debloques.is_empty():
+		return
+
+	var indice1: int = indices_niveaux_debloques[0]
+	if pic_nouv_bat1 and indice1 >= 0 and indice1 < images_batiments.size():
+		pic_nouv_bat1.texture = images_batiments[indice1]
+		pic_nouv_bat1.show()
+
+	if pic_nouv_bat2:
+		if indices_niveaux_debloques.size() >= 2:
+			var indice2: int = indices_niveaux_debloques[1]
+			if indice2 >= 0 and indice2 < images_batiments.size():
+				pic_nouv_bat2.texture = images_batiments[indice2]
+				pic_nouv_bat2.show()
+			else:
+				pic_nouv_bat2.hide()
+		else:
+			pic_nouv_bat2.hide()
 
 ## Active ou désactive l'interactivité et l'affichage des boutons selon la progression
 func update_building_unlocks() -> void:
 	for i in range(building_buttons.size()):
-		var btn = building_buttons[i]
-		var unlocked = is_building_unlocked(i)
-
+		var btn := building_buttons[i]
+		if not is_instance_valid(btn):
+			continue
+		var unlocked := is_building_unlocked(i)
 		btn.disabled = not unlocked
+		btn.mouse_filter = Control.MOUSE_FILTER_STOP if unlocked else Control.MOUSE_FILTER_IGNORE
 
-		# Désactive complètement les interactions souris si verrouillé
-		if unlocked:
-			btn.mouse_filter = Control.MOUSE_FILTER_STOP
-		else:
-			btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# L'index 3 correspond au Labo (palier 3) : son déblocage lance l'ère des pilules
+	if (palier_science >= 3 or is_building_unlocked(3)) and resource_manager and not resource_manager.pill_era_active:
+		resource_manager.activate_pill_era()
 
-	# L'index 1 correspond à l'Usine : son déblocage active la ressource industrielle
-	if is_building_unlocked(1) and resource_manager and not resource_manager.industrial_unlocked:
-		resource_manager.unlock_industrial()
+	_update_resources_hud()
 
-func lose_science(score):
-	# Empêcher d'entrer en dette (pour l'instant)
-	if score_science <= 0:
-		score_science = 0
-	else:
-		score_science -= score
+func lose_science(score: int) -> void:
+	score_science = maxi(score_science - maxi(score, 0), 0)
 
 ### Gestion/Affichage de la population
 func _on_population_changed(_total: int) -> void:
@@ -1009,27 +1206,40 @@ func _on_citizens_graduated(
 		show_science()
 
 func show_population() -> void:
-	if population_label:
+	if population_label and population_manager:
 		population_label.text = "%d" % population_manager.get_total_population()
 
 func update_employment_gauges() -> void:
 	if not population_manager:
 		return
 
-	if not tech_unlocked and population_manager.get_count_by_education(Citizen.EducationLevel.TECHNICIEN) > 0:
+	if not tech_unlocked and (palier_science >= 2 or population_manager.get_count_by_education(Citizen.EducationLevel.TECHNICIEN) > 0):
 		deverouiller_tech()
-	if not inge_unlocked and population_manager.get_count_by_education(Citizen.EducationLevel.INGENIEUR) > 0:
+	if not inge_unlocked and (palier_science >= 4 or population_manager.get_count_by_education(Citizen.EducationLevel.INGENIEUR) > 0):
 		deverouiller_inge()
 
-	_update_gauge_pair(Citizen.EducationLevel.OUVRIER, "Ouvriers", barre_en_poste_ouvrier, barre_chomage_ouvrier)
-	_update_gauge_pair(Citizen.EducationLevel.TECHNICIEN, "Techniciens", barre_en_poste_tech, barre_chomage_tech)
-	_update_gauge_pair(Citizen.EducationLevel.INGENIEUR, "Ingénieurs", barre_en_poste_inge, barre_chomage_inge)
+	# Jauge des habitants non diplômés
+	var total_pop: int = maxi(population_manager.get_total_population(), 1)
+	var non_qualif_count: int = population_manager.get_count_by_education(Citizen.EducationLevel.NONE)
+	if barre_non_qualif:
+		barre_non_qualif.min_value = 0.0
+		barre_non_qualif.max_value = 100.0
+		barre_non_qualif.value = (float(non_qualif_count) / float(total_pop)) * 100.0
+		barre_non_qualif.tooltip_text = "Non diplômés : %d / %d" % [non_qualif_count, total_pop]
+	if lbl_nonQualif:
+		lbl_nonQualif.text = "%d" % non_qualif_count
+
+	_update_gauge_pair(Citizen.EducationLevel.OUVRIER, "Ouvriers", barre_en_poste_ouvrier, barre_chomage_ouvrier, lbl_ouvrier_poste, lbl_ouvrier_chomage)
+	_update_gauge_pair(Citizen.EducationLevel.TECHNICIEN, "Techniciens", barre_en_poste_tech, barre_chomage_tech, lbl_tech_poste, lbl_tech_chomage)
+	_update_gauge_pair(Citizen.EducationLevel.INGENIEUR, "Ingénieurs", barre_en_poste_inge, barre_chomage_inge, lbl_inge_poste, lbl_inge_chomage)
 
 func _update_gauge_pair(
 	level: Citizen.EducationLevel,
 	label_metier: String,
 	bar_en_poste: ProgressBar,
-	bar_chomage: ProgressBar
+	bar_chomage: ProgressBar,
+	lbl_poste: Label = null,
+	lbl_chomage: Label = null
 ) -> void:
 	var stats: Dictionary = population_manager.get_employment_ratios(level)
 	var working_pct: float = stats["working_ratio"] * 100.0
@@ -1045,6 +1255,8 @@ func _update_gauge_pair(
 			stats["total"],
 			roundi(working_pct)
 		]
+	if lbl_poste:
+		lbl_poste.text = "%d" % stats["working"]
 
 	if bar_chomage:
 		bar_chomage.min_value = 0.0
@@ -1056,21 +1268,17 @@ func _update_gauge_pair(
 			stats["total"],
 			roundi(unemployed_pct)
 		]
+	if lbl_chomage:
+		lbl_chomage.text = "%d" % stats["unemployed"]
 
 ## Gestion du WorldTimer
-
-func _on_timer_tick(formatted_time: String) -> void:
-	# 1. Met à jour l'affichage du timer reçu du script séparé
-	timer_live.text = formatted_time
-
-	# Met en pause la progression de la jauge de science pendant le tutoriel
+func _on_timer_tick(_formatted_time: String) -> void:
 	if tutoriel_manager and tutoriel_manager.est_actif():
 		return
 
-	# 2. Calcule l'argent généré par les bâtiments de production selon le nombre de travailleurs assignés
 	var unique_buildings: Array[Building] = []
 	var money_gain: int = 0
-	
+
 	for cell in occupied_cells:
 		var raw = occupied_cells[cell]
 		if not is_instance_valid(raw) or not (raw is Building):
@@ -1087,117 +1295,104 @@ func _on_timer_tick(formatted_time: String) -> void:
 		add_money(money_gain)
 		show_money()
 
-
 ## Boutons d'affichage
-# Fermeture de la fenêtre des routes des innovations quand on clique sur la croix
-func _on_innovations_zoom_close_requested():
-	popup.hide()
-	bouton_innovations.texture_normal = text_innovations
-
-# Afficher/Cacher la route des innovations en appuyant sur le bouton	
-func _on_bouton_innovations_pressed():
-	if popup.visible:
+func _on_innovations_zoom_close_requested() -> void:
+	if popup:
 		popup.hide()
-		bouton_innovations.texture_normal = text_innovations
-	else:
-		_popup_window_clamped(popup)
-		bouton_innovations.texture_normal = text_moins
-	
-	
-# à modifier pour mon panneau lateral
+
+func _on_bouton_innovations_pressed() -> void:
+	actualiser_fleches_innovations()
+	if popup:
+		popup.show()
+
+func _on_zoomin_route_pressed() -> void:
+	_on_bouton_innovations_pressed()
+
+func _on_btn_inno_pressed() -> void:
+	_on_bouton_innovations_pressed()
+
 func _on_extra_stats_toggle_pressed() -> void:
 	if menu_slide and menu_slide.stream:
 		menu_slide.play()
 	if panneau_gauche.visible:
 		panneau_gauche.hide()
 		extra_stats_toggle_btn.texture_normal = text_plus
-		panel_argent.position = Vector2(300,2); 
-		panel_science.position = Vector2(2,2); 
-		bouton_home.visible = false;
-		bouton_info.visible = false;
-		cadenas_tech.visible = false;
-		cadenas_inge.visible = false;
-		
+		panel_argent.position = Vector2(300, 2)
+		panel_science.position = Vector2(2, 2)
+		bouton_home.visible = false
+		bouton_info.visible = false
+		cadenas_tech.visible = false
+		cadenas_inge.visible = false
 	else:
 		panneau_gauche.show()
 		extra_stats_toggle_btn.texture_normal = text_moins
-		panel_argent.position = position_argent; 
-		panel_science.position = position_science; 
-		bouton_home.visible = true;
-		bouton_info.visible = true;
-		cadenas_tech.visible = not tech_unlocked;
-		cadenas_inge.visible = not inge_unlocked;
-	
+		panel_argent.position = position_argent
+		panel_science.position = position_science
+		bouton_home.visible = true
+		bouton_info.visible = true
+		cadenas_tech.visible = not tech_unlocked
+		cadenas_inge.visible = not inge_unlocked
+
 ## Home Menu
 func _on_home_btn_pressed() -> void:
 	if is_game_over:
 		return
-	# Lance le SFX
 	if ouverture_menu and ouverture_menu.stream:
 		ouverture_menu.play()
 	if fenetre_home.visible:
 		_fermer_fenetre_home()
 	else:
 		_ouvrir_fenetre_home()
-		
+
 func _on_fenetre_home_close_requested() -> void:
 	_fermer_fenetre_home()
-	
+
 func _on_fenetre_param_close_requested() -> void:
 	fenetre_param.hide()
-	_retour_menu_principal(fenetre_param) # réaffiche le menu principal
-	
+	_retour_menu_principal(fenetre_param)
+
 func _on_fenetre_credit_close_requested() -> void:
 	fenetre_credit.hide()
-	_retour_menu_principal(fenetre_credit) # réaffiche le menu principal
+	_retour_menu_principal(fenetre_credit)
 
 func _on_fenetre_exit_canceled() -> void:
-	_retour_menu_principal(fenetre_exit) # réaffiche le menu principal
+	_retour_menu_principal(fenetre_exit)
 
 func _on_fenetre_restart_canceled() -> void:
-	_retour_menu_principal(fenetre_restart) # réaffiche le menu principal
+	_retour_menu_principal(fenetre_restart)
 
 func _on_fenetre_restart_confirmed() -> void:
 	_restart_game()
 
-# Bouton Exit du Menu
 func _on_exit_btn_pressed() -> void:
-	# Ouvre la fenêtre de confirmation pour quitter le jeu
 	fenetre_home.hide()
 	_popup_window_clamped(fenetre_exit)
-	
-# Si on confirme...
-func _on_fenetre_exit_confirmed():
+
+func _on_fenetre_exit_confirmed() -> void:
 	get_tree().quit()
-	
-# Bouton X du Menu
+
 func _on_quit_btn_pressed() -> void:
 	_fermer_fenetre_home()
-	
+
 func _on_restart_btn_pressed() -> void:
 	fenetre_home.hide()
 	_popup_window_clamped(fenetre_restart)
-	
+
 func _on_settings_btn_pressed() -> void:
 	fenetre_home.hide()
 	_popup_window_clamped(fenetre_param)
 	fenetre_param.visible = true
-	
+
 func _on_credits_btn_pressed() -> void:
 	fenetre_home.hide()
 	_popup_window_clamped(fenetre_credit)
 	fenetre_credit.visible = true
 
-
-## Ferme une sous-fenêtre du menu et réaffiche le menu principal
 func _retour_menu_principal(sous_fenetre: Node = null) -> void:
-	# si la sous-fenetre est là, on la ferme
 	if sous_fenetre and sous_fenetre.has_method("hide"):
 		sous_fenetre.hide()
-	# sinon on l'affiche
 	_ouvrir_fenetre_home()
 
-## Ouvre le menu principal et met le jeu en pause
 func _ouvrir_fenetre_home() -> void:
 	cancel_placement()
 	cancel_deletion()
@@ -1205,19 +1400,12 @@ func _ouvrir_fenetre_home() -> void:
 	if fenetre_home:
 		_popup_window_clamped(fenetre_home)
 
-## Ferme le menu principal et relance le jeu (sauf si une autre fenêtre de pause est ouverte)
 func _fermer_fenetre_home() -> void:
 	if fenetre_home:
 		fenetre_home.hide()
-	# Sécurité : ne relance le jeu que si aucune autre fenêtre bloquante n'est ouverte
-	var palier_ouvert: bool = fenetre_palier_succes != null and fenetre_palier_succes.visible
+	var palier_ouvert: bool = popup_niveau != null and popup_niveau.visible
 	if not palier_ouvert and not is_game_over:
 		get_tree().paused = false
-
-
-	
-func _on_btn_inno_pressed() -> void:
-	_popup_window_clamped(fenetre_inno)
 
 func _popup_window_clamped(win: Window) -> void:
 	if not is_instance_valid(win):
@@ -1230,7 +1418,7 @@ func _popup_window_clamped(win: Window) -> void:
 	win.popup_centered()
 
 func _on_school_relaunch_requested(school: Building) -> void:
-	if get_tree().paused or is_placing or is_deleting or (tutoriel_manager and tutoriel_manager.est_actif()):
+	if is_game_over or get_tree().paused or is_placing or is_deleting or (tutoriel_manager and tutoriel_manager.est_actif()):
 		return
 	if not is_instance_valid(school) or not population_manager:
 		return
@@ -1249,50 +1437,56 @@ func _appliquer_volume_bus(nom_bus: String, value: float) -> void:
 		AudioServer.set_bus_mute(bus_idx, false)
 		AudioServer.set_bus_volume_db(bus_idx, linear_to_db(value))
 
-
 func _on_slider_musique_value_changed(value: float) -> void:
 	_appliquer_volume_bus("Musique", value)
-
 
 func _on_slider_sfx_value_changed(value: float) -> void:
 	for bus_name in ["Regular_SFX", "Loud_SFX"]:
 		_appliquer_volume_bus(bus_name, value)
-	
-	
 
 ## DEBUG TOOLS
-# Augmente l'argent gagné de 1 en appuyant sur la touche espace et l'affiche
-# TESTS
-func a_add_money():
+func a_add_money() -> void:
 	if Input.is_key_pressed(KEY_A):
 		add_money(200)
 		show_money()
-		
-func z_lose_money():
+
+func z_lose_money() -> void:
 	if Input.is_key_pressed(KEY_Z):
 		lose_money(200)
 		show_money()
-		
-func s_add_science():
+
+func s_add_science() -> void:
 	if Input.is_key_pressed(KEY_S):
 		add_science(1)
 		show_science()
-		
-func d_lose_science():
+
+func d_lose_science() -> void:
 	if Input.is_key_pressed(KEY_D):
 		lose_science(1)
 		show_science()
-		
-func deverouiller_tech():
+
+func deverouiller_tech() -> void:
 	tech_unlocked = true
-	cadenas_tech.visible = false
-	pic_tech.modulate = Color.WHITE
-	
-func deverouiller_inge():
+	if cadenas_tech:
+		cadenas_tech.visible = false
+	if pic_tech:
+		pic_tech.modulate = Color.WHITE
+	if lbl_tech_chomage:
+		lbl_tech_chomage.visible = true
+	if lbl_tech_poste:
+		lbl_tech_poste.visible = true
+
+func deverouiller_inge() -> void:
 	inge_unlocked = true
-	cadenas_inge.visible = false
-	pic_inge.modulate = Color.WHITE
-	
+	if cadenas_inge:
+		cadenas_inge.visible = false
+	if pic_inge:
+		pic_inge.modulate = Color.WHITE
+	if lbl_inge_chomage:
+		lbl_inge_chomage.visible = true
+	if lbl_inge_poste:
+		lbl_inge_poste.visible = true
+
 func _on_barre_en_poste_ouvrier_mouse_entered() -> void:
 	update_employment_gauges()
 
@@ -1311,88 +1505,180 @@ func _on_barre_en_poste_inge_mouse_entered() -> void:
 func _on_barre_chomage_inge_mouse_entered() -> void:
 	update_employment_gauges()
 
-func afficher_info(index: int):
-	# Ne rien afficher si le bâtiment est verrouillé
+func _get_building_scene_by_index(index: int) -> PackedScene:
+	match index:
+		0: return farm_scene
+		1: return usine_scene
+		2: return bureaux_scene
+		3: return labo_scene
+		4: return datacenter_scene
+		5: return fusee_scene
+		6: return ecole_scene
+		7: return lycee_scene
+		8: return universite_scene
+		_: return null
+
+func _get_building_info_metadata(index: int) -> Dictionary:
+	if _building_info_cache.has(index):
+		return _building_info_cache[index]
+
+	var info := {"cost": 0, "prod": 0, "is_school": false, "capacity": 0}
+	var scene: PackedScene = _get_building_scene_by_index(index)
+	if scene:
+		var inst: Building = scene.instantiate() as Building
+		if inst:
+			info["cost"] = inst.building_cost
+			info["is_school"] = inst.is_school()
+			info["prod"] = inst.science_production if inst.is_school() else inst.money_production
+			info["capacity"] = inst.max_capacity
+			inst.free()
+
+	_building_info_cache[index] = info
+	return info
+
+func afficher_info(index: int) -> void:
+	if index < 0 or index >= building_buttons.size():
+		return
 	if not is_building_unlocked(index):
 		return
+	if not info_batiment:
+		return
 
-	info_batiment.texture = images_infos[index]
-	if index>4:
-		label_capacite.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	else:
-		label_capacite.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_current_info_index = index
+	if index < images_infos.size() and images_infos[index] != null:
+		info_batiment.texture = images_infos[index]
+
+	var meta: Dictionary = _get_building_info_metadata(index)
+	if label_prix_batiment:
+		label_prix_batiment.text = "%d $" % int(meta["cost"])
+	if label_argent_science:
+		label_argent_science.text = "%d/PERS" % int(meta["prod"])
+	if label_capacite:
+		label_capacite.text = "%d" % int(meta["capacity"])
+		label_capacite.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if index >= 6 else HORIZONTAL_ALIGNMENT_CENTER
+
 	info_batiment.visible = true
 	var vp_size: Vector2 = get_viewport().get_visible_rect().size
 	var popup_size: Vector2 = info_batiment.size
 	var max_x: float = maxf(vp_size.x - popup_size.x - 8.0, 8.0)
 	var max_y: float = maxf(vp_size.y - popup_size.y - 8.0, 8.0)
 	info_batiment.position = Vector2(
-		clampf(519.0 + 68.0 * float(index), 8.0, max_x),
+		clampf(488.0 + 68.0 * float(index), 8.0, max_x),
 		clampf(info_batiment.position.y, 8.0, max_y)
 	)
 
-func cacher_info():
-	info_batiment.visible = false
-	
-func _on_building_gui_input(event: InputEvent, index: int):
+func cacher_info() -> void:
+	_current_info_index = -1
+	if info_batiment:
+		info_batiment.visible = false
+
+func _on_building_gui_input(event: InputEvent, index: int) -> void:
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
-			if info_batiment.visible and info_batiment.texture == images_infos[index]:
+			if info_batiment.visible and _current_info_index == index:
 				cacher_info()
 			else:
 				afficher_info(index)
 
+func actualiser_bouton_innovations() -> void:
+	if bouton_innovations and palier_science >= 0 and palier_science < images_innovations.size():
+		bouton_innovations.texture_normal = images_innovations[palier_science]
+
+func actualiser_fleches_innovations() -> void:
+	var innovation_colors: Array[Color] = [
+		Color("#F5A623"),
+		Color("#E8D848"),
+		Color("#54D99C"),
+		Color("#6888E8"),
+		Color("#D954B8")
+	]
+
+	for i in range(fleches_innovations.size()):
+		var progress := 0.0
+		if i < palier_science:
+			progress = 100.0
+		elif i == palier_science and max_science > 0:
+			progress = clampf(float(score_science) / float(max_science) * 100.0, 0.0, 100.0)
+
+		fleches_innovations[i].update_arrow(progress, innovation_colors[i])
+
+func _on_close_button_pressed() -> void:
+	if popup:
+		popup.hide()
+
+func actualiser_images_innovations() -> void:
+	for i in range(pics_innovations.size()):
+		var index_innovation := i + 1
+		if index_innovation <= palier_science and index_innovation < images_innovations.size():
+			pics_innovations[i].texture = images_innovations[index_innovation]
+
 ## =============================================================================
-## GESTION DES RESSOURCES (AGRICOLE & INDUSTRIEL) & GAME OVER
+## GESTION DES RESSOURCES (AGRICOLE & PILULES) & GAME OVER
 ## =============================================================================
 
 func _update_resources_hud() -> void:
 	if not resource_manager:
 		return
 
+	var agri_snap: Dictionary = resource_manager.get_resource_snapshot(Building.ProducedResourceType.AGRICULTURAL)
+	var pill_snap: Dictionary = resource_manager.get_resource_snapshot(Building.ProducedResourceType.PILL)
+	var is_pill_era: bool = bool(agri_snap.get("pill_era_active", false))
+
+	var agri_fallback_hint: String = ""
+	if is_pill_era and bool(agri_snap.get("is_empty", false)) and not bool(agri_snap.get("in_shortage", false)):
+		agri_fallback_hint = "Vide (Pilules OK)"
+
 	_update_single_resource_gauge(
-		resource_manager.get_resource_snapshot(Building.ProducedResourceType.AGRICULTURAL),
+		agri_snap,
 		panel_agricole,
 		"Agricole",
-		agricole_label,
-		agricole_bar,
-		agricole_status_label,
+		value_food_bio,
+		barre_food_bio,
+		status_food_bio,
 		COLOR_AGRI_NORMAL,
-		icon_agricole,
+		pic_food_bio,
 		null,
-		""
+		"",
+		agri_fallback_hint
 	)
+
+	var pill_fallback_hint: String = ""
+	if is_pill_era and bool(pill_snap.get("is_empty", false)) and not bool(pill_snap.get("in_shortage", false)):
+		pill_fallback_hint = "Vide (Agricole OK)"
+
 	_update_single_resource_gauge(
-		resource_manager.get_resource_snapshot(Building.ProducedResourceType.INDUSTRIAL),
-		panel_industriel,
-		"Industriel",
-		industriel_label,
-		industriel_bar,
-		industriel_status_label,
-		COLOR_IND_NORMAL,
-		icon_industriel,
-		lock_industriel,
-		"Débloquer l'Usine"
+		pill_snap,
+		panel_pilules,
+		"Pilules",
+		value_food_pill,
+		barre_food_pill,
+		status_food_pill,
+		COLOR_PILL_NORMAL,
+		pic_food_pill,
+		lock_food_pill,
+		"Palier 3 (Labo)",
+		pill_fallback_hint
 	)
 
 func _update_single_resource_gauge(
 	snapshot: Dictionary,
 	panel: PanelContainer,
 	title: String,
-	label: Label,
+	value_label: Label,
 	bar: ProgressBar,
 	status_label: Label,
 	normal_color: Color,
 	icon: TextureRect,
 	lock_icon: TextureRect,
-	locked_hint: String
+	locked_hint: String,
+	optional_override_status: String = ""
 ) -> void:
-	if not panel or not label or not bar or not status_label:
+	if not panel or not value_label or not bar or not status_label:
 		return
 
 	var unlocked: bool = bool(snapshot.get("unlocked", false))
 	if not unlocked:
-		label.text = "%s : Verrouillé" % title
+		value_label.text = "Verrouillé"
 		bar.min_value = 0.0
 		bar.max_value = 100.0
 		bar.value = 0.0
@@ -1404,7 +1690,7 @@ func _update_single_resource_gauge(
 			icon.modulate = Color(0.4, 0.4, 0.4, 0.85)
 		if lock_icon:
 			lock_icon.visible = true
-		panel.tooltip_text = "%s : verrouillé jusqu'au déblocage de l'Usine." % title
+		panel.tooltip_text = "%s : verrouillé (%s)." % [title, locked_hint]
 		return
 
 	if icon:
@@ -1423,22 +1709,27 @@ func _update_single_resource_gauge(
 	var consumption_active: bool = bool(snapshot.get("consumption_active", true))
 	var grace_rem: float = float(snapshot.get("grace_remaining", 0.0))
 
-	label.text = "%s : %d / %d" % [title, roundi(amount), roundi(max_val)]
+	value_label.text = "%d / %d" % [roundi(amount), roundi(max_val)]
 	bar.min_value = 0.0
 	bar.max_value = max_val
 	bar.value = amount
 
-	if not consumption_active:
-		_set_bar_fill_color(bar, normal_color)
-		status_label.text = "En attente de production"
-		status_label.add_theme_color_override("font_color", Color(0.85, 0.94, 0.85, 0.9))
-		panel.modulate = Color.WHITE
-	elif in_shortage:
+	if in_shortage:
 		var pulse: float = 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) * 0.012)
 		_set_bar_fill_color(bar, COLOR_RESOURCE_CRITICAL)
 		status_label.text = "PÉNURIE ! %.1fs" % grace_rem
 		status_label.add_theme_color_override("font_color", Color(1.0, 0.34, 0.28, 1.0))
 		panel.modulate = Color(1.0, 0.65 + 0.35 * pulse, 0.65 + 0.35 * pulse, 1.0)
+	elif optional_override_status != "":
+		_set_bar_fill_color(bar, COLOR_RESOURCE_WARNING)
+		status_label.text = optional_override_status
+		status_label.add_theme_color_override("font_color", Color(1.0, 0.84, 0.4, 1.0))
+		panel.modulate = Color.WHITE
+	elif not consumption_active:
+		_set_bar_fill_color(bar, normal_color)
+		status_label.text = "En attente"
+		status_label.add_theme_color_override("font_color", Color(0.85, 0.94, 0.85, 0.9))
+		panel.modulate = Color.WHITE
 	elif ratio <= 0.30:
 		_set_bar_fill_color(bar, COLOR_RESOURCE_WARNING)
 		status_label.text = "+%d/%ds | -%d/%ds" % [roundi(prod_rate), roundi(prod_interval), roundi(need_amount), roundi(need_interval)]
@@ -1483,7 +1774,7 @@ func _on_game_over_triggered(_resource_type: int, reason: String) -> void:
 	if building_hover_popup:
 		building_hover_popup.hide_popup()
 
-	for w: Node in [fenetre_home, fenetre_param, fenetre_credit, fenetre_exit, fenetre_restart, fenetre_palier_succes, popup]:
+	for w: Node in [fenetre_home, fenetre_param, fenetre_credit, fenetre_exit, fenetre_restart, popup_niveau, popup]:
 		if is_instance_valid(w) and w.has_method("hide"):
 			w.hide()
 

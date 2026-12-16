@@ -31,6 +31,7 @@ var pill_era_active: bool = false
 var game_over_emitted: bool = false
 
 var _states: Dictionary = {}
+var _pill_era_grace_remaining: float = 12.0
 
 func _ready() -> void:
 	if not buildings_container:
@@ -47,6 +48,7 @@ func reset_resources(start_pill_era: bool = false) -> void:
 	pills_unlocked = start_pill_era
 	pill_era_active = start_pill_era
 	game_over_emitted = false
+	_pill_era_grace_remaining = maxf(pill_grace_duration, 0.1)
 
 	_states[Building.ProducedResourceType.AGRICULTURAL] = _make_state(
 		agricultural_initial,
@@ -54,7 +56,7 @@ func reset_resources(start_pill_era: bool = false) -> void:
 		agricultural_production_interval,
 		agricultural_need_interval,
 		agricultural_grace_duration,
-		false
+		start_pill_era
 	)
 	_states[Building.ProducedResourceType.PILL] = _make_state(
 		pill_initial_on_unlock if pill_era_active else 0.0,
@@ -68,20 +70,20 @@ func reset_resources(start_pill_era: bool = false) -> void:
 	pill_era_changed.emit(pill_era_active)
 	resources_updated.emit()
 
-## Active l'ère des pilules (palier 3 / Labo) : les pilules remplacent le besoin agricole obligatoire
+## Active l'ère des pilules (palier 3 / Labo) : les deux jauges sont consommées, Game Over seulement si les deux sont vides
 func activate_pill_era() -> void:
 	if pill_era_active and pills_unlocked:
 		return
 
 	pill_era_active = true
 	pills_unlocked = true
+	_pill_era_grace_remaining = maxf(pill_grace_duration, 0.1)
 
 	var agri_state: Dictionary = _states.get(Building.ProducedResourceType.AGRICULTURAL, {})
 	if not agri_state.is_empty():
-		agri_state["consumption_active"] = false
+		agri_state["consumption_active"] = true
 		agri_state["in_shortage"] = false
 		agri_state["grace_remaining"] = maxf(agricultural_grace_duration, 0.1)
-		agri_state["need_timer"] = maxf(agricultural_need_interval, 0.1)
 
 	_states[Building.ProducedResourceType.PILL] = _make_state(
 		pill_initial_on_unlock,
@@ -107,9 +109,10 @@ func _process(delta: float) -> void:
 
 	_step_resource_type(Building.ProducedResourceType.AGRICULTURAL, rates, delta)
 
-	if (pill_era_active or pills_unlocked) and not game_over_emitted:
+	if pill_era_active or pills_unlocked:
 		_step_resource_type(Building.ProducedResourceType.PILL, rates, delta)
 
+	_evaluate_shortage_and_game_over(delta)
 	resources_updated.emit()
 
 ## Calcule la production par cycle de chaque type de ressource
@@ -149,6 +152,7 @@ func get_resource_snapshot(resource_type: int) -> Dictionary:
 			"grace_remaining": 0.0,
 			"grace_duration": 1.0,
 			"in_shortage": false,
+			"is_empty": true,
 			"unlocked": false,
 			"consumption_active": false,
 			"pill_era_active": pill_era_active,
@@ -158,7 +162,6 @@ func get_resource_snapshot(resource_type: int) -> Dictionary:
 	var rates: Dictionary = get_production_rates()
 	var max_val: float = maxf(float(state["max"]), 1.0)
 	var amount_val: float = float(state["amount"])
-	var is_agri_in_pill_era: bool = (resource_type == Building.ProducedResourceType.AGRICULTURAL and pill_era_active)
 
 	return {
 		"amount": amount_val,
@@ -168,12 +171,13 @@ func get_resource_snapshot(resource_type: int) -> Dictionary:
 		"production_interval": float(cfg["prod_interval"]),
 		"need_timer": float(state["need_timer"]),
 		"need_interval": float(cfg["need_interval"]),
-		"need_amount": 0.0 if is_agri_in_pill_era else float(cfg["need_amount"]),
-		"grace_remaining": float(cfg["grace_duration"]) if is_agri_in_pill_era else float(state["grace_remaining"]),
+		"need_amount": float(cfg["need_amount"]),
+		"grace_remaining": float(state["grace_remaining"]),
 		"grace_duration": float(cfg["grace_duration"]),
-		"in_shortage": false if is_agri_in_pill_era else bool(state["in_shortage"]),
+		"in_shortage": bool(state["in_shortage"]),
+		"is_empty": amount_val <= 0.0,
 		"unlocked": bool(cfg["unlocked"]),
-		"consumption_active": false if is_agri_in_pill_era else bool(state.get("consumption_active", true)),
+		"consumption_active": bool(state.get("consumption_active", true)),
 		"pill_era_active": pill_era_active,
 		"production_rate": float(rates.get(resource_type, 0.0))
 	}
@@ -228,7 +232,7 @@ func _make_state(
 		"prod_timer": maxf(prod_interval, 0.1),
 		"need_timer": maxf(need_interval, 0.1),
 		"grace_remaining": maxf(grace, 0.1),
-		"in_shortage": initial_val <= 0.0,
+		"in_shortage": false,
 		"consumption_active": start_consumption_active
 	}
 
@@ -249,24 +253,15 @@ func _step_resource(
 	var safe_need_interval: float = maxf(need_interval, 0.1)
 	var safe_grace: float = maxf(grace_duration, 0.1)
 	var max_val: float = float(state["max"])
-	var allow_consumption: bool = not (resource_type == Building.ProducedResourceType.AGRICULTURAL and pill_era_active)
 
 	if production_per_cycle > 0.0:
-		if allow_consumption:
-			state["consumption_active"] = true
+		state["consumption_active"] = true
 		state["prod_timer"] = float(state["prod_timer"]) - delta
 		while float(state["prod_timer"]) <= 0.0:
 			state["prod_timer"] = float(state["prod_timer"]) + safe_prod_interval
 			state["amount"] = minf(float(state["amount"]) + production_per_cycle, max_val)
 	else:
 		state["prod_timer"] = safe_prod_interval
-
-	if not allow_consumption:
-		state["consumption_active"] = false
-		state["need_timer"] = safe_need_interval
-		state["grace_remaining"] = safe_grace
-		state["in_shortage"] = false
-		return
 
 	if not bool(state.get("consumption_active", true)):
 		state["need_timer"] = safe_need_interval
@@ -279,15 +274,54 @@ func _step_resource(
 		state["need_timer"] = float(state["need_timer"]) + safe_need_interval
 		state["amount"] = maxf(float(state["amount"]) - maxf(need_amount, 0.0), 0.0)
 
-	if float(state["amount"]) <= 0.0:
-		state["in_shortage"] = true
-		state["grace_remaining"] = maxf(float(state["grace_remaining"]) - delta, 0.0)
-		if float(state["grace_remaining"]) <= 0.0 and not game_over_emitted:
+func _evaluate_shortage_and_game_over(delta: float) -> void:
+	var agri_state: Dictionary = _states.get(Building.ProducedResourceType.AGRICULTURAL, {})
+	if agri_state.is_empty():
+		return
+
+	var safe_agri_grace: float = maxf(agricultural_grace_duration, 0.1)
+
+	if not pill_era_active:
+		if bool(agri_state.get("consumption_active", false)) and float(agri_state["amount"]) <= 0.0:
+			agri_state["in_shortage"] = true
+			agri_state["grace_remaining"] = maxf(float(agri_state["grace_remaining"]) - delta, 0.0)
+			if float(agri_state["grace_remaining"]) <= 0.0 and not game_over_emitted:
+				game_over_emitted = true
+				game_over_triggered.emit(
+					Building.ProducedResourceType.AGRICULTURAL,
+					_get_game_over_reason(Building.ProducedResourceType.AGRICULTURAL)
+				)
+		else:
+			agri_state["in_shortage"] = false
+			agri_state["grace_remaining"] = safe_agri_grace
+		return
+
+	var pill_state: Dictionary = _states.get(Building.ProducedResourceType.PILL, {})
+	if pill_state.is_empty():
+		return
+
+	var safe_pill_grace: float = maxf(pill_grace_duration, 0.1)
+	var agri_empty: bool = float(agri_state["amount"]) <= 0.0
+	var pill_empty: bool = float(pill_state["amount"]) <= 0.0
+
+	if agri_empty and pill_empty:
+		_pill_era_grace_remaining = maxf(_pill_era_grace_remaining - delta, 0.0)
+		agri_state["in_shortage"] = true
+		pill_state["in_shortage"] = true
+		agri_state["grace_remaining"] = _pill_era_grace_remaining
+		pill_state["grace_remaining"] = _pill_era_grace_remaining
+		if _pill_era_grace_remaining <= 0.0 and not game_over_emitted:
 			game_over_emitted = true
-			game_over_triggered.emit(resource_type, _get_game_over_reason(resource_type))
+			game_over_triggered.emit(
+				Building.ProducedResourceType.PILL,
+				"Pénurie alimentaire critique !\nVos réserves de produits agricoles et de pilules sont restées vides trop longtemps."
+			)
 	else:
-		state["in_shortage"] = false
-		state["grace_remaining"] = safe_grace
+		_pill_era_grace_remaining = safe_pill_grace
+		agri_state["in_shortage"] = false
+		pill_state["in_shortage"] = false
+		agri_state["grace_remaining"] = safe_agri_grace
+		pill_state["grace_remaining"] = safe_pill_grace
 
 func _get_game_over_reason(resource_type: int) -> String:
 	match resource_type:

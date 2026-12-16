@@ -187,7 +187,6 @@ var _current_info_index: int = -1
 
 const MAIN_MENU_SCENE_PATH := "res://Scenes/main_menu.tscn"
 const COLOR_AGRI_NORMAL := Color(0.91, 0.47, 0.31, 1.0)
-const COLOR_AGRI_PILL_ERA := Color(0.35, 0.78, 0.32, 1.0)
 const COLOR_PILL_NORMAL := Color(0.53, 0.46, 0.82, 1.0)
 const COLOR_RESOURCE_WARNING := Color(0.96, 0.64, 0.14, 1.0)
 const COLOR_RESOURCE_CRITICAL := Color(0.92, 0.18, 0.18, 1.0)
@@ -1454,7 +1453,13 @@ func _update_resources_hud() -> void:
 		return
 
 	var agri_snap: Dictionary = resource_manager.get_resource_snapshot(Building.ProducedResourceType.AGRICULTURAL)
+	var pill_snap: Dictionary = resource_manager.get_resource_snapshot(Building.ProducedResourceType.PILL)
 	var is_pill_era: bool = bool(agri_snap.get("pill_era_active", false))
+
+	var agri_fallback_hint: String = ""
+	if is_pill_era and bool(agri_snap.get("is_empty", false)) and not bool(agri_snap.get("in_shortage", false)):
+		agri_fallback_hint = "Vide (Pilules OK)"
+
 	_update_single_resource_gauge(
 		agri_snap,
 		panel_agricole,
@@ -1462,14 +1467,17 @@ func _update_resources_hud() -> void:
 		value_food_bio,
 		barre_food_bio,
 		status_food_bio,
-		COLOR_AGRI_PILL_ERA if is_pill_era else COLOR_AGRI_NORMAL,
+		COLOR_AGRI_NORMAL,
 		pic_food_bio,
 		null,
 		"",
-		"Ère pilules (optionnel)" if is_pill_era else ""
+		agri_fallback_hint
 	)
 
-	var pill_snap: Dictionary = resource_manager.get_resource_snapshot(Building.ProducedResourceType.PILL)
+	var pill_fallback_hint: String = ""
+	if is_pill_era and bool(pill_snap.get("is_empty", false)) and not bool(pill_snap.get("in_shortage", false)):
+		pill_fallback_hint = "Vide (Agricole OK)"
+
 	_update_single_resource_gauge(
 		pill_snap,
 		panel_pilules,
@@ -1480,7 +1488,8 @@ func _update_resources_hud() -> void:
 		COLOR_PILL_NORMAL,
 		pic_food_pill,
 		lock_food_pill,
-		"Palier 3 (Labo)"
+		"Palier 3 (Labo)",
+		pill_fallback_hint
 	)
 
 func _update_single_resource_gauge(
@@ -1537,31 +1546,22 @@ func _update_single_resource_gauge(
 	bar.max_value = max_val
 	bar.value = amount
 
-	if optional_override_status != "":
-		_set_bar_fill_color(bar, normal_color)
-		status_label.text = optional_override_status
-		status_label.add_theme_color_override("font_color", Color(0.78, 0.98, 0.8, 0.95))
-		panel.modulate = Color.WHITE
-		panel.tooltip_text = "%s : %.0f / %.0f\nProduction : +%.0f / %.0fs\nLes pilules remplacent ce besoin (non fatal)." % [
-			title,
-			amount,
-			max_val,
-			prod_rate,
-			prod_interval
-		]
-		return
-
-	if not consumption_active:
-		_set_bar_fill_color(bar, normal_color)
-		status_label.text = "En attente"
-		status_label.add_theme_color_override("font_color", Color(0.85, 0.94, 0.85, 0.9))
-		panel.modulate = Color.WHITE
-	elif in_shortage:
+	if in_shortage:
 		var pulse: float = 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) * 0.012)
 		_set_bar_fill_color(bar, COLOR_RESOURCE_CRITICAL)
 		status_label.text = "PÉNURIE ! %.1fs" % grace_rem
 		status_label.add_theme_color_override("font_color", Color(1.0, 0.34, 0.28, 1.0))
 		panel.modulate = Color(1.0, 0.65 + 0.35 * pulse, 0.65 + 0.35 * pulse, 1.0)
+	elif optional_override_status != "":
+		_set_bar_fill_color(bar, COLOR_RESOURCE_WARNING)
+		status_label.text = optional_override_status
+		status_label.add_theme_color_override("font_color", Color(1.0, 0.84, 0.4, 1.0))
+		panel.modulate = Color.WHITE
+	elif not consumption_active:
+		_set_bar_fill_color(bar, normal_color)
+		status_label.text = "En attente"
+		status_label.add_theme_color_override("font_color", Color(0.85, 0.94, 0.85, 0.9))
+		panel.modulate = Color.WHITE
 	elif ratio <= 0.30:
 		_set_bar_fill_color(bar, COLOR_RESOURCE_WARNING)
 		status_label.text = "+%d/%ds | -%d/%ds" % [roundi(prod_rate), roundi(prod_interval), roundi(need_amount), roundi(need_interval)]

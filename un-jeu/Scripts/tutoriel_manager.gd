@@ -126,7 +126,7 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 	liste.append({
 		"id": "jauge_pilules",
 		"type": TypeEtape.TEXTE_SEUL,
-		"texte": "Au palier 3 commence l'ère des pilules : la jauge des Pilules se débloque et remplace le besoin agricole obligatoire (l'agricole ne cause plus de Game Over), mais manquer de pilules est fatal !",
+		"texte": "Au palier 3, les Pilules se débloquent ! Les produits agricoles continuent d'être consommés, mais tant qu'il vous reste soit de l'agricole soit des pilules, vous survivez : le Game Over n'arrive que si les deux jauges sont vides !",
 		"cible_ui": _control_si_valide(game_manager.panel_pilules if game_manager else null),
 		"fleche_direction": "haut",
 		"cam_pos": Vector2(242.33, 149.0),

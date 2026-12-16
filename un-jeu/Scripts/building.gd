@@ -58,13 +58,16 @@ func is_school() -> bool:
 func is_production() -> bool:
 	return building_type == BuildingType.PRODUCTION
 
-## Calcule la production de ressource agricole/industrielle par seconde
+## Calcule la production de ressource agricole/industrielle par cycle (0 si aucun travailleur assigné)
 func get_resource_production() -> float:
 	if is_constructing or is_queued_for_deletion() or produced_resource == ProducedResourceType.NONE:
 		return 0.0
 	if building_type != BuildingType.PRODUCTION:
 		return 0.0
-	return maxf(base_resource_production + float(get_assigned_count()) * worker_resource_production, 0.0)
+	var worker_count: int = get_assigned_count()
+	if worker_count <= 0:
+		return 0.0
+	return maxf(base_resource_production + float(worker_count) * worker_resource_production, 0.0)
 
 func get_assigned_count() -> int:
 	return assigned_citizens.size()

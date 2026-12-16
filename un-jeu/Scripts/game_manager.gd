@@ -1391,6 +1391,7 @@ func _update_single_resource_gauge(
 	var max_val: float = maxf(float(snapshot.get("max", 100.0)), 1.0)
 	var ratio: float = float(snapshot.get("ratio", 0.0))
 	var prod_rate: float = float(snapshot.get("production_rate", 0.0))
+	var prod_interval: float = float(snapshot.get("production_interval", 5.0))
 	var need_amount: float = float(snapshot.get("need_amount", 0.0))
 	var need_interval: float = float(snapshot.get("need_interval", 1.0))
 	var in_shortage: bool = bool(snapshot.get("in_shortage", false))
@@ -1409,20 +1410,21 @@ func _update_single_resource_gauge(
 		panel.modulate = Color(1.0, 0.65 + 0.35 * pulse, 0.65 + 0.35 * pulse, 1.0)
 	elif ratio <= 0.30:
 		_set_bar_fill_color(bar, COLOR_RESOURCE_WARNING)
-		status_label.text = "+%.1f/s | -%d/%ds" % [prod_rate, roundi(need_amount), roundi(need_interval)]
+		status_label.text = "+%d/%ds | -%d/%ds" % [roundi(prod_rate), roundi(prod_interval), roundi(need_amount), roundi(need_interval)]
 		status_label.add_theme_color_override("font_color", Color(1.0, 0.84, 0.4, 1.0))
 		panel.modulate = Color.WHITE
 	else:
 		_set_bar_fill_color(bar, normal_color)
-		status_label.text = "+%.1f/s | -%d/%ds" % [prod_rate, roundi(need_amount), roundi(need_interval)]
+		status_label.text = "+%d/%ds | -%d/%ds" % [roundi(prod_rate), roundi(prod_interval), roundi(need_amount), roundi(need_interval)]
 		status_label.add_theme_color_override("font_color", Color(0.88, 0.98, 0.86, 0.95))
 		panel.modulate = Color.WHITE
 
-	panel.tooltip_text = "%s : %.0f / %.0f\nProduction : +%.1f/s\nBesoin périodique : -%.0f toutes les %.0fs" % [
+	panel.tooltip_text = "%s : %.0f / %.0f\nProduction : +%.0f toutes les %.0fs\nBesoin périodique : -%.0f toutes les %.0fs" % [
 		title,
 		amount,
 		max_val,
 		prod_rate,
+		prod_interval,
 		need_amount,
 		need_interval
 	]

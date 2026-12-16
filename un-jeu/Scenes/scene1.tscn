@@ -1730,7 +1730,7 @@ script = ExtResource("8_o5784")
 oversampling_override = 1.0
 title = "Route des innovations"
 initial_position = 1
-size = Vector2i(1000, 500)
+size = Vector2i(920, 500)
 visible = false
 
 [node name="CameraInnovations" type="Camera2D" parent="InnovationsZoom" unique_id=1119648779]
@@ -1764,6 +1764,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("18_ust72")
+expand_mode = 1
 stretch_mode = 5
 
 [node name="TextMenu" type="TextureRect" parent="FenetreHome/FondMenu" unique_id=352834423]
@@ -1771,10 +1772,10 @@ layout_mode = 1
 anchors_preset = -1
 offset_left = 820.0
 offset_top = 342.0
-offset_right = 1098.0
+offset_right = 990.0
 offset_bottom = 464.0
 texture = SubResource("AtlasTexture_ixuc6")
-expand_mode = 2
+expand_mode = 1
 stretch_mode = 5
 
 [node name="ExitBtn" type="TextureButton" parent="FenetreHome" unique_id=747788420]
@@ -1836,33 +1837,26 @@ initial_position = 1
 size = Vector2i(500, 250)
 visible = false
 
-[node name="QuitBtn" type="TextureButton" parent="FenetreParam" unique_id=899630744]
-custom_maximum_size = Vector2(400, 400)
-anchors_preset = -1
-anchor_left = 17.015001
-anchor_top = -3.5180001
-anchor_right = 17.015001
-anchor_bottom = -3.5180001
-offset_left = -12435.251
-offset_top = 1280.1001
-offset_right = -12035.251
-offset_bottom = 1680.1001
-scale = Vector2(0.2, 0.2)
-mouse_default_cursor_shape = 2
-texture_normal = SubResource("AtlasTexture_deps0")
-stretch_mode = 5
-
 [node name="FondMenu" type="TextureRect" parent="FenetreParam" unique_id=1170166745]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -585.0
-offset_top = -315.0
-offset_right = 585.0
-offset_bottom = 315.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("18_ust72")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="QuitBtn" type="TextureButton" parent="FenetreParam" unique_id=899630744]
+custom_maximum_size = Vector2(400, 400)
+anchors_preset = 0
+offset_left = 448.0
+offset_top = 8.0
+offset_right = 648.0
+offset_bottom = 208.0
+scale = Vector2(0.2, 0.2)
+mouse_default_cursor_shape = 2
+texture_normal = SubResource("AtlasTexture_deps0")
 stretch_mode = 5
 
 [node name="SliderMusique" type="HSlider" parent="FenetreParam" unique_id=130373228]
@@ -1901,7 +1895,7 @@ horizontal_alignment = 1
 process_mode = 3
 oversampling_override = 1.0
 initial_position = 1
-size = Vector2i(1000, 500)
+size = Vector2i(920, 500)
 visible = false
 
 [node name="FenetreRestart" type="ConfirmationDialog" parent="." unique_id=21998045]
@@ -1917,54 +1911,54 @@ cancel_button_text = "Annuler"
 process_mode = 3
 oversampling_override = 1.0
 initial_position = 1
-size = Vector2i(1000, 650)
+size = Vector2i(920, 540)
 visible = false
 
 [node name="FondMenu" type="TextureRect" parent="FenetrePalierSucces" unique_id=156366900]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -460.0
-offset_top = -290.0
-offset_right = 1392.0
-offset_bottom = 727.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = SubResource("CompressedTexture2D_dra8o")
+expand_mode = 1
 stretch_mode = 5
 
 [node name="SkipPalierBtn" type="TextureButton" parent="FenetrePalierSucces" unique_id=1538765824]
 process_mode = 3
-anchors_preset = -1
-offset_left = 918.0
-offset_top = 574.0
-offset_right = 986.0
-offset_bottom = 637.0
+anchors_preset = 0
+offset_left = 836.0
+offset_top = 464.0
+offset_right = 904.0
+offset_bottom = 527.0
 ignore_texture_size = true
 stretch_mode = 5
 
 [node name="PalierSucces" type="Label" parent="FenetrePalierSucces" unique_id=1191280407]
-anchors_preset = -1
-offset_left = 257.0
-offset_top = 9.0
-offset_right = 693.0
-offset_bottom = 78.0
-theme_override_font_sizes/font_size = 50
+anchors_preset = 0
+offset_left = 180.0
+offset_top = 14.0
+offset_right = 740.0
+offset_bottom = 84.0
+theme_override_font_sizes/font_size = 44
 text = "!! NEWS FLASH !!"
+horizontal_alignment = 1
 
 [node name="PalierDebloque" type="Label" parent="FenetrePalierSucces" unique_id=1629026960]
-offset_left = 163.0
-offset_top = 109.0
-offset_right = 770.0
-offset_bottom = 151.0
-theme_override_font_sizes/font_size = 30
+offset_left = 96.0
+offset_top = 86.0
+offset_right = 824.0
+offset_bottom = 196.0
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="PalierDesc" type="Label" parent="FenetrePalierSucces" unique_id=663037188]
-offset_left = 155.0
-offset_top = 238.0
-offset_right = 852.0
-offset_bottom = 372.0
-theme_override_font_sizes/font_size = 25
+offset_left = 72.0
+offset_top = 200.0
+offset_right = 848.0
+offset_bottom = 460.0
+theme_override_font_sizes/font_size = 18
 autowrap_mode = 3
 
 [node name="Musique" type="AudioStreamPlayer" parent="." unique_id=1969115265]
@@ -2022,6 +2016,7 @@ bus = &"Loud_SFX"
 [connection signal="pressed" from="FenetreHome/CreditsBtn" to="." method="_on_credits_btn_pressed"]
 [connection signal="pressed" from="FenetreHome/QuitBtn" to="." method="_on_quit_btn_pressed"]
 [connection signal="close_requested" from="FenetreParam" to="." method="_on_fenetre_param_close_requested"]
+[connection signal="pressed" from="FenetreParam/QuitBtn" to="." method="_on_fenetre_param_close_requested"]
 [connection signal="value_changed" from="FenetreParam/SliderMusique" to="." method="_on_slider_musique_value_changed"]
 [connection signal="value_changed" from="FenetreParam/SliderSFX" to="." method="_on_slider_sfx_value_changed"]
 [connection signal="close_requested" from="FenetreCredit" to="." method="_on_fenetre_credit_close_requested"]

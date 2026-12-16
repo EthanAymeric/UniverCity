@@ -292,11 +292,13 @@ func _ready() -> void:
 	# Paramètres
 	if slider_musique:
 		slider_musique.value = 1.0 # Volume max par défaut
-		slider_musique.value_changed.connect(_on_slider_musique_value_changed)
+		if not slider_musique.value_changed.is_connected(_on_slider_musique_value_changed):
+			slider_musique.value_changed.connect(_on_slider_musique_value_changed)
 	
 	if slider_sfx:
 		slider_sfx.value = 1.0
-		slider_sfx.value_changed.connect(_on_slider_sfx_value_changed)
+		if not slider_sfx.value_changed.is_connected(_on_slider_sfx_value_changed):
+			slider_sfx.value_changed.connect(_on_slider_sfx_value_changed)
 
 	
 	# Affichage du score d'argent possédé
@@ -402,7 +404,7 @@ func _process_building_hover(delta: float) -> void:
 	if building_hover_popup.visible:
 		building_hover_popup.update_screen_position(vp_size)
 		var target: Building = building_hover_popup.get_target_building()
-		if is_instance_valid(target) and target.is_school() and target.is_training:
+		if is_instance_valid(target) and target.is_school() and (target.is_training or target.is_cycle_active or target.is_constructing):
 			building_hover_popup.refresh()
 
 	if building_hover_popup.is_pointer_in_safe_zone(mouse_screen, hovered_ctrl):
@@ -638,6 +640,10 @@ func place_building(top_left: Vector2i, footprint: Vector2i) -> void:
 			cells.append(c)
 			
 	building.setup(cells)
+	if building.is_school() and not building.school_relaunch_requested.is_connected(_on_school_relaunch_requested):
+		building.school_relaunch_requested.connect(_on_school_relaunch_requested)
+	if population_manager:
+		population_manager.register_building(building)
 	
 	# Si Shift n'est pas enfoncé, on quitte le mode placement
 	if not Input.is_key_pressed(KEY_SHIFT):
@@ -882,7 +888,7 @@ func ouvrir_fenetre_palier(indices_debloques: Array[int]):
 	get_tree().paused = true
 	# Enfin, affiche la fenêtre
 	if fenetre_palier_succes:
-		fenetre_palier_succes.popup_centered()
+		_popup_window_clamped(fenetre_palier_succes)
 
 func _on_fermer_palier():
 	if fenetre_palier_succes:
@@ -1022,7 +1028,7 @@ func _on_bouton_innovations_pressed():
 		popup.hide()
 		bouton_innovations.texture_normal = text_innovations
 	else:
-		popup.show()
+		_popup_window_clamped(popup)
 		bouton_innovations.texture_normal = text_moins
 	
 	
@@ -1081,7 +1087,7 @@ func _on_fenetre_restart_canceled() -> void:
 func _on_exit_btn_pressed() -> void:
 	# Ouvre la fenêtre de confirmation pour quitter le jeu
 	fenetre_home.hide()
-	fenetre_exit.popup_centered()
+	_popup_window_clamped(fenetre_exit)
 	
 # Si on confirme...
 func _on_fenetre_exit_confirmed():
@@ -1093,16 +1099,16 @@ func _on_quit_btn_pressed() -> void:
 	
 func _on_restart_btn_pressed() -> void:
 	fenetre_home.hide()
-	fenetre_restart.popup_centered()
+	_popup_window_clamped(fenetre_restart)
 	
 func _on_settings_btn_pressed() -> void:
 	fenetre_home.hide()
-	fenetre_param.popup_centered()
+	_popup_window_clamped(fenetre_param)
 	fenetre_param.visible = true
 	
 func _on_credits_btn_pressed() -> void:
 	fenetre_home.hide()
-	fenetre_credit.popup_centered()
+	_popup_window_clamped(fenetre_credit)
 	fenetre_credit.visible = true
 
 
@@ -1120,7 +1126,7 @@ func _ouvrir_fenetre_home() -> void:
 	cancel_deletion()
 	get_tree().paused = true
 	if fenetre_home:
-		fenetre_home.popup_centered()
+		_popup_window_clamped(fenetre_home)
 
 ## Ferme le menu principal et relance le jeu (sauf si une autre fenêtre de pause est ouverte)
 func _fermer_fenetre_home() -> void:
@@ -1134,7 +1140,25 @@ func _fermer_fenetre_home() -> void:
 
 	
 func _on_btn_inno_pressed() -> void:
-	fenetre_inno.visible = true;
+	_popup_window_clamped(fenetre_inno)
+
+func _popup_window_clamped(win: Window) -> void:
+	if not is_instance_valid(win):
+		return
+	var vp_size: Vector2i = Vector2i(get_viewport().get_visible_rect().size)
+	if vp_size.x > 0 and vp_size.y > 0:
+		var margin := Vector2i(16, 16) if win.borderless else Vector2i(32, 48)
+		var max_size := Vector2i(maxi(vp_size.x - margin.x, 120), maxi(vp_size.y - margin.y, 100))
+		win.size = Vector2i(mini(win.size.x, max_size.x), mini(win.size.y, max_size.y))
+	win.popup_centered()
+
+func _on_school_relaunch_requested(school: Building) -> void:
+	if get_tree().paused or is_placing or is_deleting or (tutoriel_manager and tutoriel_manager.est_actif()):
+		return
+	if not is_instance_valid(school) or not population_manager:
+		return
+	if population_manager.start_school_cycle(school) and building_hover_popup and building_hover_popup.visible and building_hover_popup.get_target_building() == school:
+		building_hover_popup.refresh()
 
 func _appliquer_volume_bus(nom_bus: String, value: float) -> void:
 	var bus_idx: int = AudioServer.get_bus_index(nom_bus)
@@ -1221,7 +1245,11 @@ func afficher_info(index: int):
 	else:
 		label_capacite.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	info_batiment.visible = true
-	info_batiment.position.x = 519 + 68 * index
+	var vp_size: Vector2 = get_viewport().get_visible_rect().size
+	var max_x: float = maxf(vp_size.x - info_batiment.size.x - 8.0, 8.0)
+	var max_y: float = maxf(vp_size.y - info_batiment.size.y - 8.0, 8.0)
+	info_batiment.position.x = clampf(519.0 + 68.0 * index, 8.0, max_x)
+	info_batiment.position.y = clampf(info_batiment.position.y, 8.0, max_y)
 
 func cacher_info():
 	info_batiment.visible = false

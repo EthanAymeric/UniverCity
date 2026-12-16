@@ -3,9 +3,10 @@ extends PanelContainer
 
 const ICONS_TEXTURE: Texture2D = preload("res://Assets/Ressources/Icônes métiers et économie colorées.png")
 
-const SCREEN_EDGE_MARGIN: float = 24.0
-const BUILDING_VERTICAL_GAP: float = 6.0
+const SCREEN_EDGE_MARGIN: float = 16.0
+const BUILDING_VERTICAL_GAP: float = 8.0
 const HOVER_SAFE_GROW: float = 14.0
+const MAX_POPUP_WIDTH: float = 280.0
 
 var population_manager: PopulationManager = null
 var target_building: Building = null
@@ -56,29 +57,41 @@ func refresh() -> void:
 
 	_title_label.text = target_building.display_name.to_upper()
 
-	var assigned: int = target_building.get_assigned_count()
-	var capacity: int = target_building.max_capacity
-	_count_label.text = "%d / %d" % [assigned, capacity]
-
 	if target_building.is_school():
 		_refresh_school_view()
 	else:
 		_refresh_production_view()
 
+	if visible:
+		reset_size()
+
 func update_screen_position(viewport_size: Vector2) -> void:
 	if not is_instance_valid(target_building):
 		return
 
+	var safe_vp: Vector2 = Vector2(maxf(viewport_size.x, 100.0), maxf(viewport_size.y, 100.0))
+	var max_allowed_size: Vector2 = Vector2(
+		minf(MAX_POPUP_WIDTH, maxf(safe_vp.x - SCREEN_EDGE_MARGIN * 2.0, 120.0)),
+		maxf(safe_vp.y - SCREEN_EDGE_MARGIN * 2.0, 80.0)
+	)
+	var popup_size: Vector2 = size if size.x > 10.0 else get_combined_minimum_size()
+	popup_size.x = minf(popup_size.x, max_allowed_size.x)
+	popup_size.y = minf(popup_size.y, max_allowed_size.y)
+	if size.x > max_allowed_size.x or size.y > max_allowed_size.y:
+		size = popup_size
+
 	var anchor: Vector2 = target_building.get_global_transform_with_canvas().origin
 	var half_h: float = target_building.get_screen_half_height()
-	var popup_size: Vector2 = size if size.x > 10.0 else get_combined_minimum_size()
+	var top_gap: float = BUILDING_VERTICAL_GAP
+	if target_building.is_school() and target_building.has_overhead_ui():
+		top_gap += target_building.get_overhead_screen_height()
 
-	var pos_y: float = anchor.y - half_h - popup_size.y - BUILDING_VERTICAL_GAP
+	var pos_y: float = anchor.y - half_h - popup_size.y - top_gap
 	if pos_y < SCREEN_EDGE_MARGIN:
 		pos_y = anchor.y + half_h + BUILDING_VERTICAL_GAP
 
-	var max_x: float = maxf(viewport_size.x - popup_size.x - SCREEN_EDGE_MARGIN, SCREEN_EDGE_MARGIN)
-	var max_y: float = maxf(viewport_size.y - popup_size.y - SCREEN_EDGE_MARGIN, SCREEN_EDGE_MARGIN)
+	var max_x: float = maxf(safe_vp.x - popup_size.x - SCREEN_EDGE_MARGIN, SCREEN_EDGE_MARGIN)
+	var max_y: float = maxf(safe_vp.y - popup_size.y - SCREEN_EDGE_MARGIN, SCREEN_EDGE_MARGIN)
 	var pos_x: float = clampf(anchor.x - popup_size.x * 0.5, SCREEN_EDGE_MARGIN, max_x)
 	pos_y = clampf(pos_y, SCREEN_EDGE_MARGIN, max_y)
 
@@ -95,32 +108,69 @@ func _refresh_school_view() -> void:
 	var req_level: Citizen.EducationLevel = target_building.get_required_education_level()
 	var granted_level: Citizen.EducationLevel = target_building.get_granted_education_level()
 	var available_unemployed: int = population_manager.get_unemployed_count_by_education(req_level)
+	var cycle_target: int = target_building.get_effective_cycle_target()
+	var completed: int = clampi(target_building.cycle_completed_count, 0, cycle_target)
 
+	_count_label.text = "%d / %d" % [completed, cycle_target]
 	_former_button.visible = true
 	_role_icon.texture = _student_icon
 
-	if target_building.is_training:
+	if target_building.is_constructing:
+		_former_button.text = "CONSTRUCTION..."
+		_former_button.disabled = true
+		_training_bar.visible = false
+		_training_bar.value = 0.0
+		_info_label.text = "Construction en cours...\nDiplôme : %s" % _level_label(granted_level)
+	elif target_building.is_training:
 		var remaining_sec: int = maxi(ceili(target_building.training_time_remaining), 1)
-		_former_button.text = "EN COURS (%ds)" % remaining_sec
+		var current_num: int = mini(completed + 1, cycle_target)
+		_former_button.text = "EN COURS %d/%d (%ds)" % [current_num, cycle_target, remaining_sec]
 		_former_button.disabled = true
 		_training_bar.visible = true
 		_training_bar.value = target_building.get_training_progress() * 100.0
-	else:
-		_former_button.text = "FORMER"
-		_former_button.disabled = not population_manager.can_start_school_training(target_building)
-		_training_bar.visible = false
+		_info_label.text = "Formation : citoyen %d / %d\nEntrée : %s (%d dispo)\nDiplôme : %s" % [
+			current_num,
+			cycle_target,
+			_level_label(req_level),
+			available_unemployed,
+			_level_label(granted_level)
+		]
+	elif target_building.is_waiting_for_citizen:
+		_former_button.text = "EN ATTENTE (%d/%d)" % [completed, cycle_target]
+		_former_button.disabled = true
+		_training_bar.visible = true
 		_training_bar.value = 0.0
+		_info_label.text = "En attente d'un %s (%d/%d)\nEntrée : %s (%d dispo)\nDiplôme : %s" % [
+			_level_label(req_level),
+			completed,
+			cycle_target,
+			_level_label(req_level),
+			available_unemployed,
+			_level_label(granted_level)
+		]
+	else:
+		var is_complete: bool = target_building.is_cycle_complete()
+		_former_button.text = "RELANCER" if is_complete else "FORMER"
+		_former_button.disabled = not population_manager.can_start_school_cycle(target_building)
+		_training_bar.visible = is_complete
+		_training_bar.value = 100.0 if is_complete else 0.0
+		var status_line: String = "Cycle terminé (%d/%d)" % [completed, cycle_target] if is_complete else "Cycle prêt (%d places)" % cycle_target
+		_info_label.text = "%s\nEntrée : %s (%d dispo)\nDiplôme : %s" % [
+			status_line,
+			_level_label(req_level),
+			available_unemployed,
+			_level_label(granted_level)
+		]
 
-	_info_label.text = "Entrée : %s (%d dispo)\nDiplôme : %s" % [
-		_level_label(req_level),
-		available_unemployed,
-		_level_label(granted_level)
-	]
-
-	_minus_button.disabled = target_building.is_training or target_building.get_assigned_count() <= 0
-	_plus_button.disabled = not population_manager.can_assign_to_school(target_building, 1)
+	var min_target: int = maxi(completed + target_building.get_assigned_count(), 1) if target_building.is_cycle_active else 1
+	_minus_button.disabled = target_building.is_constructing or cycle_target <= min_target
+	_plus_button.disabled = target_building.is_constructing or cycle_target >= maxi(target_building.max_capacity, 1)
 
 func _refresh_production_view() -> void:
+	var assigned: int = target_building.get_assigned_count()
+	var capacity: int = target_building.max_capacity
+	_count_label.text = "%d / %d" % [assigned, capacity]
+
 	var req_level: Citizen.EducationLevel = target_building.get_required_education_level()
 	var available_unemployed: int = population_manager.get_unemployed_count_by_education(req_level)
 
@@ -133,13 +183,13 @@ func _refresh_production_view() -> void:
 		available_unemployed
 	]
 
-	_minus_button.disabled = target_building.get_assigned_count() <= 0
+	_minus_button.disabled = assigned <= 0
 	_plus_button.disabled = not population_manager.can_assign_to_production(target_building, 1)
 
 func _on_former_pressed() -> void:
 	if not is_instance_valid(target_building) or not population_manager:
 		return
-	if population_manager.start_school_training(target_building):
+	if population_manager.start_school_cycle(target_building):
 		refresh()
 
 func _on_minus_pressed() -> void:
@@ -147,7 +197,7 @@ func _on_minus_pressed() -> void:
 		return
 	var step: int = 5 if Input.is_key_pressed(KEY_SHIFT) else 1
 	if target_building.is_school():
-		population_manager.unassign_from_school(target_building, step)
+		population_manager.adjust_school_cycle_target(target_building, -step)
 	else:
 		population_manager.unassign_from_production(target_building, step)
 	refresh()
@@ -157,7 +207,7 @@ func _on_plus_pressed() -> void:
 		return
 	var step: int = 5 if Input.is_key_pressed(KEY_SHIFT) else 1
 	if target_building.is_school():
-		population_manager.assign_to_school(target_building, step)
+		population_manager.adjust_school_cycle_target(target_building, step)
 	else:
 		population_manager.assign_to_production(target_building, step)
 	refresh()

@@ -13,9 +13,6 @@ display_name = "Usine"
 building_cost = 200
 science_production = 0
 max_capacity = 20
-produced_resource = 2
-base_resource_production = 0.0
-worker_resource_production = 2.0
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1893007367]
 scale = Vector2(0.35, 0.35)

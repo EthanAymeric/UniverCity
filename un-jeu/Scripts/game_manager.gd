@@ -40,7 +40,7 @@ extends Node2D
 @onready var population_manager: PopulationManager = $PopulationManager
 @onready var resource_manager: ResourceManager = $ResourceManager
 
-## HUD Ressources (Agricole = PanneauFoodBio, Pilules = PanneauFoodPill, Industriel = PanneauIndus)
+## HUD Ressources (Agricole = PanneauFoodBio, Pilules = PanneauFoodPill)
 @onready var panel_agricole: PanelContainer = $CanvasLayer/PanneauFoodBio
 @onready var pic_food_bio: TextureRect = $CanvasLayer/PanneauFoodBio/HBoxContainer/PicFoodBio
 @onready var barre_food_bio: ProgressBar = $CanvasLayer/PanneauFoodBio/HBoxContainer/VBoxBio/BarreFoodBio
@@ -53,13 +53,6 @@ extends Node2D
 @onready var barre_food_pill: ProgressBar = $CanvasLayer/PanneauFoodPill/HBoxContainer/VBoxPill/BarreFoodPill
 @onready var value_food_pill: Label = $CanvasLayer/PanneauFoodPill/HBoxContainer/VBoxPill/BarreFoodPill/ValueFoodPill
 @onready var status_food_pill: Label = $CanvasLayer/PanneauFoodPill/HBoxContainer/VBoxPill/StatusFoodPill
-
-@onready var panel_industriel: PanelContainer = $CanvasLayer/PanneauIndus
-@onready var pic_indus: TextureRect = $CanvasLayer/PanneauIndus/HBoxContainer/IconContainer/PicIndus
-@onready var lock_indus: TextureRect = $CanvasLayer/PanneauIndus/HBoxContainer/IconContainer/LockIndus
-@onready var barre_indus: ProgressBar = $CanvasLayer/PanneauIndus/HBoxContainer/VBoxIndus/BarreIndus
-@onready var value_indus: Label = $CanvasLayer/PanneauIndus/HBoxContainer/VBoxIndus/BarreIndus/ValueIndus
-@onready var status_indus: Label = $CanvasLayer/PanneauIndus/HBoxContainer/VBoxIndus/StatusIndus
 
 ## Game Over
 @onready var game_over_layer: CanvasLayer = $GameOverLayer
@@ -196,7 +189,6 @@ const MAIN_MENU_SCENE_PATH := "res://Scenes/main_menu.tscn"
 const COLOR_AGRI_NORMAL := Color(0.91, 0.47, 0.31, 1.0)
 const COLOR_AGRI_PILL_ERA := Color(0.35, 0.78, 0.32, 1.0)
 const COLOR_PILL_NORMAL := Color(0.53, 0.46, 0.82, 1.0)
-const COLOR_IND_NORMAL := Color(0.92, 0.56, 0.16, 1.0)
 const COLOR_RESOURCE_WARNING := Color(0.96, 0.64, 0.14, 1.0)
 const COLOR_RESOURCE_CRITICAL := Color(0.92, 0.18, 0.18, 1.0)
 const COLOR_RESOURCE_LOCKED := Color(0.45, 0.48, 0.45, 0.7)
@@ -399,17 +391,14 @@ func _ready() -> void:
 	canvas_layer.add_child(building_hover_popup)
 	building_hover_popup.setup(population_manager)
 
-	# Initialisation du gestionnaire de ressources (Agricole, Pilules, Industriel) et Game Over
+	# Initialisation du gestionnaire de ressources (Agricole & Pilules) et Game Over
 	if resource_manager:
 		resource_manager.setup(buildings_container)
 		if not resource_manager.resources_updated.is_connected(_update_resources_hud):
 			resource_manager.resources_updated.connect(_update_resources_hud)
 		if not resource_manager.game_over_triggered.is_connected(_on_game_over_triggered):
 			resource_manager.game_over_triggered.connect(_on_game_over_triggered)
-		resource_manager.reset_resources(
-			is_building_unlocked(1),
-			palier_science >= 3 or is_building_unlocked(3)
-		)
+		resource_manager.reset_resources(palier_science >= 3 or is_building_unlocked(3))
 
 	update_building_unlocks()
 	_update_resources_hud()
@@ -1017,10 +1006,6 @@ func update_building_unlocks() -> void:
 		btn.disabled = not unlocked
 		btn.mouse_filter = Control.MOUSE_FILTER_STOP if unlocked else Control.MOUSE_FILTER_IGNORE
 
-	# L'index 1 correspond à l'Usine : son déblocage active la ressource industrielle
-	if is_building_unlocked(1) and resource_manager and not resource_manager.industrial_unlocked:
-		resource_manager.unlock_industrial()
-
 	# L'index 3 correspond au Labo (palier 3) : son déblocage lance l'ère des pilules
 	if (palier_science >= 3 or is_building_unlocked(3)) and resource_manager and not resource_manager.pill_era_active:
 		resource_manager.activate_pill_era()
@@ -1461,7 +1446,7 @@ func actualiser_images_innovations() -> void:
 			pics_innovations[i].texture = images_innovations[index_innovation]
 
 ## =============================================================================
-## GESTION DES RESSOURCES (AGRICOLE, PILULES & INDUSTRIEL) & GAME OVER
+## GESTION DES RESSOURCES (AGRICOLE & PILULES) & GAME OVER
 ## =============================================================================
 
 func _update_resources_hud() -> void:
@@ -1496,20 +1481,6 @@ func _update_resources_hud() -> void:
 		pic_food_pill,
 		lock_food_pill,
 		"Palier 3 (Labo)"
-	)
-
-	var ind_snap: Dictionary = resource_manager.get_resource_snapshot(Building.ProducedResourceType.INDUSTRIAL)
-	_update_single_resource_gauge(
-		ind_snap,
-		panel_industriel,
-		"Industriel",
-		value_indus,
-		barre_indus,
-		status_indus,
-		COLOR_IND_NORMAL,
-		pic_indus,
-		lock_indus,
-		"Palier 1 (Usine)"
 	)
 
 func _update_single_resource_gauge(

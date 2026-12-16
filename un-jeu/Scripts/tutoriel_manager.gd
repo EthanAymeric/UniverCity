@@ -124,16 +124,6 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 	})
 
 	liste.append({
-		"id": "jauge_industrielle",
-		"type": TypeEtape.TEXTE_SEUL,
-		"texte": "L'Usine (débloquée au palier 1) réalise des produits industriels, indispensables à la ville. Une fois débloquée, une pénurie prolongée provoque aussi un Game Over !",
-		"cible_ui": _control_si_valide(game_manager.panel_industriel if game_manager else null),
-		"fleche_direction": "haut",
-		"cam_pos": Vector2(242.33, 149.0),
-		"cam_zoom": Vector2(1.0, 1.0)
-	})
-
-	liste.append({
 		"id": "jauge_pilules",
 		"type": TypeEtape.TEXTE_SEUL,
 		"texte": "Au palier 3 commence l'ère des pilules : la jauge des Pilules se débloque et remplace le besoin agricole obligatoire (l'agricole ne cause plus de Game Over), mais manquer de pilules est fatal !",

@@ -3,8 +3,6 @@ extends Node
 
 ## Émis à chaque évolution des stocks, taux de production ou minuteurs de pénurie
 signal resources_updated()
-## Émis lorsque la ressource industrielle est débloquée (ou réinitialisée)
-signal industrial_unlocked_changed(unlocked: bool)
 ## Émis lorsque l'ère des pilules (palier 3) est activée ou réinitialisée
 signal pill_era_changed(active: bool)
 ## Émis lorsqu'une ressource reste vide au-delà du délai de grâce
@@ -18,14 +16,6 @@ signal game_over_triggered(resource_type: int, reason: String)
 @export var agricultural_need_amount: float = 15.0
 @export var agricultural_grace_duration: float = 12.0
 
-@export_group("Produit Industriel")
-@export var industrial_max: float = 100.0
-@export var industrial_initial_on_unlock: float = 60.0
-@export var industrial_production_interval: float = 5.0
-@export var industrial_need_interval: float = 5.0
-@export var industrial_need_amount: float = 15.0
-@export var industrial_grace_duration: float = 12.0
-
 @export_group("Pilules")
 @export var pill_max: float = 100.0
 @export var pill_initial_on_unlock: float = 75.0
@@ -36,7 +26,6 @@ signal game_over_triggered(resource_type: int, reason: String)
 
 var buildings_container: Node2D = null
 var is_paused_external: bool = false
-var industrial_unlocked: bool = false
 var pills_unlocked: bool = false
 var pill_era_active: bool = false
 var game_over_emitted: bool = false
@@ -47,15 +36,14 @@ func _ready() -> void:
 	if not buildings_container:
 		buildings_container = get_node_or_null("../Buildings") as Node2D
 	if _states.is_empty():
-		reset_resources(false, false)
+		reset_resources(false)
 
 ## Associe le conteneur des bâtiments placés sur la carte
 func setup(buildings_parent: Node2D) -> void:
 	buildings_container = buildings_parent
 
 ## Réinitialise les stocks, minuteries et états de pénurie
-func reset_resources(start_industrial_unlocked: bool = false, start_pill_era: bool = false) -> void:
-	industrial_unlocked = start_industrial_unlocked
+func reset_resources(start_pill_era: bool = false) -> void:
 	pills_unlocked = start_pill_era
 	pill_era_active = start_pill_era
 	game_over_emitted = false
@@ -68,14 +56,6 @@ func reset_resources(start_industrial_unlocked: bool = false, start_pill_era: bo
 		agricultural_grace_duration,
 		false
 	)
-	_states[Building.ProducedResourceType.INDUSTRIAL] = _make_state(
-		industrial_initial_on_unlock if industrial_unlocked else 0.0,
-		industrial_max,
-		industrial_production_interval,
-		industrial_need_interval,
-		industrial_grace_duration,
-		industrial_unlocked
-	)
 	_states[Building.ProducedResourceType.PILL] = _make_state(
 		pill_initial_on_unlock if pill_era_active else 0.0,
 		pill_max,
@@ -85,26 +65,7 @@ func reset_resources(start_industrial_unlocked: bool = false, start_pill_era: bo
 		pill_era_active
 	)
 
-	industrial_unlocked_changed.emit(industrial_unlocked)
 	pill_era_changed.emit(pill_era_active)
-	resources_updated.emit()
-
-## Active la ressource industrielle avec un stock initial de départ
-func unlock_industrial() -> void:
-	if industrial_unlocked:
-		return
-
-	industrial_unlocked = true
-	_states[Building.ProducedResourceType.INDUSTRIAL] = _make_state(
-		industrial_initial_on_unlock,
-		industrial_max,
-		industrial_production_interval,
-		industrial_need_interval,
-		industrial_grace_duration,
-		true
-	)
-
-	industrial_unlocked_changed.emit(true)
 	resources_updated.emit()
 
 ## Active l'ère des pilules (palier 3 / Labo) : les pilules remplacent le besoin agricole obligatoire
@@ -146,9 +107,6 @@ func _process(delta: float) -> void:
 
 	_step_resource_type(Building.ProducedResourceType.AGRICULTURAL, rates, delta)
 
-	if industrial_unlocked and not game_over_emitted:
-		_step_resource_type(Building.ProducedResourceType.INDUSTRIAL, rates, delta)
-
 	if (pill_era_active or pills_unlocked) and not game_over_emitted:
 		_step_resource_type(Building.ProducedResourceType.PILL, rates, delta)
 
@@ -158,7 +116,6 @@ func _process(delta: float) -> void:
 func get_production_rates() -> Dictionary:
 	var rates: Dictionary = {
 		Building.ProducedResourceType.AGRICULTURAL: 0.0,
-		Building.ProducedResourceType.INDUSTRIAL: 0.0,
 		Building.ProducedResourceType.PILL: 0.0
 	}
 	if not is_instance_valid(buildings_container):
@@ -230,14 +187,6 @@ func _get_resource_config(resource_type: int) -> Dictionary:
 				"need_amount": agricultural_need_amount,
 				"grace_duration": agricultural_grace_duration,
 				"unlocked": true
-			}
-		Building.ProducedResourceType.INDUSTRIAL:
-			return {
-				"prod_interval": industrial_production_interval,
-				"need_interval": industrial_need_interval,
-				"need_amount": industrial_need_amount,
-				"grace_duration": industrial_grace_duration,
-				"unlocked": industrial_unlocked
 			}
 		Building.ProducedResourceType.PILL:
 			return {
@@ -344,8 +293,6 @@ func _get_game_over_reason(resource_type: int) -> String:
 	match resource_type:
 		Building.ProducedResourceType.AGRICULTURAL:
 			return "Pénurie de Produits Agricoles !\nVos réserves alimentaires sont restées vides trop longtemps."
-		Building.ProducedResourceType.INDUSTRIAL:
-			return "Pénurie de Produits Industriels !\nL'économie industrielle de la ville s'est effondrée."
 		Building.ProducedResourceType.PILL:
 			return "Pénurie de Pilules !\nLa population manque de pilules nutritives pour survivre."
 		_:

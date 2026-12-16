@@ -12,7 +12,6 @@ enum BuildingType {
 enum ProducedResourceType {
 	NONE = 0,
 	AGRICULTURAL = 1,
-	INDUSTRIAL = 2,
 	PILL = 3
 }
 

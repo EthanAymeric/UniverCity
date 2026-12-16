@@ -44,7 +44,23 @@ extends Node2D
 
 ## Autres
 # Route des innovations
-@onready var popup = $InnovationsZoom
+@onready var popup = $CanvasLayer/PopupRouteInnovation
+
+@onready var pics_innovations: Array[TextureRect] = [
+	$CanvasLayer/PopupRouteInnovation/fondInnovationNiveau/picInnovation2,
+	$CanvasLayer/PopupRouteInnovation/fondInnovationNiveau/picInnovation3,
+	$CanvasLayer/PopupRouteInnovation/fondInnovationNiveau/picInnovation4,
+	$CanvasLayer/PopupRouteInnovation/fondInnovationNiveau/picInnovation5,
+	$CanvasLayer/PopupRouteInnovation/fondInnovationNiveau/picInnovation6
+]
+
+@onready var fleches_innovations: Array[CleanArrow] = [
+	$CanvasLayer/PopupRouteInnovation/fondInnovationNiveau/fleche1,
+	$CanvasLayer/PopupRouteInnovation/fondInnovationNiveau/fleche2,
+	$CanvasLayer/PopupRouteInnovation/fondInnovationNiveau/fleche3,
+	$CanvasLayer/PopupRouteInnovation/fondInnovationNiveau/fleche4,
+	$CanvasLayer/PopupRouteInnovation/fondInnovationNiveau/fleche5
+]
 
 # Bouton pour afficher les stats supplémentaires
 @onready var extra_stats_toggle_btn: TextureButton = $CanvasLayer/ExtraStatsToggle
@@ -107,9 +123,6 @@ const PALIER_MAX: int = 5
 
 #Fenêtre Paramètres
 @onready var fenetre_param: Window = $FenetreParam
-
-#Fenêtre Innovation
-@onready var fenetre_inno: Window = $InnovationsZoom
 
 # Fenetre Palier et bouton de fermeture
 @onready var fenetre_niveau: TextureRect = $CanvasLayer/PopupNiveau/fondInnovationNiveau
@@ -258,6 +271,7 @@ func _ready() -> void:
 	
 	bouton_innovations.texture_normal = images_innovations[palier_science]
 	
+	
 	# Connexion des boutons de bâtiment
 	if not ferme_btn.pressed.is_connected(_on_ferme_pressed):
 		ferme_btn.pressed.connect(_on_ferme_pressed)
@@ -288,6 +302,9 @@ func _ready() -> void:
 	
 	# Connexion du bouton de suppression des bâtiments
 	delete_btn.pressed.connect(_on_delete_pressed)
+	
+	bouton_innovations.pressed.connect(_on_bouton_innovations_pressed)
+	popup.hide()
 	
 	# Initialiser le verrouillage des bâtiments
 	update_building_unlocks()
@@ -329,6 +346,8 @@ func _ready() -> void:
 	show_money()
 	
 	show_science()
+	actualiser_images_innovations()
+	actualiser_fleches_innovations()
 	
 	# Prépare le bouton pour l'affichage de la fenêtre et cache cette dernière comme elle n'est pas encore appelée
 	bouton_innovations.pressed.connect(_on_bouton_innovations_pressed)
@@ -363,6 +382,7 @@ func _ready() -> void:
 		building_buttons[i].gui_input.connect(_on_building_gui_input.bind(i))
 
 func _process(delta: float) -> void:
+	
 	if is_placing:
 		if building_hover_popup and building_hover_popup.visible:
 			building_hover_popup.hide_popup()
@@ -832,7 +852,7 @@ func add_science(score):
 	while score_science >= max_science and palier_science < PALIER_MAX:
 		score_science -= max_science
 		palier_science += 1
-		actualiser_bouton_innovations()
+	
 
 		var nouveaux := _get_batiments_du_palier(palier_science)
 		for idx in nouveaux:
@@ -840,12 +860,17 @@ func add_science(score):
 				derniers_debloques.append(idx)
 
 		update_building_unlocks()
-
+		
+	actualiser_images_innovations()
+	actualiser_bouton_innovations()
+	
 	if palier_science >= PALIER_MAX and score_science > max_science:
 		score_science = max_science
 
 	if not derniers_debloques.is_empty():
 		ouvrir_fenetre_palier(derniers_debloques)
+		
+	actualiser_fleches_innovations()
 
 func _get_batiments_du_palier(palier: int) -> Array[int]:
 	match palier:
@@ -886,6 +911,8 @@ var index_niveau_actuel: int = 0
 
 
 func ouvrir_fenetre_palier(indices_debloques: Array[int]) -> void:
+	building_hover_popup.hide_popup()
+	popup.hide()
 	indices_niveaux_debloques = indices_debloques
 	index_niveau_actuel = 0
 	afficher_description = false
@@ -901,7 +928,9 @@ func ouvrir_fenetre_palier(indices_debloques: Array[int]) -> void:
 
 
 func _on_next_niveau() -> void:
+	
 	if etape_popup == 0:
+		
 		# Étape 1 : afficher la description
 		etape_popup = 1
 		afficher_description = true
@@ -1078,14 +1107,9 @@ func _on_innovations_zoom_close_requested():
 	bouton_innovations.texture_normal = text_innovations
 
 # Afficher/Cacher la route des innovations en appuyant sur le bouton	
-func _on_bouton_innovations_pressed():
-	if popup.visible:
-		popup.hide()
-		bouton_innovations.texture_normal = images_innovations[palier_science]
-	else:
-		popup.show()
-		bouton_innovations.texture_normal = text_moins
-	
+func _on_bouton_innovations_pressed() -> void:
+	actualiser_fleches_innovations()
+	popup.show()
 	
 # à modifier pour mon panneau lateral
 func _on_extra_stats_toggle_pressed() -> void:
@@ -1196,7 +1220,7 @@ func _fermer_fenetre_home() -> void:
 
 	
 func _on_btn_inno_pressed() -> void:
-	fenetre_inno.visible = true;
+	popup.visible = true;
 
 func _appliquer_volume_bus(nom_bus: String, value: float) -> void:
 	var bus_idx: int = AudioServer.get_bus_index(nom_bus)
@@ -1283,7 +1307,7 @@ func afficher_info(index: int):
 	else:
 		label_capacite.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	info_batiment.visible = true
-	info_batiment.position.x = 519 + 68 * index
+	info_batiment.position.x = 488 + 68 * index
 
 func cacher_info():
 	info_batiment.visible = false
@@ -1300,3 +1324,33 @@ func _on_building_gui_input(event: InputEvent, index: int):
 func actualiser_bouton_innovations() -> void:
 	if images_innovations.size() > palier_science:
 		bouton_innovations.texture_normal = images_innovations[palier_science]
+
+func actualiser_fleches_innovations() -> void:
+	var innovation_colors: Array[Color] = [
+		Color("#F5A623"), # Orange
+		Color("#E8D848"), # Yellow
+		Color("#54D99C"), # Mint Green
+		Color("#6888E8"), # Blue/Purple
+		Color("#D954B8")  # Pink/Magenta
+	]
+
+	for i in range(fleches_innovations.size()):
+		var progress := 0.0
+		if i < palier_science:
+			progress = 100.0
+		elif i == palier_science and max_science > 0:
+			progress = clampf(float(score_science) / float(max_science) * 100.0, 0.0, 100.0)
+
+		fleches_innovations[i].update_arrow(progress, innovation_colors[i])
+
+
+func _on_close_button_pressed() -> void:
+	popup.hide()
+
+func actualiser_images_innovations() -> void:
+	for i in range(pics_innovations.size()):
+		var index_innovation := i + 1
+
+		# Si l'innovation est débloquée
+		if index_innovation <= palier_science:
+			pics_innovations[i].texture = images_innovations[index_innovation]

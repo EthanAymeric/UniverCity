@@ -37,105 +37,69 @@
 [ext_resource type="Texture2D" uid="uid://b0fglc0ok3o3h" path="res://Assets/Ressources/Passage_Niveau/fond_nouv_batiment.png" id="26_deps0"]
 [ext_resource type="AudioStream" uid="uid://desf52vnsdu8o" path="res://Assets/SFX/destroy_building.mp3" id="27_bqfsd"]
 [ext_resource type="AudioStream" uid="uid://dy0363to1pfjr" path="res://Assets/SFX/object_select.mp3" id="28_bqfsd"]
+[ext_resource type="Texture2D" uid="uid://bmori7r82ra7g" path="res://Assets/Ressources/Route_Innovation/fond_route_innovation.png" id="29_dllfk"]
 [ext_resource type="AudioStream" uid="uid://bxe7vjnjc40s" path="res://Assets/SFX/open_menu.mp3" id="29_kfamv"]
 [ext_resource type="AudioStream" uid="uid://dniu3tgvdqdii" path="res://Assets/SFX/menu_slide.mp3" id="30_kxahm"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_g0o2o"]
-atlas = ExtResource("2_c8u50")
-region = Rect2(0, 0, 324.06604, 483.0003)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_7xtfq"]
-atlas = ExtResource("2_c8u50")
-region = Rect2(323.92825, 0, 324.24155, 481.16174)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_kwnha"]
-atlas = ExtResource("2_c8u50")
-region = Rect2(972.2007, -0.34648132, 325.60022, 481.16174)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ol0ot"]
-atlas = ExtResource("2_c8u50")
-region = Rect2(322.1892, 482.15637, 322.2727, 481.16174)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_5nlvp"]
-atlas = ExtResource("2_c8u50")
-region = Rect2(971.90155, 480.88232, 323.73688, 481.16174)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_n257f"]
-atlas = ExtResource("2_c8u50")
-region = Rect2(645.9774, 0, 322.2727, 481.16174)
+[ext_resource type="Script" uid="uid://dsexu8ryd8jev" path="res://Scripts/clean_arrow.gd" id="30_w7bhq"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_rox53"]
-atlas = ExtResource("2_c8u50")
-region = Rect2(1.8896484, 480.95602, 322.2727, 481.16174)
+atlas = ExtResource("24_ejaxs")
+region = Rect2(0, 0, 446.211, 422.033)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_t8xje"]
-atlas = ExtResource("2_c8u50")
-region = Rect2(647.7667, 482.32178, 324.20813, 481.16174)
+atlas = ExtResource("24_ejaxs")
+region = Rect2(445, 0, 446.211, 422.033)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qraf8"]
 atlas = ExtResource("24_ejaxs")
-region = Rect2(-1.0653076, 0, 447.39273, 422.17914)
+region = Rect2(890, 0, 446.211, 422.033)
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_8a816"]
-load_path = "res://.godot/imported/spritesheet_tiles_new_bat.png-c8620ee4729f29eb44aceb6a2bdd7413.ctex"
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_nimlq"]
-atlas = SubResource("CompressedTexture2D_8a816")
-region = Rect2(446.49512, -1.1164551, 445.30762, 422.17914)
-
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_lvhew"]
-load_path = "res://.godot/imported/spritesheet_tiles_new_bat.png-c8620ee4729f29eb44aceb6a2bdd7413.ctex"
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_kgqoy"]
-atlas = SubResource("CompressedTexture2D_lvhew")
-region = Rect2(892.04626, -1.4172668, 445.87146, 422.17914)
-
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_dllfk"]
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_yo8jp"]
 load_path = "res://.godot/imported/tile_unlock_centrale_nucleaire.png-a79fc92bc04f065e5808aa485994e278.ctex"
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_mi38v"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_nimlq"]
 atlas = ExtResource("24_ejaxs")
-region = Rect2(1339.052, 422.08167, 447.39273, 422.17914)
+region = Rect2(1335, 422, 446.211, 422.033)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_arnoq"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_kgqoy"]
 atlas = ExtResource("24_ejaxs")
-region = Rect2(445.96478, 421.48013, 446.091, 424.16068)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_yo8jp"]
-atlas = ExtResource("24_ejaxs")
-region = Rect2(1336.9105, -0.2992859, 447.39273, 422.17914)
+region = Rect2(445, 422, 446.211, 422.033)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_2q1cn"]
 atlas = ExtResource("24_ejaxs")
-region = Rect2(891.9001, 421.08792, 446.73737, 423.75693)
+region = Rect2(1335, 0, 446.211, 422.033)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mi38v"]
+atlas = ExtResource("24_ejaxs")
+region = Rect2(890, 422, 446.211, 422.033)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0cmfa"]
 atlas = ExtResource("24_ejaxs")
-region = Rect2(-1.3608704, 421.83405, 447.39273, 422.17914)
+region = Rect2(0, 422, 446.211, 422.033)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_fpfdi"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_g0o2o"]
 atlas = ExtResource("4_deps0")
-region = Rect2(65.81985, 21.240158, 277.20065, 275.44067)
+region = Rect2(66.93771, 20.855759, 274.6808, 275.88287)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_yhl4f"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_7xtfq"]
 atlas = ExtResource("4_deps0")
-region = Rect2(368.54056, 21.240158, 277.20065, 275.44067)
+region = Rect2(369.19104, 21.468079, 274.6808, 275.88287)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_n1piq"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_kwnha"]
 atlas = ExtResource("4_deps0")
-region = Rect2(671.3731, 21.240158, 277.20065, 275.44067)
+region = Rect2(672, 20.856, 274.681, 275.883)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_cpnbr"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_ol0ot"]
 atlas = ExtResource("4_deps0")
-region = Rect2(973.4104, 21.282501, 277.20065, 275.44067)
+region = Rect2(975, 20.856, 274.681, 275.883)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_f7ynt"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_5nlvp"]
 atlas = ExtResource("4_deps0")
-region = Rect2(1275.1648, 21.13948, 277.20065, 275.44067)
+region = Rect2(1277, 20.856, 274.681, 275.883)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_g3kni"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_n257f"]
 atlas = ExtResource("4_deps0")
-region = Rect2(1577.1423, 21.56511, 277.20065, 275.44067)
+region = Rect2(1579, 20.856, 274.681, 275.883)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_sdcb8"]
 texture = ExtResource("2_1mf5u")
@@ -1124,8 +1088,8 @@ atlas = ExtResource("11_a66ic")
 region = Rect2(0, 165.4993, 638.01074, 166.5007)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_xna76"]
-atlas = ExtResource("24_ejaxs")
-region = Rect2(891.91266, -1.1692123, 445.2934, 422.52725)
+atlas = ExtResource("4_deps0")
+region = Rect2(64.43231, 20.103828, 277.3551, 277.4747)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_wu2rp"]
 atlas = ExtResource("19_6cohq")
@@ -1134,6 +1098,30 @@ region = Rect2(3492.9897, 1400.266, 931.24805, 585.516)
 [sub_resource type="AtlasTexture" id="AtlasTexture_mrvfw"]
 atlas = ExtResource("24_ejaxs")
 region = Rect2(446.47983, 0, 446.16013, 421.11078)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vkf6r"]
+atlas = ExtResource("4_deps0")
+region = Rect2(370, 330, 277.355, 277.475)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p6sci"]
+atlas = ExtResource("4_deps0")
+region = Rect2(670, 330, 277.355, 277.475)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_78exd"]
+atlas = ExtResource("4_deps0")
+region = Rect2(975, 330, 277.355, 277.475)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ebggh"]
+atlas = ExtResource("4_deps0")
+region = Rect2(1275, 335, 277.355, 277.475)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oamv8"]
+atlas = ExtResource("4_deps0")
+region = Rect2(1575, 335, 277.355, 277.475)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oet0f"]
+atlas = ExtResource("19_6cohq")
+region = Rect2(3676.0684, 161.8068, 553.53906, 801.00366)
 
 [sub_resource type="Theme" id="Theme_n1oij"]
 default_font_size = 20
@@ -1171,9 +1159,8 @@ load_path = "res://.godot/imported/fond_menu.png-8685cffa89f96326f4b4d03c43f3232
 [node name="Node2D" type="Node2D" unique_id=1112657240]
 scale = Vector2(1.5, 1.5)
 script = ExtResource("1_gm_script")
-images_infos = Array[Texture2D]([SubResource("AtlasTexture_g0o2o"), SubResource("AtlasTexture_7xtfq"), SubResource("AtlasTexture_kwnha"), SubResource("AtlasTexture_ol0ot"), SubResource("AtlasTexture_5nlvp"), SubResource("AtlasTexture_n257f"), SubResource("AtlasTexture_rox53"), SubResource("AtlasTexture_t8xje")])
-images_batiments = Array[Texture2D]([SubResource("AtlasTexture_qraf8"), SubResource("AtlasTexture_nimlq"), SubResource("AtlasTexture_kgqoy"), SubResource("CompressedTexture2D_dllfk"), SubResource("AtlasTexture_mi38v"), SubResource("AtlasTexture_arnoq"), SubResource("AtlasTexture_yo8jp"), SubResource("AtlasTexture_2q1cn"), SubResource("AtlasTexture_0cmfa")])
-images_innovations = Array[Texture2D]([SubResource("AtlasTexture_fpfdi"), SubResource("AtlasTexture_yhl4f"), SubResource("AtlasTexture_n1piq"), SubResource("AtlasTexture_cpnbr"), SubResource("AtlasTexture_f7ynt"), SubResource("AtlasTexture_g3kni")])
+images_batiments = Array[Texture2D]([SubResource("AtlasTexture_rox53"), SubResource("AtlasTexture_t8xje"), SubResource("AtlasTexture_qraf8"), SubResource("CompressedTexture2D_yo8jp"), SubResource("AtlasTexture_nimlq"), SubResource("AtlasTexture_kgqoy"), SubResource("AtlasTexture_2q1cn"), SubResource("AtlasTexture_mi38v"), SubResource("AtlasTexture_0cmfa")])
+images_innovations = Array[Texture2D]([SubResource("AtlasTexture_g0o2o"), SubResource("AtlasTexture_7xtfq"), SubResource("AtlasTexture_kwnha"), SubResource("AtlasTexture_ol0ot"), SubResource("AtlasTexture_5nlvp"), SubResource("AtlasTexture_n257f")])
 
 [node name="ZonesBlocages" type="Area2D" parent="." unique_id=1062239833]
 scale = Vector2(1.0000001, 1)
@@ -1764,10 +1751,10 @@ texture = SubResource("CompressedTexture2D_hoa6g")
 [node name="InfoAchatBatiment" type="TextureRect" parent="CanvasLayer" unique_id=340964515]
 visible = false
 custom_maximum_size = Vector2(150, 200)
-offset_left = 519.0
-offset_top = 384.0
-offset_right = 669.0
-offset_bottom = 584.0
+offset_left = 488.0
+offset_top = 387.0
+offset_right = 638.0
+offset_bottom = 587.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_aylt2")
 
@@ -1861,7 +1848,6 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="fondInnovationNiveau" type="TextureRect" parent="CanvasLayer/PopupNiveau" unique_id=13896970]
-visible = false
 layout_mode = 0
 offset_left = 102.0
 offset_top = 12.0
@@ -1900,6 +1886,7 @@ offset_left = 856.0
 offset_top = 443.0
 offset_right = 920.0
 offset_bottom = 475.0
+mouse_default_cursor_shape = 2
 texture_normal = SubResource("AtlasTexture_wu2rp")
 ignore_texture_size = true
 stretch_mode = 5
@@ -1953,9 +1940,143 @@ offset_left = 856.0
 offset_top = 443.0
 offset_right = 920.0
 offset_bottom = 475.0
+mouse_default_cursor_shape = 2
 texture_normal = SubResource("AtlasTexture_wu2rp")
 ignore_texture_size = true
 stretch_mode = 5
+
+[node name="PopupRouteInnovation" type="Control" parent="CanvasLayer" unique_id=1444254931]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="fondInnovationNiveau" type="TextureRect" parent="CanvasLayer/PopupRouteInnovation" unique_id=705920291]
+layout_mode = 0
+offset_left = 123.0
+offset_top = 49.0
+offset_right = 1239.0
+offset_bottom = 542.0
+texture = ExtResource("29_dllfk")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="picInnovation1" type="TextureRect" parent="CanvasLayer/PopupRouteInnovation/fondInnovationNiveau" unique_id=1855389092]
+layout_mode = 0
+offset_left = 300.0
+offset_top = 150.0
+offset_right = 432.0
+offset_bottom = 275.0
+texture = SubResource("AtlasTexture_xna76")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="picInnovation2" type="TextureRect" parent="CanvasLayer/PopupRouteInnovation/fondInnovationNiveau" unique_id=1190565569]
+layout_mode = 0
+offset_left = 500.0
+offset_top = 150.0
+offset_right = 632.0
+offset_bottom = 275.0
+texture = SubResource("AtlasTexture_vkf6r")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="picInnovation3" type="TextureRect" parent="CanvasLayer/PopupRouteInnovation/fondInnovationNiveau" unique_id=337901638]
+layout_mode = 0
+offset_left = 700.0
+offset_top = 150.0
+offset_right = 832.0
+offset_bottom = 275.0
+texture = SubResource("AtlasTexture_p6sci")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="picInnovation4" type="TextureRect" parent="CanvasLayer/PopupRouteInnovation/fondInnovationNiveau" unique_id=826830469]
+layout_mode = 0
+offset_left = 700.0
+offset_top = 322.0
+offset_right = 832.0
+offset_bottom = 447.0
+texture = SubResource("AtlasTexture_78exd")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="picInnovation5" type="TextureRect" parent="CanvasLayer/PopupRouteInnovation/fondInnovationNiveau" unique_id=2097177957]
+layout_mode = 0
+offset_left = 500.0
+offset_top = 322.0
+offset_right = 632.0
+offset_bottom = 447.0
+texture = SubResource("AtlasTexture_ebggh")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="picInnovation6" type="TextureRect" parent="CanvasLayer/PopupRouteInnovation/fondInnovationNiveau" unique_id=376701713]
+layout_mode = 0
+offset_left = 300.0
+offset_top = 322.0
+offset_right = 432.0
+offset_bottom = 447.0
+texture = SubResource("AtlasTexture_oamv8")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="closeButton" type="TextureButton" parent="CanvasLayer/PopupRouteInnovation/fondInnovationNiveau" unique_id=462368862]
+layout_mode = 0
+offset_left = 857.0
+offset_top = 58.0
+offset_right = 921.0
+offset_bottom = 90.0
+mouse_default_cursor_shape = 2
+texture_normal = SubResource("AtlasTexture_oet0f")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="fleche1" type="Control" parent="CanvasLayer/PopupRouteInnovation/fondInnovationNiveau" unique_id=1745263038]
+anchors_preset = 0
+offset_left = 428.0
+offset_top = 201.0
+offset_right = 502.0
+offset_bottom = 224.0
+script = ExtResource("30_w7bhq")
+
+[node name="fleche2" type="Control" parent="CanvasLayer/PopupRouteInnovation/fondInnovationNiveau" unique_id=645441532]
+anchors_preset = 0
+offset_left = 630.0
+offset_top = 202.0
+offset_right = 702.0
+offset_bottom = 225.0
+script = ExtResource("30_w7bhq")
+
+[node name="fleche3" type="Control" parent="CanvasLayer/PopupRouteInnovation/fondInnovationNiveau" unique_id=425997039]
+anchors_preset = 0
+offset_left = 744.0
+offset_top = 273.0
+offset_right = 794.3241
+offset_bottom = 322.0
+script = ExtResource("30_w7bhq")
+direction = Vector2(0, 1)
+
+[node name="fleche4" type="Control" parent="CanvasLayer/PopupRouteInnovation/fondInnovationNiveau" unique_id=1888852363]
+anchors_preset = 0
+offset_left = 630.0
+offset_top = 373.0
+offset_right = 702.0
+offset_bottom = 396.0
+script = ExtResource("30_w7bhq")
+direction = Vector2(-1, 0)
+
+[node name="fleche5" type="Control" parent="CanvasLayer/PopupRouteInnovation/fondInnovationNiveau" unique_id=2103449834]
+anchors_preset = 0
+offset_left = 431.0
+offset_top = 374.0
+offset_right = 503.0
+offset_bottom = 397.0
+script = ExtResource("30_w7bhq")
+direction = Vector2(-1, 0)
 
 [node name="WorldTimer" type="Timer" parent="." unique_id=573023174]
 autostart = true
@@ -2267,6 +2388,7 @@ bus = &"Loud_SFX"
 [connection signal="pressed" from="CanvasLayer/PanelScience/ContainerScience/ZoominRoute" to="." method="_on_zoomin_route_pressed"]
 [connection signal="pressed" from="CanvasLayer/ExtraStatsToggle" to="." method="_on_extra_stats_toggle_pressed"]
 [connection signal="pressed" from="CanvasLayer/HomeBtn" to="." method="_on_home_btn_pressed"]
+[connection signal="pressed" from="CanvasLayer/PopupRouteInnovation/fondInnovationNiveau/closeButton" to="." method="_on_close_button_pressed"]
 [connection signal="close_requested" from="InnovationsZoom" to="." method="_on_innovations_zoom_close_requested"]
 [connection signal="canceled" from="FenetreExit" to="." method="_on_fenetre_exit_canceled"]
 [connection signal="confirmed" from="FenetreExit" to="." method="_on_fenetre_exit_confirmed"]

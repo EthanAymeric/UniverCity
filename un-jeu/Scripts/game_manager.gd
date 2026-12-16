@@ -350,7 +350,6 @@ func _ready() -> void:
 	actualiser_fleches_innovations()
 	
 	# Prépare le bouton pour l'affichage de la fenêtre et cache cette dernière comme elle n'est pas encore appelée
-	bouton_innovations.pressed.connect(_on_bouton_innovations_pressed)
 	popup.hide()
 	
 	# Gestion de la texture des innovations : initialisation
@@ -890,7 +889,7 @@ func _get_batiments_du_palier(palier: int) -> Array[int]:
 			return []
 
 func is_building_unlocked(index: int) -> bool:
-	if index == 0 or index == 6: # <-- Pensez à changer 5 en 6 pour l'École !
+	if index == 0 or index == 6:
 		return true
 
 	for p in range(1, palier_science + 1):

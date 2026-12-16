@@ -37,8 +37,8 @@
 [ext_resource type="Texture2D" uid="uid://b0fglc0ok3o3h" path="res://Assets/Ressources/Passage_Niveau/fond_nouv_batiment.png" id="26_deps0"]
 [ext_resource type="AudioStream" uid="uid://desf52vnsdu8o" path="res://Assets/SFX/destroy_building.mp3" id="27_bqfsd"]
 [ext_resource type="AudioStream" uid="uid://dy0363to1pfjr" path="res://Assets/SFX/object_select.mp3" id="28_bqfsd"]
-[ext_resource type="Texture2D" uid="uid://bmori7r82ra7g" path="res://Assets/Ressources/Route_Innovation/fond_route_innovation.png" id="29_dllfk"]
 [ext_resource type="AudioStream" uid="uid://bxe7vjnjc40s" path="res://Assets/SFX/open_menu.mp3" id="29_kfamv"]
+[ext_resource type="Texture2D" uid="uid://dfy0evohqgtwm" path="res://Assets/Ressources/Route_Innovation/fond_route_innovation_etoile.png" id="29_w7bhq"]
 [ext_resource type="AudioStream" uid="uid://dniu3tgvdqdii" path="res://Assets/SFX/menu_slide.mp3" id="30_kxahm"]
 [ext_resource type="Script" uid="uid://dsexu8ryd8jev" path="res://Scripts/clean_arrow.gd" id="30_w7bhq"]
 
@@ -1348,14 +1348,7 @@ texture = SubResource("AtlasTexture_8musy")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer4" unique_id=832572937]
 layout_mode = 2
-
-[node name="BarreEnPosteOuvrier" type="ProgressBar" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer4/VBoxContainer" unique_id=1225388637]
-custom_minimum_size = Vector2(170, 20)
-layout_mode = 2
-size_flags_vertical = 4
-size_flags_stretch_ratio = 0.83
-theme_override_styles/background = SubResource("StyleBoxFlat_dra8o")
-theme_override_styles/fill = SubResource("StyleBoxFlat_chwmy")
+alignment = 1
 
 [node name="BarreChomageOuvrier" type="ProgressBar" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer4/VBoxContainer" unique_id=677483207]
 custom_minimum_size = Vector2(170, 20)
@@ -1735,17 +1728,17 @@ stretch_mode = 5
 [node name="CadenasTech" type="TextureRect" parent="CanvasLayer" unique_id=1308131248]
 custom_maximum_size = Vector2(25, 30)
 offset_left = 126.0
-offset_top = 456.0
+offset_top = 445.0
 offset_right = 151.0
-offset_bottom = 486.0
+offset_bottom = 475.0
 texture = ExtResource("21_beyuu")
 
 [node name="CadenasInge" type="TextureRect" parent="CanvasLayer" unique_id=598594251]
 custom_maximum_size = Vector2(25, 30)
 offset_left = 126.0
-offset_top = 512.0
+offset_top = 505.0
 offset_right = 151.0
-offset_bottom = 542.0
+offset_bottom = 535.0
 texture = SubResource("CompressedTexture2D_hoa6g")
 
 [node name="InfoAchatBatiment" type="TextureRect" parent="CanvasLayer" unique_id=340964515]
@@ -1906,7 +1899,7 @@ autowrap_mode = 3
 
 [node name="fondNouveauxBatiments" type="TextureRect" parent="CanvasLayer/PopupNiveau" unique_id=113816526]
 layout_mode = 0
-offset_left = 102.0
+offset_left = 100.0
 offset_top = 12.0
 offset_right = 1275.0
 offset_bottom = 531.0
@@ -1956,80 +1949,80 @@ mouse_filter = 2
 
 [node name="fondInnovationNiveau" type="TextureRect" parent="CanvasLayer/PopupRouteInnovation" unique_id=705920291]
 layout_mode = 0
-offset_left = 123.0
-offset_top = 49.0
-offset_right = 1239.0
-offset_bottom = 542.0
-texture = ExtResource("29_dllfk")
+offset_left = 193.0
+offset_top = 89.0
+offset_right = 1179.0
+offset_bottom = 517.0
+texture = ExtResource("29_w7bhq")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="picInnovation1" type="TextureRect" parent="CanvasLayer/PopupRouteInnovation/fondInnovationNiveau" unique_id=1855389092]
 layout_mode = 0
-offset_left = 300.0
-offset_top = 150.0
-offset_right = 432.0
-offset_bottom = 275.0
+offset_left = 230.0
+offset_top = 109.0
+offset_right = 362.0
+offset_bottom = 234.0
 texture = SubResource("AtlasTexture_xna76")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="picInnovation2" type="TextureRect" parent="CanvasLayer/PopupRouteInnovation/fondInnovationNiveau" unique_id=1190565569]
 layout_mode = 0
-offset_left = 500.0
-offset_top = 150.0
-offset_right = 632.0
-offset_bottom = 275.0
+offset_left = 430.0
+offset_top = 109.0
+offset_right = 562.0
+offset_bottom = 234.0
 texture = SubResource("AtlasTexture_vkf6r")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="picInnovation3" type="TextureRect" parent="CanvasLayer/PopupRouteInnovation/fondInnovationNiveau" unique_id=337901638]
 layout_mode = 0
-offset_left = 700.0
-offset_top = 150.0
-offset_right = 832.0
-offset_bottom = 275.0
+offset_left = 630.0
+offset_top = 109.0
+offset_right = 762.0
+offset_bottom = 234.0
 texture = SubResource("AtlasTexture_p6sci")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="picInnovation4" type="TextureRect" parent="CanvasLayer/PopupRouteInnovation/fondInnovationNiveau" unique_id=826830469]
 layout_mode = 0
-offset_left = 700.0
-offset_top = 322.0
-offset_right = 832.0
-offset_bottom = 447.0
+offset_left = 630.0
+offset_top = 281.0
+offset_right = 762.0
+offset_bottom = 406.0
 texture = SubResource("AtlasTexture_78exd")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="picInnovation5" type="TextureRect" parent="CanvasLayer/PopupRouteInnovation/fondInnovationNiveau" unique_id=2097177957]
 layout_mode = 0
-offset_left = 500.0
-offset_top = 322.0
-offset_right = 632.0
-offset_bottom = 447.0
+offset_left = 430.0
+offset_top = 281.0
+offset_right = 562.0
+offset_bottom = 406.0
 texture = SubResource("AtlasTexture_ebggh")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="picInnovation6" type="TextureRect" parent="CanvasLayer/PopupRouteInnovation/fondInnovationNiveau" unique_id=376701713]
 layout_mode = 0
-offset_left = 300.0
-offset_top = 322.0
-offset_right = 432.0
-offset_bottom = 447.0
+offset_left = 230.0
+offset_top = 281.0
+offset_right = 362.0
+offset_bottom = 406.0
 texture = SubResource("AtlasTexture_oamv8")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="closeButton" type="TextureButton" parent="CanvasLayer/PopupRouteInnovation/fondInnovationNiveau" unique_id=462368862]
 layout_mode = 0
-offset_left = 857.0
-offset_top = 58.0
-offset_right = 921.0
-offset_bottom = 90.0
+offset_left = 787.0
+offset_top = 17.0
+offset_right = 851.0
+offset_bottom = 49.0
 mouse_default_cursor_shape = 2
 texture_normal = SubResource("AtlasTexture_oet0f")
 ignore_texture_size = true
@@ -2037,44 +2030,44 @@ stretch_mode = 5
 
 [node name="fleche1" type="Control" parent="CanvasLayer/PopupRouteInnovation/fondInnovationNiveau" unique_id=1745263038]
 anchors_preset = 0
-offset_left = 428.0
-offset_top = 201.0
-offset_right = 502.0
-offset_bottom = 224.0
+offset_left = 358.0
+offset_top = 160.0
+offset_right = 432.0
+offset_bottom = 183.0
 script = ExtResource("30_w7bhq")
 
 [node name="fleche2" type="Control" parent="CanvasLayer/PopupRouteInnovation/fondInnovationNiveau" unique_id=645441532]
 anchors_preset = 0
-offset_left = 630.0
-offset_top = 202.0
-offset_right = 702.0
-offset_bottom = 225.0
+offset_left = 560.0
+offset_top = 161.0
+offset_right = 632.0
+offset_bottom = 184.0
 script = ExtResource("30_w7bhq")
 
 [node name="fleche3" type="Control" parent="CanvasLayer/PopupRouteInnovation/fondInnovationNiveau" unique_id=425997039]
 anchors_preset = 0
-offset_left = 744.0
-offset_top = 273.0
-offset_right = 794.3241
-offset_bottom = 322.0
+offset_left = 674.0
+offset_top = 232.0
+offset_right = 724.3241
+offset_bottom = 281.0
 script = ExtResource("30_w7bhq")
 direction = Vector2(0, 1)
 
 [node name="fleche4" type="Control" parent="CanvasLayer/PopupRouteInnovation/fondInnovationNiveau" unique_id=1888852363]
 anchors_preset = 0
-offset_left = 630.0
-offset_top = 373.0
-offset_right = 702.0
-offset_bottom = 396.0
+offset_left = 560.0
+offset_top = 332.0
+offset_right = 632.0
+offset_bottom = 355.0
 script = ExtResource("30_w7bhq")
 direction = Vector2(-1, 0)
 
 [node name="fleche5" type="Control" parent="CanvasLayer/PopupRouteInnovation/fondInnovationNiveau" unique_id=2103449834]
 anchors_preset = 0
-offset_left = 431.0
-offset_top = 374.0
-offset_right = 503.0
-offset_bottom = 397.0
+offset_left = 361.0
+offset_top = 333.0
+offset_right = 433.0
+offset_bottom = 356.0
 script = ExtResource("30_w7bhq")
 direction = Vector2(-1, 0)
 
@@ -2368,7 +2361,6 @@ stream = ExtResource("30_kxahm")
 bus = &"Loud_SFX"
 
 [connection signal="pressed" from="CanvasLayer/PanneauGauche/VBoxContainer/BoutonInnovations" to="." method="_on_btn_inno_pressed"]
-[connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer4/VBoxContainer/BarreEnPosteOuvrier" to="." method="_on_barre_en_poste_ouvrier_mouse_entered"]
 [connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer4/VBoxContainer/BarreChomageOuvrier" to="." method="_on_barre_chomage_ouvrier_mouse_entered"]
 [connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreEnPosteOuvrier" to="." method="_on_barre_en_poste_ouvrier_mouse_entered"]
 [connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreChomageOuvrier" to="." method="_on_barre_chomage_ouvrier_mouse_entered"]

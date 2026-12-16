@@ -256,6 +256,8 @@ func _ready() -> void:
 	preview_sprite.visible = false
 	preview_sprite.z_index = 1
 	
+	bouton_innovations.texture_normal = images_innovations[palier_science]
+	
 	# Connexion des boutons de bâtiment
 	if not ferme_btn.pressed.is_connected(_on_ferme_pressed):
 		ferme_btn.pressed.connect(_on_ferme_pressed)
@@ -830,6 +832,7 @@ func add_science(score):
 	while score_science >= max_science and palier_science < PALIER_MAX:
 		score_science -= max_science
 		palier_science += 1
+		actualiser_bouton_innovations()
 
 		var nouveaux := _get_batiments_du_palier(palier_science)
 		for idx in nouveaux:
@@ -853,9 +856,9 @@ func _get_batiments_du_palier(palier: int) -> Array[int]:
 		2:
 			return [2, 7] # Gratte-ciel (2) + Lycée (7)
 		3:
-			return [3] # Centrale Nucléaire (3) + Tour (4) + Université (8) (à ajuster selon vos paliers)
+			return [3] # Centrale Nucléaire (3) 
 		4:
-			return [4, 8]    # Fusée (5)
+			return [4, 8]    # + Tour (4) + Université (8)
 		5:
 			return [5]    # Fusée (5)
 		_:
@@ -1078,7 +1081,7 @@ func _on_innovations_zoom_close_requested():
 func _on_bouton_innovations_pressed():
 	if popup.visible:
 		popup.hide()
-		bouton_innovations.texture_normal = text_innovations
+		bouton_innovations.texture_normal = images_innovations[palier_science]
 	else:
 		popup.show()
 		bouton_innovations.texture_normal = text_moins
@@ -1293,3 +1296,7 @@ func _on_building_gui_input(event: InputEvent, index: int):
 			else:
 				afficher_info(index)
 				
+
+func actualiser_bouton_innovations() -> void:
+	if images_innovations.size() > palier_science:
+		bouton_innovations.texture_normal = images_innovations[palier_science]

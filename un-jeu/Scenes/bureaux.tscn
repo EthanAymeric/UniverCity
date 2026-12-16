@@ -1,7 +1,9 @@
 [gd_scene format=3 uid="uid://dnupu1jwufp6e"]
 
 [ext_resource type="Script" uid="uid://dvl48uy3p3ple" path="res://Scripts/building.gd" id="1_v72md"]
-[ext_resource type="Texture2D" uid="uid://bt2xi6vnsbhit" path="res://Assets/spritesheet_batiments.png" id="2_dom8t"]
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_v72md"]
+load_path = "res://.godot/imported/spritesheet_batiments.png-de3ad9fc39fa9a3cfa4cbc3651e27c65.ctex"
 
 [node name="bureaux" type="Node2D" unique_id=213782184]
 script = ExtResource("1_v72md")
@@ -14,6 +16,6 @@ qualification_level = 2
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=259565930]
 scale = Vector2(0.35, 0.35)
-texture = ExtResource("2_dom8t")
+texture = SubResource("CompressedTexture2D_v72md")
 region_enabled = true
 region_rect = Rect2(0.8, 1500.107, 243, 230)

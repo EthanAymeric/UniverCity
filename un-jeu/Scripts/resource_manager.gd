@@ -13,7 +13,7 @@ signal game_over_triggered(resource_type: int, reason: String)
 @export var agricultural_initial: float = 60.0
 @export var agricultural_production_interval: float = 5.0
 @export var agricultural_need_interval: float = 5.0
-@export var agricultural_need_amount: float = 25.0
+@export var agricultural_need_amount: float = 15.0
 @export var agricultural_grace_duration: float = 12.0
 
 @export_group("Produit Industriel")
@@ -21,7 +21,7 @@ signal game_over_triggered(resource_type: int, reason: String)
 @export var industrial_initial_on_unlock: float = 60.0
 @export var industrial_production_interval: float = 5.0
 @export var industrial_need_interval: float = 5.0
-@export var industrial_need_amount: float = 25.0
+@export var industrial_need_amount: float = 15.0
 @export var industrial_grace_duration: float = 12.0
 
 var buildings_container: Node2D = null
@@ -51,14 +51,16 @@ func reset_resources(start_industrial_unlocked: bool = false) -> void:
 		agricultural_max,
 		agricultural_production_interval,
 		agricultural_need_interval,
-		agricultural_grace_duration
+		agricultural_grace_duration,
+		false
 	)
 	_states[Building.ProducedResourceType.INDUSTRIAL] = _make_state(
 		industrial_initial_on_unlock if industrial_unlocked else 0.0,
 		industrial_max,
 		industrial_production_interval,
 		industrial_need_interval,
-		industrial_grace_duration
+		industrial_grace_duration,
+		industrial_unlocked
 	)
 
 	industrial_unlocked_changed.emit(industrial_unlocked)
@@ -75,7 +77,8 @@ func unlock_industrial() -> void:
 		industrial_max,
 		industrial_production_interval,
 		industrial_need_interval,
-		industrial_grace_duration
+		industrial_grace_duration,
+		true
 	)
 
 	industrial_unlocked_changed.emit(true)
@@ -147,6 +150,7 @@ func get_resource_snapshot(resource_type: int) -> Dictionary:
 			"grace_duration": 1.0,
 			"in_shortage": false,
 			"unlocked": false,
+			"consumption_active": false,
 			"production_rate": 0.0
 		}
 
@@ -168,6 +172,7 @@ func get_resource_snapshot(resource_type: int) -> Dictionary:
 		"grace_duration": agricultural_grace_duration if is_agri else industrial_grace_duration,
 		"in_shortage": bool(state["in_shortage"]),
 		"unlocked": true if is_agri else industrial_unlocked,
+		"consumption_active": bool(state.get("consumption_active", true)),
 		"production_rate": float(rates.get(resource_type, 0.0))
 	}
 
@@ -176,7 +181,8 @@ func _make_state(
 	max_val: float,
 	prod_interval: float,
 	need_interval: float,
-	grace: float
+	grace: float,
+	start_consumption_active: bool = true
 ) -> Dictionary:
 	var safe_max: float = maxf(max_val, 1.0)
 	return {
@@ -185,7 +191,8 @@ func _make_state(
 		"prod_timer": maxf(prod_interval, 0.1),
 		"need_timer": maxf(need_interval, 0.1),
 		"grace_remaining": maxf(grace, 0.1),
-		"in_shortage": initial_val <= 0.0
+		"in_shortage": initial_val <= 0.0,
+		"consumption_active": start_consumption_active
 	}
 
 func _step_resource(
@@ -206,11 +213,20 @@ func _step_resource(
 	var safe_grace: float = maxf(grace_duration, 0.1)
 	var max_val: float = float(state["max"])
 
-	state["prod_timer"] = float(state["prod_timer"]) - delta
-	while float(state["prod_timer"]) <= 0.0:
-		state["prod_timer"] = float(state["prod_timer"]) + safe_prod_interval
-		if production_per_cycle > 0.0:
+	if production_per_cycle > 0.0:
+		state["consumption_active"] = true
+		state["prod_timer"] = float(state["prod_timer"]) - delta
+		while float(state["prod_timer"]) <= 0.0:
+			state["prod_timer"] = float(state["prod_timer"]) + safe_prod_interval
 			state["amount"] = minf(float(state["amount"]) + production_per_cycle, max_val)
+	else:
+		state["prod_timer"] = safe_prod_interval
+
+	if not bool(state.get("consumption_active", true)):
+		state["need_timer"] = safe_need_interval
+		state["grace_remaining"] = safe_grace
+		state["in_shortage"] = false
+		return
 
 	state["need_timer"] = float(state["need_timer"]) - delta
 	while float(state["need_timer"]) <= 0.0:

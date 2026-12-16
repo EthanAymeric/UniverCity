@@ -1395,6 +1395,7 @@ func _update_single_resource_gauge(
 	var need_amount: float = float(snapshot.get("need_amount", 0.0))
 	var need_interval: float = float(snapshot.get("need_interval", 1.0))
 	var in_shortage: bool = bool(snapshot.get("in_shortage", false))
+	var consumption_active: bool = bool(snapshot.get("consumption_active", true))
 	var grace_rem: float = float(snapshot.get("grace_remaining", 0.0))
 
 	label.text = "%s : %d / %d" % [title, roundi(amount), roundi(max_val)]
@@ -1402,7 +1403,12 @@ func _update_single_resource_gauge(
 	bar.max_value = max_val
 	bar.value = amount
 
-	if in_shortage:
+	if not consumption_active:
+		_set_bar_fill_color(bar, normal_color)
+		status_label.text = "En attente de production"
+		status_label.add_theme_color_override("font_color", Color(0.85, 0.94, 0.85, 0.9))
+		panel.modulate = Color.WHITE
+	elif in_shortage:
 		var pulse: float = 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) * 0.012)
 		_set_bar_fill_color(bar, COLOR_RESOURCE_CRITICAL)
 		status_label.text = "PÉNURIE ! %.1fs" % grace_rem

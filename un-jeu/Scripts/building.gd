@@ -6,6 +6,12 @@ enum BuildingType {
 	SCHOOL = 1
 }
 
+enum ProducedResourceType {
+	NONE = 0,
+	AGRICULTURAL = 1,
+	INDUSTRIAL = 2
+}
+
 ## Taille en cases de grille (1x1 pour une tuile 32x32, 2x2 pour 64x64, etc.)
 @export var footprint: Vector2i = Vector2i(1, 1)
 
@@ -23,6 +29,11 @@ enum BuildingType {
 ## Pour SCHOOL : niveau de diplôme obtenu à la sortie (entrée = ce niveau - 1).
 @export var qualification_level: Citizen.EducationLevel = Citizen.EducationLevel.OUVRIER
 @export var training_duration: float = 20.0
+
+@export_group("Production de ressources")
+@export var produced_resource: ProducedResourceType = ProducedResourceType.NONE
+@export var base_resource_production: float = 0.0
+@export var worker_resource_production: float = 0.0
 
 @onready var sprite: Sprite2D = get_node_or_null("Sprite2D") as Sprite2D
 @onready var chantier_anim: AnimatedSprite2D = get_node_or_null("ChantierAnim") as AnimatedSprite2D
@@ -46,6 +57,14 @@ func is_school() -> bool:
 
 func is_production() -> bool:
 	return building_type == BuildingType.PRODUCTION
+
+## Calcule la production de ressource agricole/industrielle par seconde
+func get_resource_production() -> float:
+	if is_constructing or is_queued_for_deletion() or produced_resource == ProducedResourceType.NONE:
+		return 0.0
+	if building_type != BuildingType.PRODUCTION:
+		return 0.0
+	return maxf(base_resource_production + float(get_assigned_count()) * worker_resource_production, 0.0)
 
 func get_assigned_count() -> int:
 	return assigned_citizens.size()

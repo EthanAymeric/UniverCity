@@ -113,6 +113,8 @@ func _refresh_school_view() -> void:
 
 	_count_label.text = "%d / %d" % [completed, cycle_target]
 	_former_button.visible = true
+	_minus_button.visible = true
+	_plus_button.visible = true
 	_role_icon.texture = _student_icon
 
 	if target_building.is_constructing:
@@ -176,15 +178,14 @@ func _refresh_production_view() -> void:
 
 	_former_button.visible = false
 	_training_bar.visible = false
+	_minus_button.visible = false
+	_plus_button.visible = false
 	_role_icon.texture = _icon_textures.get(int(req_level), _student_icon)
 
 	_info_label.text = "Poste : %s (%d dispo)" % [
 		_level_label(req_level),
 		available_unemployed
 	]
-
-	_minus_button.disabled = assigned <= 0
-	_plus_button.disabled = not population_manager.can_assign_to_production(target_building, 1)
 
 func _on_former_pressed() -> void:
 	if not is_instance_valid(target_building) or not population_manager:
@@ -195,21 +196,19 @@ func _on_former_pressed() -> void:
 func _on_minus_pressed() -> void:
 	if not is_instance_valid(target_building) or not population_manager:
 		return
+	if not target_building.is_school():
+		return
 	var step: int = 5 if Input.is_key_pressed(KEY_SHIFT) else 1
-	if target_building.is_school():
-		population_manager.adjust_school_cycle_target(target_building, -step)
-	else:
-		population_manager.unassign_from_production(target_building, step)
+	population_manager.adjust_school_cycle_target(target_building, -step)
 	refresh()
 
 func _on_plus_pressed() -> void:
 	if not is_instance_valid(target_building) or not population_manager:
 		return
+	if not target_building.is_school():
+		return
 	var step: int = 5 if Input.is_key_pressed(KEY_SHIFT) else 1
-	if target_building.is_school():
-		population_manager.adjust_school_cycle_target(target_building, step)
-	else:
-		population_manager.assign_to_production(target_building, step)
+	population_manager.adjust_school_cycle_target(target_building, step)
 	refresh()
 
 func _init_icons() -> void:

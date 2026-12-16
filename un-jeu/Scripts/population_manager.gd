@@ -84,12 +84,24 @@ func register_building(building: Building) -> void:
 				building.construction_finished.connect(_on_school_construction_finished, CONNECT_ONE_SHOT)
 		else:
 			start_school_cycle(building)
+	elif building.is_production():
+		if building.is_constructing:
+			if not building.construction_finished.is_connected(_on_production_construction_finished):
+				building.construction_finished.connect(_on_production_construction_finished, CONNECT_ONE_SHOT)
+		else:
+			assign_to_production(building, building.get_available_slots())
 
 func _on_school_construction_finished(building: Building) -> void:
 	if not is_instance_valid(building) or not registered_buildings.has(building):
 		return
 	if building.is_school() and not building.is_cycle_active:
 		start_school_cycle(building)
+
+func _on_production_construction_finished(building: Building) -> void:
+	if not is_instance_valid(building) or not registered_buildings.has(building):
+		return
+	if building.is_production():
+		assign_to_production(building, building.get_available_slots())
 
 # =============================================================================
 # GESTION DES ÉCOLES (FORMATION PERSONNE PAR PERSONNE & CYCLES)

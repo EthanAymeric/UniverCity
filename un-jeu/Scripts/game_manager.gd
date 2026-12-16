@@ -7,6 +7,7 @@ extends Node2D
 @onready var preview_sprite: Sprite2D = $PreviewSprite
 @onready var island_zone: Polygon2D = $IslandZone
 @onready var zone_bloquees: Area2D = $ZonesBlocages
+@onready var map_background: Sprite2D = $MapBackground
 @onready var canvas_layer: CanvasLayer = $CanvasLayer
 
 ### Bouton de suppression de bâtiments
@@ -184,6 +185,8 @@ var is_game_over: bool = false
 var _bar_fill_styles: Dictionary = {}
 var _building_info_cache: Dictionary = {}
 var _current_info_index: int = -1
+var _map_bg_image: Image = null
+var _map_bg_texture: ImageTexture = null
 
 const MAIN_MENU_SCENE_PATH := "res://Scenes/main_menu.tscn"
 const COLOR_AGRI_NORMAL := Color(0.91, 0.47, 0.31, 1.0)
@@ -592,61 +595,218 @@ func can_place(top_left: Vector2i, footprint: Vector2i) -> bool:
 			if not island_zone.is_point_inside(world_position):
 				return false
 
+	return true
+
+func _get_building_world_rect(top_left: Vector2i, footprint: Vector2i) -> Rect2:
 	var tile_size: Vector2 = Vector2(sol.tile_set.tile_size) if sol.tile_set else Vector2(32.0, 32.0)
 	var half_tile: Vector2 = tile_size * 0.5
 	var last_cell: Vector2i = top_left + footprint - Vector2i.ONE
 	var rect_min_global: Vector2 = sol.to_global(sol.map_to_local(top_left) - half_tile)
 	var rect_max_global: Vector2 = sol.to_global(sol.map_to_local(last_cell) + half_tile)
+	return Rect2(rect_min_global, rect_max_global - rect_min_global)
 
-	var building_rect := Rect2(rect_min_global, rect_max_global - rect_min_global)
-
-	if overlaps_blocking_zone(building_rect):
+func _zone_overlaps_rect(zone: CollisionPolygon2D, world_rect: Rect2) -> bool:
+	if not is_instance_valid(zone) or zone.disabled:
 		return false
+	var polygon: PackedVector2Array = zone.polygon
+	if polygon.size() < 3:
+		return false
+	var zone_xform: Transform2D = zone.global_transform
+	var points := PackedVector2Array()
+	for point: Vector2 in polygon:
+		points.append(zone_xform * point)
 
-	return true
+	var corners: Array[Vector2] = [
+		world_rect.position,
+		world_rect.position + Vector2(world_rect.size.x, 0.0),
+		world_rect.position + Vector2(0.0, world_rect.size.y),
+		world_rect.position + world_rect.size
+	]
 
-func overlaps_blocking_zone(world_rect: Rect2) -> bool:
-	var zones := zone_bloquees.get_children()
+	for corner: Vector2 in corners:
+		if Geometry2D.is_point_in_polygon(corner, points):
+			return true
 
-	for zone in zones:
-		if zone is CollisionPolygon2D:
-			var polygon: PackedVector2Array = zone.polygon
-			var global_transform: Transform2D = zone.global_transform
-			var points := PackedVector2Array()
+	for point: Vector2 in points:
+		if world_rect.has_point(point):
+			return true
 
-			for point in polygon:
-				points.append(global_transform * point)
+	var rect_points := PackedVector2Array([
+		corners[0], corners[1],
+		corners[3], corners[2]
+	])
 
-			var corners := [
-				world_rect.position,
-				world_rect.position + Vector2(world_rect.size.x, 0),
-				world_rect.position + Vector2(0, world_rect.size.y),
-				world_rect.position + world_rect.size
-			]
-
-			for corner in corners:
-				if Geometry2D.is_point_in_polygon(corner, points):
-					return true
-
-			for point in points:
-				if world_rect.has_point(point):
-					return true
-
-			var rect_points := PackedVector2Array([
-				corners[0], corners[1],
-				corners[3], corners[2]
-			])
-
-			for i in range(points.size()):
-				var a := points[i]
-				var b := points[(i + 1) % points.size()]
-				for j in range(rect_points.size()):
-					var c := rect_points[j]
-					var d := rect_points[(j + 1) % rect_points.size()]
-					if Geometry2D.segment_intersects_segment(a, b, c, d) != null:
-						return true
+	for i: int in range(points.size()):
+		var a: Vector2 = points[i]
+		var b: Vector2 = points[(i + 1) % points.size()]
+		for j: int in range(rect_points.size()):
+			var c: Vector2 = rect_points[j]
+			var d: Vector2 = rect_points[(j + 1) % rect_points.size()]
+			if Geometry2D.segment_intersects_segment(a, b, c, d) != null:
+				return true
 
 	return false
+
+func _get_overlapping_decoration_zones(world_rect: Rect2) -> Array[CollisionPolygon2D]:
+	var result: Array[CollisionPolygon2D] = []
+	if not is_instance_valid(zone_bloquees):
+		return result
+	for zone: Node in zone_bloquees.get_children():
+		if zone is CollisionPolygon2D and _zone_overlaps_rect(zone as CollisionPolygon2D, world_rect):
+			result.append(zone as CollisionPolygon2D)
+	return result
+
+func overlaps_blocking_zone(world_rect: Rect2) -> bool:
+	return not _get_overlapping_decoration_zones(world_rect).is_empty()
+
+## Détruit les décorations (arbres, rochers, buissons, tuiles non-interdites) sous un bâtiment posé
+func _destroy_decorations_under_building(
+	top_left: Vector2i,
+	footprint: Vector2i,
+	cells: Array[Vector2i]
+) -> void:
+	if decoration:
+		for c: Vector2i in cells:
+			if decoration.get_cell_source_id(c) == -1:
+				continue
+			var td := decoration.get_cell_tile_data(c)
+			if td == null or not bool(td.get_custom_data("interdit")):
+				decoration.erase_cell(c)
+
+	var world_rect: Rect2 = _get_building_world_rect(top_left, footprint)
+	var hit_zones: Array[CollisionPolygon2D] = _get_overlapping_decoration_zones(world_rect)
+	if hit_zones.is_empty():
+		return
+
+	if not _ensure_editable_map_background():
+		for zone: CollisionPolygon2D in hit_zones:
+			zone.disabled = true
+		return
+
+	var img_size := Vector2(_map_bg_image.get_size())
+	var modified := false
+	for zone: CollisionPolygon2D in hit_zones:
+		zone.disabled = true
+		var img_poly := PackedVector2Array()
+		var zone_xform: Transform2D = zone.global_transform
+		for p: Vector2 in zone.polygon:
+			var gp: Vector2 = zone_xform * p
+			img_poly.append(map_background.to_local(gp) + img_size * 0.5)
+		_erase_decoration_polygon(_map_bg_image, img_poly, 14.0, 10.0)
+		modified = true
+
+	if modified and _map_bg_texture:
+		_map_bg_texture.update(_map_bg_image)
+
+func _ensure_editable_map_background() -> bool:
+	if _map_bg_image != null and _map_bg_texture != null:
+		return true
+	if not is_instance_valid(map_background) or map_background.texture == null:
+		return false
+	var src_img: Image = map_background.texture.get_image()
+	if src_img == null:
+		return false
+	_map_bg_image = src_img.duplicate() as Image
+	if _map_bg_image.is_compressed():
+		_map_bg_image.decompress()
+	if _map_bg_image.get_format() != Image.FORMAT_RGBA8:
+		_map_bg_image.convert(Image.FORMAT_RGBA8)
+	_map_bg_texture = ImageTexture.create_from_image(_map_bg_image)
+	map_background.texture = _map_bg_texture
+	return true
+
+func _erase_decoration_polygon(
+	img: Image,
+	poly: PackedVector2Array,
+	expand_px: float,
+	feather_px: float
+) -> void:
+	if poly.size() < 3:
+		return
+	var w: int = img.get_width()
+	var h: int = img.get_height()
+	var min_x: float = INF
+	var min_y: float = INF
+	var max_x: float = -INF
+	var max_y: float = -INF
+	var centroid: Vector2 = Vector2.ZERO
+	for p: Vector2 in poly:
+		min_x = minf(min_x, p.x)
+		min_y = minf(min_y, p.y)
+		max_x = maxf(max_x, p.x)
+		max_y = maxf(max_y, p.y)
+		centroid += p
+	centroid /= float(poly.size())
+
+	var expanded := PackedVector2Array()
+	for p: Vector2 in poly:
+		var dir: Vector2 = p - centroid
+		var len_d: float = dir.length()
+		expanded.append(p + (dir / len_d) * expand_px if len_d > 0.001 else p)
+
+	var sample_pad: int = int(ceil(expand_px + feather_px + 20.0))
+	var sx0: int = maxi(0, int(floor(min_x)) - sample_pad)
+	var sy0: int = maxi(0, int(floor(min_y)) - sample_pad)
+	var sx1: int = mini(w - 1, int(ceil(max_x)) + sample_pad)
+	var sy1: int = mini(h - 1, int(ceil(max_y)) + sample_pad)
+
+	var r_sum: float = 0.0
+	var g_sum: float = 0.0
+	var b_sum: float = 0.0
+	var count: int = 0
+	for y: int in range(sy0, sy1 + 1, 2):
+		for x: int in range(sx0, sx1 + 1, 2):
+			var pt := Vector2(float(x), float(y))
+			if Geometry2D.is_point_in_polygon(pt, expanded):
+				continue
+			var d: float = _dist_to_polygon_edges(pt, expanded)
+			if d >= feather_px and d <= feather_px + 18.0:
+				var c: Color = img.get_pixel(x, y)
+				if c.g > c.r + 0.08 and c.g > c.b + 0.20 and c.g > 0.55 and c.r > 0.35:
+					r_sum += c.r
+					g_sum += c.g
+					b_sum += c.b
+					count += 1
+
+	var grass_col := Color(0.525, 0.725, 0.255, 1.0)
+	if count > 0:
+		grass_col = Color(r_sum / float(count), g_sum / float(count), b_sum / float(count), 1.0)
+
+	var bx0: int = maxi(0, int(floor(min_x - expand_px - feather_px - 2.0)))
+	var by0: int = maxi(0, int(floor(min_y - expand_px - feather_px - 2.0)))
+	var bx1: int = mini(w - 1, int(ceil(max_x + expand_px + feather_px + 2.0)))
+	var by1: int = mini(h - 1, int(ceil(max_y + expand_px + feather_px + 2.0)))
+
+	for y: int in range(by0, by1 + 1):
+		for x: int in range(bx0, bx1 + 1):
+			var pt := Vector2(float(x), float(y))
+			var in_core: bool = Geometry2D.is_point_in_polygon(pt, poly)
+			var alpha: float = 0.0
+			if in_core or Geometry2D.is_point_in_polygon(pt, expanded):
+				alpha = 1.0
+			else:
+				var d: float = _dist_to_polygon_edges(pt, expanded)
+				if d < feather_px:
+					var t: float = 1.0 - (d / maxf(feather_px, 0.001))
+					alpha = t * t * (3.0 - 2.0 * t)
+			if alpha > 0.001:
+				var orig: Color = img.get_pixel(x, y)
+				if not in_core:
+					var is_water: bool = orig.b > orig.g
+					var is_sand: bool = orig.r > 0.72 and orig.g > 0.60 and orig.b > 0.38
+					if is_water or is_sand:
+						continue
+				img.set_pixel(x, y, orig.lerp(grass_col, alpha))
+
+func _dist_to_polygon_edges(pt: Vector2, poly: PackedVector2Array) -> float:
+	var best: float = INF
+	var n: int = poly.size()
+	for i: int in range(n):
+		var a: Vector2 = poly[i]
+		var b: Vector2 = poly[(i + 1) % n]
+		var closest: Vector2 = Geometry2D.get_closest_point_to_segment(pt, a, b)
+		best = minf(best, pt.distance_to(closest))
+	return best
 
 ## Démarre le mode placement en copiant automatiquement le visuel et la taille de la scène
 func start_placement(scene: PackedScene) -> void:
@@ -699,6 +859,8 @@ func place_building(top_left: Vector2i, footprint: Vector2i) -> void:
 			var c := top_left + Vector2i(x, y)
 			occupied_cells[c] = building
 			cells.append(c)
+
+	_destroy_decorations_under_building(top_left, footprint, cells)
 
 	building.setup(cells)
 	if building.is_school() and not building.school_relaunch_requested.is_connected(_on_school_relaunch_requested):

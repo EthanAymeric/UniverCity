@@ -17,7 +17,7 @@ extends Node2D
 @onready var usine_btn: TextureButton = $CanvasLayer/BarreBatiment/HBoxContainer/Usine
 @onready var gratte_ciel_btn: TextureButton = $"CanvasLayer/BarreBatiment/HBoxContainer/Gratte-ciel"
 @onready var tour_btn: TextureButton = $CanvasLayer/BarreBatiment/HBoxContainer/Tour
-@onready var centrale_nucleaire_btn: TextureButton = $"CanvasLayer/BarreBatiment/HBoxContainer/Centrale nucleaire"
+@onready var labo_btn: TextureButton = $"CanvasLayer/BarreBatiment/HBoxContainer/Labo"
 @onready var fusee_btn: TextureButton = $CanvasLayer/BarreBatiment/HBoxContainer/Fusee
 @onready var ecole_btn: TextureButton = $CanvasLayer/BarreBatiment/HBoxContainer/Ecole
 @onready var lycee_btn: TextureButton = $CanvasLayer/BarreBatiment/HBoxContainer/Lycee
@@ -91,7 +91,7 @@ const FARM_SCENE_PATH := "res://Scenes/farm.tscn"
 @export var bureaux_scene: PackedScene = preload("res://Scenes/bureaux.tscn")
 @export var datacenter_scene: PackedScene = preload("res://Scenes/datacenter.tscn")
 @export var fusee_scene: PackedScene = preload("res://Scenes/fusee.tscn")
-@export var centrale_nucleaire_scene: PackedScene = preload("res://Scenes/centrale_nucleaire.tscn")
+@export var labo_scene: PackedScene = preload("res://Scenes/labo.tscn")
 
 @export var ecole_scene: PackedScene = preload("res://Scenes/ecole.tscn")
 @export var lycee_scene: PackedScene = preload("res://Scenes/lycee.tscn")
@@ -147,6 +147,13 @@ var etape_popup: int = 0
 @onready var cadenas_inge: TextureRect = $CanvasLayer/CadenasInge
 @onready var pic_tech: TextureRect = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/picTech
 @onready var pic_inge: TextureRect = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/picInge
+@onready var lbl_nonQualif: Label = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer4/VBoxContainer/BarreChomageOuvrier/lblNonQualif
+@onready var lbl_ouvrier_chomage: Label = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreChomageOuvrier/lblOuvrierChomage
+@onready var lbl_ouvrier_poste: Label = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreEnPosteOuvrier/lblOuvrierPoste
+@onready var lbl_tech_chomage: Label = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer/BarreChomageTech/lblTechChomage
+@onready var lbl_tech_poste: Label = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer/BarreEnPosteTech/lblTechPoste
+@onready var lbl_inge_chomage: Label = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer/BarreChomageInge/lblIngeChomage
+@onready var lbl_inge_poste: Label = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer/BarreEnPosteInge/lblIngePoste
 @onready var barre_en_poste_ouvrier : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreEnPosteOuvrier
 @onready var barre_chomage_ouvrier : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreChomageOuvrier
 @onready var barre_en_poste_tech : ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer/BarreEnPosteTech
@@ -165,7 +172,7 @@ var inge_unlocked: bool = false
 	ferme_btn,
 	usine_btn,
 	gratte_ciel_btn,
-	centrale_nucleaire_btn,
+	labo_btn,
 	tour_btn,
 	fusee_btn,
 	ecole_btn,
@@ -179,7 +186,7 @@ var building_names: Array[String] = [
 	"Ferme",
 	"Usine",
 	"Gratte-ciel",
-	"Centrale Nucléaire",
+	"Labo",
 	"Tour",
 	"Fusée",
 	"École",
@@ -282,8 +289,8 @@ func _ready() -> void:
 	if not gratte_ciel_btn.pressed.is_connected(_on_gratteciel_pressed):
 		gratte_ciel_btn.pressed.connect(_on_gratteciel_pressed)
 		
-	if not centrale_nucleaire_btn.pressed.is_connected(_on_centrale_nucleaire_pressed):
-		centrale_nucleaire_btn.pressed.connect(_on_centrale_nucleaire_pressed)
+	if not labo_btn.pressed.is_connected(_on_labo_pressed):
+		labo_btn.pressed.connect(_on_labo_pressed)
 	
 	if not tour_btn.pressed.is_connected(_on_tour_pressed):
 		tour_btn.pressed.connect(_on_tour_pressed)
@@ -784,11 +791,11 @@ func _on_gratteciel_pressed() -> void:
 		selection_objet.play()
 	start_placement(bureaux_scene)
 	
-func _on_centrale_nucleaire_pressed() -> void:
+func _on_labo_pressed() -> void:
 	# Lance le SFX de placement
 	if selection_objet and selection_objet.stream:
 		selection_objet.play()
-	start_placement(centrale_nucleaire_scene)
+	start_placement(labo_scene)
 
 func _on_tour_pressed() -> void:
 	# Lance le SFX de placement
@@ -880,7 +887,7 @@ func _get_batiments_du_palier(palier: int) -> Array[int]:
 		2:
 			return [2, 7] # Gratte-ciel (2) + Lycée (7)
 		3:
-			return [3] # Centrale Nucléaire (3) 
+			return [3] # Labo (3) 
 		4:
 			return [4, 8]    # + Tour (4) + Université (8)
 		5:
@@ -927,7 +934,7 @@ func ouvrir_fenetre_palier(indices_debloques: Array[int]) -> void:
 
 
 func _on_next_niveau() -> void:
-	
+	update_employment_gauges()
 	if etape_popup == 0:
 		
 		# Étape 1 : afficher la description
@@ -946,6 +953,7 @@ func _on_next_niveau() -> void:
 		fond_nouveaux_batiments.hide()
 		get_tree().paused = false
 
+	
 
 func afficher_niveau_actuel() -> void:
 	var indice: int = indices_niveaux_debloques[index_niveau_actuel]
@@ -1027,9 +1035,9 @@ func update_employment_gauges() -> void:
 	if not population_manager:
 		return
 
-	if not tech_unlocked and population_manager.get_count_by_education(Citizen.EducationLevel.TECHNICIEN) > 0:
+	if not tech_unlocked and palier_science >= 2:
 		deverouiller_tech()
-	if not inge_unlocked and population_manager.get_count_by_education(Citizen.EducationLevel.INGENIEUR) > 0:
+	if not inge_unlocked and palier_science >= 4:
 		deverouiller_inge()
 
 	_update_gauge_pair(Citizen.EducationLevel.OUVRIER, "Ouvriers", barre_en_poste_ouvrier, barre_chomage_ouvrier)
@@ -1271,11 +1279,15 @@ func deverouiller_tech():
 	tech_unlocked = true
 	cadenas_tech.visible = false
 	pic_tech.modulate = Color.WHITE
+	lbl_tech_chomage.visible = true;
+	lbl_tech_poste.visible = true;
 	
 func deverouiller_inge():
 	inge_unlocked = true
 	cadenas_inge.visible = false
 	pic_inge.modulate = Color.WHITE
+	lbl_inge_chomage.visible = true;
+	lbl_inge_poste.visible = true;
 	
 func _on_barre_en_poste_ouvrier_mouse_entered() -> void:
 	update_employment_gauges()

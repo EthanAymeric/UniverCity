@@ -1,9 +1,18 @@
 class_name Building
 extends Node2D
 
+signal construction_finished(building: Building)
+signal school_relaunch_requested(building: Building)
+
 enum BuildingType {
 	PRODUCTION = 0,
 	SCHOOL = 1
+}
+
+enum ProducedResourceType {
+	NONE = 0,
+	AGRICULTURAL = 1,
+	PILL = 3
 }
 
 ## Taille en cases de grille (1x1 pour une tuile 32x32, 2x2 pour 64x64, etc.)
@@ -22,7 +31,13 @@ enum BuildingType {
 ## Pour PRODUCTION : niveau requis pour travailler (1 à 3).
 ## Pour SCHOOL : niveau de diplôme obtenu à la sortie (entrée = ce niveau - 1).
 @export var qualification_level: Citizen.EducationLevel = Citizen.EducationLevel.OUVRIER
-@export var training_duration: float = 3.0
+@export var training_duration: float = 4.0
+@export_range(1, 100) var citizens_per_cycle: int = 5
+
+@export_group("Production de ressources")
+@export var produced_resource: ProducedResourceType = ProducedResourceType.NONE
+@export var base_resource_production: float = 0.0
+@export var worker_resource_production: float = 0.0
 
 @onready var sprite: Sprite2D = get_node_or_null("Sprite2D") as Sprite2D
 @onready var chantier_anim: AnimatedSprite2D = get_node_or_null("ChantierAnim") as AnimatedSprite2D
@@ -32,20 +47,50 @@ var occupied_cells: Array[Vector2i] = []
 var is_constructing: bool = false
 var _final_scale: Vector2 = Vector2.ONE
 
-## Habitants actuellement attribués à ce bâtiment (étudiants ou travailleurs)
+## Habitants actuellement attribués à ce bâtiment (étudiant en cours ou travailleurs)
 var assigned_citizens: Array[Citizen] = []
 var is_training: bool = false
+var is_cycle_active: bool = false
+var is_waiting_for_citizen: bool = false
+var cycle_completed_once: bool = false
+var cycle_completed_count: int = 0
+var cycle_target_count: int = 0
 var training_time_remaining: float = 0.0
+
+## Jauge de progression affichée directement au-dessus des écoles
+var _overhead_root: Node2D = null
+var _overhead_panel: PanelContainer = null
+var _overhead_status_label: Label = null
+var _overhead_progress_bar: ProgressBar = null
+var _overhead_fill_style: StyleBoxFlat = null
+var _overhead_relaunch_button: Button = null
 
 func setup(cells: Array[Vector2i]) -> void:
 	occupied_cells = cells
+	if is_school():
+		cycle_target_count = get_default_cycle_target()
+		_ensure_school_overhead_ui()
 	_play_construction_animation()
+	if not is_constructing:
+		refresh_school_ui()
+		construction_finished.emit(self)
 
 func is_school() -> bool:
 	return building_type == BuildingType.SCHOOL
 
 func is_production() -> bool:
 	return building_type == BuildingType.PRODUCTION
+
+## Calcule la production de ressource agricole/industrielle par cycle (0 si aucun travailleur assigné)
+func get_resource_production() -> float:
+	if is_constructing or is_queued_for_deletion() or produced_resource == ProducedResourceType.NONE:
+		return 0.0
+	if building_type != BuildingType.PRODUCTION:
+		return 0.0
+	var worker_count: int = get_assigned_count()
+	if worker_count <= 0:
+		return 0.0
+	return maxf(base_resource_production + float(worker_count) * worker_resource_production, 0.0)
 
 func get_assigned_count() -> int:
 	return assigned_citizens.size()
@@ -64,10 +109,73 @@ func get_required_education_level() -> Citizen.EducationLevel:
 		return maxi(int(qualification_level) - 1, 0) as Citizen.EducationLevel
 	return qualification_level
 
+func get_default_cycle_target() -> int:
+	return clampi(citizens_per_cycle, 1, maxi(max_capacity, 1))
+
+func get_effective_cycle_target() -> int:
+	if cycle_target_count > 0:
+		return clampi(cycle_target_count, 1, maxi(max_capacity, 1))
+	return get_default_cycle_target()
+
+func is_cycle_complete() -> bool:
+	return is_school() and not is_constructing and not is_cycle_active and cycle_completed_once
+
 func get_training_progress() -> float:
-	if not is_training or training_duration <= 0.0:
+	if is_training and training_duration > 0.0:
+		return clampf(1.0 - (training_time_remaining / training_duration), 0.0, 1.0)
+	if is_cycle_complete():
+		return 1.0
+	return 0.0
+
+func has_overhead_ui() -> bool:
+	return is_instance_valid(_overhead_root) and _overhead_root.visible
+
+func get_overhead_screen_height() -> float:
+	if not has_overhead_ui() or not is_instance_valid(_overhead_panel):
 		return 0.0
-	return clampf(1.0 - (training_time_remaining / training_duration), 0.0, 1.0)
+	var canvas_scale_y: float = absf(get_global_transform_with_canvas().get_scale().y)
+	return _overhead_panel.size.y * canvas_scale_y
+
+func refresh_school_ui() -> void:
+	if not is_school() or not is_instance_valid(_overhead_root):
+		return
+
+	if is_constructing:
+		_overhead_root.visible = false
+		return
+
+	_overhead_root.visible = true
+	var target: int = get_effective_cycle_target()
+	var completed: int = clampi(cycle_completed_count, 0, target)
+
+	if is_training:
+		var current_idx: int = mini(completed + 1, target)
+		var sec_left: int = maxi(ceili(training_time_remaining), 1)
+		_overhead_status_label.text = "%d/%d · %ds" % [current_idx, target, sec_left]
+		_overhead_status_label.add_theme_color_override("font_color", Color(1.0, 0.96, 0.78, 1.0))
+		_overhead_progress_bar.value = get_training_progress() * 100.0
+		_overhead_fill_style.bg_color = Color(1.0, 0.82, 0.28, 1.0)
+		_overhead_relaunch_button.visible = false
+	elif is_waiting_for_citizen:
+		_overhead_status_label.text = "Attente %d/%d" % [completed, target]
+		_overhead_status_label.add_theme_color_override("font_color", Color(1.0, 0.75, 0.35, 1.0))
+		_overhead_progress_bar.value = 0.0
+		_overhead_fill_style.bg_color = Color(0.92, 0.58, 0.22, 1.0)
+		_overhead_relaunch_button.visible = false
+	elif is_cycle_complete():
+		_overhead_status_label.text = "Terminé %d/%d" % [completed, target]
+		_overhead_status_label.add_theme_color_override("font_color", Color(0.62, 0.98, 0.68, 1.0))
+		_overhead_progress_bar.value = 100.0
+		_overhead_fill_style.bg_color = Color(0.36, 0.86, 0.48, 1.0)
+		_overhead_relaunch_button.visible = true
+	else:
+		_overhead_status_label.text = "Prêt 0/%d" % target
+		_overhead_status_label.add_theme_color_override("font_color", Color(0.92, 0.96, 0.92, 1.0))
+		_overhead_progress_bar.value = 0.0
+		_overhead_fill_style.bg_color = Color(0.55, 0.72, 0.58, 1.0)
+		_overhead_relaunch_button.visible = true
+
+	_position_overhead_panel()
 
 ## Rectangle local couvrant le visuel du bâtiment (ou son footprint en repli)
 func get_local_hit_rect() -> Rect2:
@@ -83,6 +191,125 @@ func get_screen_half_height() -> float:
 	var local_rect: Rect2 = get_local_hit_rect()
 	var canvas_scale_y: float = absf(get_global_transform_with_canvas().get_scale().y)
 	return local_rect.size.y * 0.5 * canvas_scale_y
+
+func _ensure_school_overhead_ui() -> void:
+	if is_instance_valid(_overhead_root):
+		return
+
+	_overhead_root = Node2D.new()
+	_overhead_root.name = "SchoolOverheadUI"
+	_overhead_root.z_index = 20
+	add_child(_overhead_root)
+
+	_overhead_panel = PanelContainer.new()
+	_overhead_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_overhead_panel.custom_minimum_size = Vector2(96, 0)
+
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.11, 0.24, 0.14, 0.92)
+	panel_style.border_width_left = 1
+	panel_style.border_width_top = 1
+	panel_style.border_width_right = 1
+	panel_style.border_width_bottom = 1
+	panel_style.border_color = Color(0.84, 0.92, 0.85, 0.8)
+	panel_style.corner_radius_top_left = 6
+	panel_style.corner_radius_top_right = 6
+	panel_style.corner_radius_bottom_right = 6
+	panel_style.corner_radius_bottom_left = 6
+	panel_style.content_margin_left = 6
+	panel_style.content_margin_top = 4
+	panel_style.content_margin_right = 6
+	panel_style.content_margin_bottom = 4
+	_overhead_panel.add_theme_stylebox_override("panel", panel_style)
+	_overhead_root.add_child(_overhead_panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vbox.add_theme_constant_override("separation", 3)
+	_overhead_panel.add_child(vbox)
+
+	_overhead_status_label = Label.new()
+	_overhead_status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_overhead_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_overhead_status_label.add_theme_font_size_override("font_size", 9)
+	_overhead_status_label.add_theme_color_override("font_color", Color.WHITE)
+	vbox.add_child(_overhead_status_label)
+
+	_overhead_progress_bar = ProgressBar.new()
+	_overhead_progress_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_overhead_progress_bar.custom_minimum_size = Vector2(84, 7)
+	_overhead_progress_bar.max_value = 100.0
+	_overhead_progress_bar.show_percentage = false
+
+	var bar_bg := StyleBoxFlat.new()
+	bar_bg.bg_color = Color(0.06, 0.13, 0.08, 0.95)
+	bar_bg.corner_radius_top_left = 3
+	bar_bg.corner_radius_top_right = 3
+	bar_bg.corner_radius_bottom_right = 3
+	bar_bg.corner_radius_bottom_left = 3
+
+	_overhead_fill_style = StyleBoxFlat.new()
+	_overhead_fill_style.bg_color = Color(1.0, 0.82, 0.28, 1.0)
+	_overhead_fill_style.corner_radius_top_left = 3
+	_overhead_fill_style.corner_radius_top_right = 3
+	_overhead_fill_style.corner_radius_bottom_right = 3
+	_overhead_fill_style.corner_radius_bottom_left = 3
+
+	_overhead_progress_bar.add_theme_stylebox_override("background", bar_bg)
+	_overhead_progress_bar.add_theme_stylebox_override("fill", _overhead_fill_style)
+	vbox.add_child(_overhead_progress_bar)
+
+	_overhead_relaunch_button = Button.new()
+	_overhead_relaunch_button.text = "Relancer"
+	_overhead_relaunch_button.visible = false
+	_overhead_relaunch_button.custom_minimum_size = Vector2(72, 16)
+	_overhead_relaunch_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_overhead_relaunch_button.mouse_filter = Control.MOUSE_FILTER_STOP
+	_overhead_relaunch_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_overhead_relaunch_button.add_theme_font_size_override("font_size", 9)
+	_overhead_relaunch_button.add_theme_color_override("font_color", Color(0.11, 0.24, 0.14, 1.0))
+	_overhead_relaunch_button.add_theme_color_override("font_hover_color", Color(0.11, 0.24, 0.14, 1.0))
+	_overhead_relaunch_button.add_theme_color_override("font_pressed_color", Color(0.11, 0.24, 0.14, 1.0))
+
+	var btn_normal := StyleBoxFlat.new()
+	btn_normal.bg_color = Color(1.0, 0.82, 0.32, 1.0)
+	btn_normal.border_width_left = 1
+	btn_normal.border_width_top = 1
+	btn_normal.border_width_right = 1
+	btn_normal.border_width_bottom = 1
+	btn_normal.border_color = Color(0.95, 0.62, 0.08, 1.0)
+	btn_normal.corner_radius_top_left = 5
+	btn_normal.corner_radius_top_right = 5
+	btn_normal.corner_radius_bottom_right = 5
+	btn_normal.corner_radius_bottom_left = 5
+
+	var btn_hover := btn_normal.duplicate() as StyleBoxFlat
+	btn_hover.bg_color = Color(1.0, 0.89, 0.48, 1.0)
+
+	var btn_pressed := btn_normal.duplicate() as StyleBoxFlat
+	btn_pressed.bg_color = Color(0.92, 0.72, 0.22, 1.0)
+
+	_overhead_relaunch_button.add_theme_stylebox_override("normal", btn_normal)
+	_overhead_relaunch_button.add_theme_stylebox_override("hover", btn_hover)
+	_overhead_relaunch_button.add_theme_stylebox_override("pressed", btn_pressed)
+	_overhead_relaunch_button.add_theme_stylebox_override("focus", btn_hover)
+	_overhead_relaunch_button.pressed.connect(_on_overhead_relaunch_pressed)
+	vbox.add_child(_overhead_relaunch_button)
+
+	_position_overhead_panel()
+
+func _position_overhead_panel() -> void:
+	if not is_instance_valid(_overhead_panel):
+		return
+	_overhead_panel.reset_size()
+	var local_rect: Rect2 = get_local_hit_rect()
+	var panel_size: Vector2 = _overhead_panel.size
+	if panel_size.x <= 0.0:
+		panel_size = _overhead_panel.get_combined_minimum_size()
+	_overhead_panel.position = Vector2(-panel_size.x * 0.5, local_rect.position.y - panel_size.y - 4.0)
+
+func _on_overhead_relaunch_pressed() -> void:
+	school_relaunch_requested.emit(self)
 
 func _play_construction_animation() -> void:
 	if not sprite or not chantier_anim or not chantier_anim.sprite_frames:
@@ -110,3 +337,5 @@ func _on_construction_finished() -> void:
 		sprite.scale = _final_scale * Vector2(1.18, 0.82)
 		var pop: Tween = create_tween()
 		pop.tween_property(sprite, "scale", _final_scale, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	refresh_school_ui()
+	construction_finished.emit(self)

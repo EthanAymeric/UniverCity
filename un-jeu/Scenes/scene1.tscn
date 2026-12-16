@@ -25,7 +25,6 @@
 [ext_resource type="Texture2D" uid="uid://br28x67fo6cl2" path="res://Assets/Batiment/labo_sans_saveur.png" id="16_w7bhq"]
 [ext_resource type="Texture2D" uid="uid://du00dglg52t7a" path="res://Assets/Batiment/labo_sans_saveur_lock.png" id="17_0cvxh"]
 [ext_resource type="Texture2D" uid="uid://swvkua4e8j10" path="res://Assets/Ressources/fond_menu.png" id="18_ust72"]
-[ext_resource type="Texture2D" uid="uid://i4p06vikntgp" path="res://Assets/Ressources/menu_word.png" id="19_4fqm2"]
 [ext_resource type="Texture2D" uid="uid://djfkjx3xxf32c" path="res://Assets/Boutons/spritesheet_buttons.png" id="19_6cohq"]
 [ext_resource type="Texture2D" uid="uid://vbs3r1n4rtt0" path="res://Assets/Ressources/cadenas.png" id="21_beyuu"]
 [ext_resource type="Texture2D" uid="uid://da08i7l1x66tj" path="res://Assets/Ressources/tomato.png" id="21_n8dah"]
@@ -44,6 +43,44 @@
 [ext_resource type="AudioStream" uid="uid://dniu3tgvdqdii" path="res://Assets/SFX/menu_slide.mp3" id="30_kxahm"]
 [ext_resource type="Texture2D" uid="uid://0halw8hrjysf" path="res://Assets/Ressources/Passage_Niveau/fond_nouvelle_ressource.png" id="30_o62v7"]
 [ext_resource type="Script" uid="uid://dsexu8ryd8jev" path="res://Scripts/clean_arrow.gd" id="30_w7bhq"]
+[ext_resource type="Script" uid="uid://b6bsem35aoi2" path="res://Scripts/resource_manager.gd" id="31_res_mgr"]
+[ext_resource type="Texture2D" uid="uid://noneq8g3bp6q" path="res://Assets/Ressources/Menu/fond_menu_ecrit.png" id="38_e30v2"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_info_0"]
+atlas = ExtResource("2_c8u50")
+region = Rect2(0, 0, 324.06604, 483.0003)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_info_1"]
+atlas = ExtResource("2_c8u50")
+region = Rect2(323.92825, 0, 324.24155, 481.16174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_info_2"]
+atlas = ExtResource("2_c8u50")
+region = Rect2(972.2007, -0.34648132, 325.60022, 481.16174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_info_3"]
+atlas = ExtResource("2_c8u50")
+region = Rect2(972.2007, -0.34648132, 325.60022, 481.16174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_info_4"]
+atlas = ExtResource("2_c8u50")
+region = Rect2(322.1892, 482.15637, 322.2727, 481.16174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_info_5"]
+atlas = ExtResource("2_c8u50")
+region = Rect2(971.90155, 480.88232, 323.73688, 481.16174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_info_6"]
+atlas = ExtResource("2_c8u50")
+region = Rect2(645.9774, 0, 322.2727, 481.16174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_info_7"]
+atlas = ExtResource("2_c8u50")
+region = Rect2(1.8896484, 480.95602, 322.2727, 481.16174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_info_8"]
+atlas = ExtResource("2_c8u50")
+region = Rect2(647.7667, 482.32178, 324.20813, 481.16174)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_rox53"]
 atlas = ExtResource("24_ejaxs")
@@ -1083,9 +1120,6 @@ region = Rect2(1131.4056, -6.7658443, 1133.4669, 1135.7664)
 atlas = ExtResource("19_6cohq")
 region = Rect2(2262.783, 0, 1131.8167, 1129.7698)
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_hoa6g"]
-load_path = "res://.godot/imported/cadenas.png-141923e22a7cfeea8b948b5afabcd2d8.ctex"
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_aylt2"]
 atlas = ExtResource("2_c8u50")
 region = Rect2(0, 0, 320.17493, 482.4604)
@@ -1099,8 +1133,8 @@ atlas = ExtResource("11_a66ic")
 region = Rect2(0, 165.4993, 638.01074, 166.5007)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_xna76"]
-atlas = ExtResource("12_beyuu")
-region = Rect2(776.10266, -0.11406708, 658.2887, 667.1838)
+atlas = ExtResource("4_deps0")
+region = Rect2(67.29466, 21.928917, 274.07983, 273.6288)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_wu2rp"]
 atlas = ExtResource("19_6cohq")
@@ -1138,23 +1172,13 @@ region = Rect2(1575, 335, 277.355, 277.475)
 atlas = ExtResource("19_6cohq")
 region = Rect2(3676.0684, 161.8068, 553.53906, 801.00366)
 
-[sub_resource type="Theme" id="Theme_n1oij"]
-default_font_size = 20
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ixuc6"]
-atlas = ExtResource("19_4fqm2")
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_kxahm"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_kfamv"]
 atlas = ExtResource("11_a66ic")
-region = Rect2(1297.1719, 0, 641.5802, 143.00992)
+region = Rect2(1943.924, 0, 648.07605, 143.00992)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0xbhd"]
 atlas = ExtResource("11_a66ic")
 region = Rect2(647.90015, 0, 641.3003, 142.13011)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_kfamv"]
-atlas = ExtResource("11_a66ic")
-region = Rect2(1943.924, 0, 648.07605, 143.00992)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_bqfsd"]
 atlas = ExtResource("11_a66ic")
@@ -1164,16 +1188,60 @@ region = Rect2(0, 0, 641.56366, 143.00992)
 atlas = ExtResource("19_6cohq")
 region = Rect2(3562.2993, 103.78076, 783.3174, 928.1487)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_kxahm"]
+atlas = ExtResource("11_a66ic")
+region = Rect2(1297.1719, 0, 641.5802, 143.00992)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gameover_panel"]
+content_margin_left = 28.0
+content_margin_top = 24.0
+content_margin_right = 28.0
+content_margin_bottom = 24.0
+bg_color = Color(0.11, 0.24, 0.14, 0.97)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.92, 0.42, 0.3, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0, 0, 0, 0.55)
+shadow_size = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gameover_btn"]
+bg_color = Color(0.22, 0.46, 0.26, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.92, 0.78, 0.38, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gameover_btn_hover"]
+bg_color = Color(0.29, 0.56, 0.34, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.88, 0.48, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_deps0"]
 atlas = ExtResource("19_6cohq")
 region = Rect2(3562.2993, 103.78076, 783.3174, 928.1487)
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_dra8o"]
-load_path = "res://.godot/imported/fond_menu.png-8685cffa89f96326f4b4d03c43f3232b.ctex"
-
 [node name="Node2D" type="Node2D" unique_id=1112657240]
 scale = Vector2(1.5, 1.5)
 script = ExtResource("1_gm_script")
+images_infos = Array[Texture2D]([SubResource("AtlasTexture_info_0"), SubResource("AtlasTexture_info_1"), SubResource("AtlasTexture_info_2"), SubResource("AtlasTexture_info_3"), SubResource("AtlasTexture_info_4"), SubResource("AtlasTexture_info_5"), SubResource("AtlasTexture_info_6"), SubResource("AtlasTexture_info_7"), SubResource("AtlasTexture_info_8")])
 images_batiments = Array[Texture2D]([SubResource("AtlasTexture_rox53"), SubResource("AtlasTexture_t8xje"), SubResource("AtlasTexture_qraf8"), ExtResource("3_0cvxh"), SubResource("AtlasTexture_nimlq"), SubResource("AtlasTexture_kgqoy"), SubResource("AtlasTexture_2q1cn"), SubResource("AtlasTexture_mi38v"), SubResource("AtlasTexture_0cmfa")])
 images_innovations = Array[Texture2D]([SubResource("AtlasTexture_g0o2o"), SubResource("AtlasTexture_7xtfq"), SubResource("AtlasTexture_kwnha"), SubResource("AtlasTexture_ol0ot"), SubResource("AtlasTexture_5nlvp"), SubResource("AtlasTexture_n257f")])
 
@@ -1309,6 +1377,7 @@ tile_set = SubResource("TileSet_xna76")
 tile_set = SubResource("TileSet_jki4h")
 
 [node name="Buildings" type="Node2D" parent="." unique_id=2073409821]
+y_sort_enabled = true
 
 [node name="PreviewSprite" type="Sprite2D" parent="." unique_id=1296524795]
 visible = false
@@ -1323,7 +1392,7 @@ camera = NodePath("../Camera2D")
 [node name="PanneauGauche" type="PanelContainer" parent="CanvasLayer" unique_id=1808554513]
 anchors_preset = -1
 offset_right = 234.0
-offset_bottom = 651.0
+offset_bottom = 648.0
 theme_override_styles/panel = SubResource("StyleBoxTexture_2xeq1")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/PanneauGauche" unique_id=360220696]
@@ -1650,24 +1719,56 @@ theme_override_styles/panel = SubResource("StyleBoxTexture_xna76")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/PanneauFoodBio" unique_id=159948710]
 layout_mode = 2
+theme_override_constants/separation = 6
 alignment = 1
 
 [node name="PicFoodBio" type="TextureRect" parent="CanvasLayer/PanneauFoodBio/HBoxContainer" unique_id=791134340]
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
+size_flags_vertical = 4
 texture = ExtResource("21_n8dah")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="BarreFoodBio" type="ProgressBar" parent="CanvasLayer/PanneauFoodBio/HBoxContainer" unique_id=64798031]
-custom_minimum_size = Vector2(140, 20)
+[node name="VBoxBio" type="VBoxContainer" parent="CanvasLayer/PanneauFoodBio/HBoxContainer" unique_id=2110442301]
+layout_mode = 2
+theme_override_constants/separation = 1
+alignment = 1
+
+[node name="BarreFoodBio" type="ProgressBar" parent="CanvasLayer/PanneauFoodBio/HBoxContainer/VBoxBio" unique_id=64798031]
+custom_minimum_size = Vector2(140, 16)
 layout_mode = 2
 size_flags_vertical = 4
-size_flags_stretch_ratio = 0.83
 theme_override_styles/background = SubResource("StyleBoxFlat_e30v2")
 theme_override_styles/fill = SubResource("StyleBoxFlat_0qqef")
-value = 50.0
+value = 60.0
 show_percentage = false
+
+[node name="ValueFoodBio" type="Label" parent="CanvasLayer/PanneauFoodBio/HBoxContainer/VBoxBio/BarreFoodBio" unique_id=2110442302]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 10
+text = "60 / 100"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="StatusFoodBio" type="Label" parent="CanvasLayer/PanneauFoodBio/HBoxContainer/VBoxBio" unique_id=2110442303]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.98, 0.86, 0.95)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 10
+text = "En attente"
+horizontal_alignment = 1
 
 [node name="PanneauFoodPill" type="PanelContainer" parent="CanvasLayer" unique_id=1105636982]
 visible = false
@@ -1679,30 +1780,82 @@ theme_override_styles/panel = SubResource("StyleBoxTexture_xna76")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/PanneauFoodPill" unique_id=986054342]
 layout_mode = 2
+theme_override_constants/separation = 6
 alignment = 1
 
-[node name="PicFoodPill" type="TextureRect" parent="CanvasLayer/PanneauFoodPill/HBoxContainer" unique_id=1360603303]
+[node name="IconContainer" type="Control" parent="CanvasLayer/PanneauFoodPill/HBoxContainer" unique_id=2110442304]
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="PicFoodPill" type="TextureRect" parent="CanvasLayer/PanneauFoodPill/HBoxContainer/IconContainer" unique_id=1360603303]
+modulate = Color(0.4, 0.4, 0.4, 0.85)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 texture = ExtResource("22_o62v7")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="BarreFoodPill" type="ProgressBar" parent="CanvasLayer/PanneauFoodPill/HBoxContainer" unique_id=1495490313]
-custom_minimum_size = Vector2(140, 20)
+[node name="LockFoodPill" type="TextureRect" parent="CanvasLayer/PanneauFoodPill/HBoxContainer/IconContainer" unique_id=2110442305]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("21_beyuu")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="VBoxPill" type="VBoxContainer" parent="CanvasLayer/PanneauFoodPill/HBoxContainer" unique_id=2110442306]
+layout_mode = 2
+theme_override_constants/separation = 1
+alignment = 1
+
+[node name="BarreFoodPill" type="ProgressBar" parent="CanvasLayer/PanneauFoodPill/HBoxContainer/VBoxPill" unique_id=1495490313]
+custom_minimum_size = Vector2(140, 16)
 layout_mode = 2
 size_flags_vertical = 4
-size_flags_stretch_ratio = 0.83
 theme_override_styles/background = SubResource("StyleBoxFlat_xna76")
 theme_override_styles/fill = SubResource("StyleBoxFlat_wu2rp")
-value = 50.0
 show_percentage = false
+
+[node name="ValueFoodPill" type="Label" parent="CanvasLayer/PanneauFoodPill/HBoxContainer/VBoxPill/BarreFoodPill" unique_id=2110442307]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 10
+text = "Verrouillé"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="StatusFoodPill" type="Label" parent="CanvasLayer/PanneauFoodPill/HBoxContainer/VBoxPill" unique_id=2110442308]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.85, 0.85, 0.9)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 10
+text = "Palier 3 (Labo)"
+horizontal_alignment = 1
 
 [node name="PanelPopulation" type="PanelContainer" parent="CanvasLayer" unique_id=1482903412]
 visible = false
 offset_left = 987.0
 offset_top = 54.0
-offset_right = 1153.0
+offset_right = 1152.0
 offset_bottom = 104.0
 theme_override_styles/panel = SubResource("StyleBoxTexture_we4pl")
 
@@ -1845,7 +1998,7 @@ offset_left = 126.0
 offset_top = 505.0
 offset_right = 151.0
 offset_bottom = 535.0
-texture = SubResource("CompressedTexture2D_hoa6g")
+texture = ExtResource("21_beyuu")
 
 [node name="InfoAchatBatiment" type="TextureRect" parent="CanvasLayer" unique_id=340964515]
 visible = false
@@ -1938,6 +2091,8 @@ text = "3"
 horizontal_alignment = 1
 
 [node name="PopupNiveau" type="Control" parent="CanvasLayer" unique_id=2035634957]
+process_mode = 3
+visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -1947,11 +2102,10 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="fondInnovationNiveau" type="TextureRect" parent="CanvasLayer/PopupNiveau" unique_id=13896970]
-visible = false
 layout_mode = 0
-offset_left = 102.0
+offset_left = 101.0
 offset_top = 12.0
-offset_right = 1275.0
+offset_right = 1253.0
 offset_bottom = 531.0
 texture = ExtResource("23_ahqdf")
 expand_mode = 1
@@ -1959,9 +2113,9 @@ stretch_mode = 5
 
 [node name="picInnovationNiv" type="TextureRect" parent="CanvasLayer/PopupNiveau/fondInnovationNiveau" unique_id=417138764]
 layout_mode = 0
-offset_left = 322.0
+offset_left = 312.0
 offset_top = 240.0
-offset_right = 528.0
+offset_right = 518.0
 offset_bottom = 453.0
 texture = SubResource("AtlasTexture_xna76")
 expand_mode = 1
@@ -1969,9 +2123,9 @@ stretch_mode = 5
 
 [node name="lblInnovationNiv" type="Label" parent="CanvasLayer/PopupNiveau/fondInnovationNiveau" unique_id=665861327]
 layout_mode = 0
-offset_left = 561.0
+offset_left = 551.0
 offset_top = 283.0
-offset_right = 882.0
+offset_right = 872.0
 offset_bottom = 402.0
 theme_override_fonts/font = ExtResource("25_deps0")
 theme_override_font_sizes/font_size = 36
@@ -1982,9 +2136,9 @@ autowrap_mode = 3
 
 [node name="nextButton" type="TextureButton" parent="CanvasLayer/PopupNiveau/fondInnovationNiveau" unique_id=2040465942]
 layout_mode = 0
-offset_left = 856.0
+offset_left = 846.0
 offset_top = 443.0
-offset_right = 920.0
+offset_right = 910.0
 offset_bottom = 475.0
 mouse_default_cursor_shape = 2
 texture_normal = SubResource("AtlasTexture_wu2rp")
@@ -1993,9 +2147,9 @@ stretch_mode = 5
 
 [node name="lblDescription" type="Label" parent="CanvasLayer/PopupNiveau/fondInnovationNiveau" unique_id=1517833004]
 layout_mode = 0
-offset_left = 265.0
+offset_left = 255.0
 offset_top = 227.0
-offset_right = 908.0
+offset_right = 898.0
 offset_bottom = 486.0
 theme_override_fonts/font = ExtResource("25_deps0")
 theme_override_font_sizes/font_size = 26
@@ -2005,11 +2159,12 @@ vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="fondNouvelleRessource" type="TextureRect" parent="CanvasLayer/PopupNiveau" unique_id=784622316]
+visible = false
 layout_mode = 0
-offset_left = 102.0
-offset_top = 12.0
-offset_right = 1275.0
-offset_bottom = 531.0
+offset_left = 116.0
+offset_top = 17.0
+offset_right = 1239.0
+offset_bottom = 518.0
 texture = ExtResource("30_o62v7")
 expand_mode = 1
 stretch_mode = 5
@@ -2064,21 +2219,20 @@ vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="fondNouveauxBatiments" type="TextureRect" parent="CanvasLayer/PopupNiveau" unique_id=113816526]
-visible = false
 layout_mode = 0
-offset_left = 100.0
+offset_left = 92.0
 offset_top = 12.0
-offset_right = 1275.0
-offset_bottom = 531.0
+offset_right = 1265.0
+offset_bottom = 532.0
 texture = ExtResource("26_deps0")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="picNouvBat1" type="TextureRect" parent="CanvasLayer/PopupNiveau/fondNouveauxBatiments" unique_id=442294792]
 layout_mode = 0
-offset_left = 324.0
+offset_left = 314.0
 offset_top = 230.0
-offset_right = 567.0
+offset_right = 557.0
 offset_bottom = 473.0
 texture = SubResource("AtlasTexture_mrvfw")
 expand_mode = 1
@@ -2086,9 +2240,9 @@ stretch_mode = 5
 
 [node name="picNouvBat2" type="TextureRect" parent="CanvasLayer/PopupNiveau/fondNouveauxBatiments" unique_id=61558742]
 layout_mode = 0
-offset_left = 600.0
+offset_left = 590.0
 offset_top = 230.0
-offset_right = 843.0
+offset_right = 833.0
 offset_bottom = 473.0
 texture = SubResource("AtlasTexture_xna76")
 expand_mode = 1
@@ -2096,9 +2250,9 @@ stretch_mode = 5
 
 [node name="nextButton" type="TextureButton" parent="CanvasLayer/PopupNiveau/fondNouveauxBatiments" unique_id=742576515]
 layout_mode = 0
-offset_left = 856.0
+offset_left = 846.0
 offset_top = 443.0
-offset_right = 920.0
+offset_right = 910.0
 offset_bottom = 475.0
 mouse_default_cursor_shape = 2
 texture_normal = SubResource("AtlasTexture_wu2rp")
@@ -2106,7 +2260,6 @@ ignore_texture_size = true
 stretch_mode = 5
 
 [node name="PopupRouteInnovation" type="Control" parent="CanvasLayer" unique_id=1444254931]
-visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -2117,9 +2270,9 @@ mouse_filter = 2
 
 [node name="fondInnovationNiveau" type="TextureRect" parent="CanvasLayer/PopupRouteInnovation" unique_id=705920291]
 layout_mode = 0
-offset_left = 193.0
+offset_left = 156.0
 offset_top = 89.0
-offset_right = 1179.0
+offset_right = 1142.0
 offset_bottom = 517.0
 texture = ExtResource("29_w7bhq")
 expand_mode = 1
@@ -2239,6 +2392,82 @@ offset_bottom = 356.0
 script = ExtResource("30_w7bhq")
 direction = Vector2(-1, 0)
 
+[node name="MenuHome" type="Control" parent="CanvasLayer" unique_id=527737495]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="fondHome" type="TextureRect" parent="CanvasLayer/MenuHome" unique_id=1704276165]
+layout_mode = 0
+offset_left = 278.0
+offset_top = 88.0
+offset_right = 1101.0
+offset_bottom = 531.6667
+texture = ExtResource("38_e30v2")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SettingsBtn" type="TextureButton" parent="CanvasLayer/MenuHome/fondHome" unique_id=305389607]
+layout_mode = 0
+offset_left = 77.0
+offset_top = 300.0
+offset_right = 407.0
+offset_bottom = 375.0
+mouse_default_cursor_shape = 2
+texture_normal = SubResource("AtlasTexture_kfamv")
+ignore_texture_size = true
+stretch_mode = 4
+
+[node name="RestartBtn" type="TextureButton" parent="CanvasLayer/MenuHome/fondHome" unique_id=1185066012]
+layout_mode = 0
+offset_left = 77.0
+offset_top = 178.0
+offset_right = 407.0
+offset_bottom = 253.0
+mouse_default_cursor_shape = 2
+texture_normal = SubResource("AtlasTexture_0xbhd")
+ignore_texture_size = true
+stretch_mode = 4
+
+[node name="CreditsBtn" type="TextureButton" parent="CanvasLayer/MenuHome/fondHome" unique_id=1942832810]
+layout_mode = 0
+offset_left = 436.0
+offset_top = 178.0
+offset_right = 766.0
+offset_bottom = 253.0
+mouse_default_cursor_shape = 2
+texture_normal = SubResource("AtlasTexture_bqfsd")
+ignore_texture_size = true
+stretch_mode = 4
+
+[node name="QuitBtn" type="TextureButton" parent="CanvasLayer/MenuHome/fondHome" unique_id=18106098]
+custom_maximum_size = Vector2(200, 200)
+layout_mode = 1
+anchors_preset = -1
+offset_left = 731.0
+offset_top = 18.999996
+offset_right = 931.0
+offset_bottom = 219.0
+scale = Vector2(0.2, 0.2)
+mouse_default_cursor_shape = 2
+texture_normal = SubResource("AtlasTexture_461wq")
+stretch_mode = 5
+
+[node name="ExitBtn" type="TextureButton" parent="CanvasLayer/MenuHome/fondHome" unique_id=747788420]
+layout_mode = 0
+offset_left = 436.0
+offset_top = 300.0
+offset_right = 766.0
+offset_bottom = 375.0
+mouse_default_cursor_shape = 2
+texture_normal = SubResource("AtlasTexture_kxahm")
+ignore_texture_size = true
+stretch_mode = 4
+
 [node name="WorldTimer" type="Timer" parent="." unique_id=573023174]
 autostart = true
 script = ExtResource("7_cx2iu")
@@ -2246,21 +2475,95 @@ script = ExtResource("7_cx2iu")
 [node name="PopulationManager" type="Node" parent="." unique_id=784120951]
 script = ExtResource("11_pop_mgr")
 
+[node name="ResourceManager" type="Node" parent="." unique_id=2110442220]
+script = ExtResource("31_res_mgr")
+
+[node name="GameOverLayer" type="CanvasLayer" parent="." unique_id=2110442221]
+process_mode = 3
+layer = 20
+visible = false
+
+[node name="Backdrop" type="ColorRect" parent="GameOverLayer" unique_id=2110442222]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.08, 0.06, 0.78)
+
+[node name="CenterContainer" type="CenterContainer" parent="GameOverLayer" unique_id=2110442223]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="GameOverLayer/CenterContainer" unique_id=2110442224]
+custom_minimum_size = Vector2(500, 300)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_gameover_panel")
+
+[node name="VBox" type="VBoxContainer" parent="GameOverLayer/CenterContainer/Panel" unique_id=2110442225]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="GameOverLayer/CenterContainer/Panel/VBox" unique_id=2110442226]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.38, 0.32, 1)
+theme_override_font_sizes/font_size = 40
+text = "GAME OVER"
+horizontal_alignment = 1
+
+[node name="ReasonLabel" type="Label" parent="GameOverLayer/CenterContainer/Panel/VBox" unique_id=2110442227]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.92, 1)
+theme_override_font_sizes/font_size = 18
+text = "Pénurie critique !"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="StatsLabel" type="Label" parent="GameOverLayer/CenterContainer/Panel/VBox" unique_id=2110442228]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.94, 0.86, 0.9)
+theme_override_font_sizes/font_size = 15
+text = "Date atteinte : 1900/01/01"
+horizontal_alignment = 1
+
+[node name="ButtonsBox" type="HBoxContainer" parent="GameOverLayer/CenterContainer/Panel/VBox" unique_id=2110442229]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="RestartGameOverBtn" type="Button" parent="GameOverLayer/CenterContainer/Panel/VBox/ButtonsBox" unique_id=2110442230]
+custom_minimum_size = Vector2(180, 46)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_gameover_btn")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_gameover_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_gameover_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_gameover_btn_hover")
+text = "Recommencer"
+
+[node name="MainMenuGameOverBtn" type="Button" parent="GameOverLayer/CenterContainer/Panel/VBox/ButtonsBox" unique_id=2110442231]
+custom_minimum_size = Vector2(180, 46)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_gameover_btn")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_gameover_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_gameover_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_gameover_btn_hover")
+text = "Menu principal"
+
 [node name="Camera2D" type="Camera2D" parent="." unique_id=553734150]
 position = Vector2(242.33334, 149)
 zoom = Vector2(0.5, 0.5)
 script = ExtResource("8_o5784")
-
-[node name="InnovationsZoom" type="Window" parent="." unique_id=1893392268]
-oversampling_override = 1.0
-title = "Route des innovations"
-initial_position = 1
-size = Vector2i(1000, 500)
-visible = false
-
-[node name="CameraInnovations" type="Camera2D" parent="InnovationsZoom" unique_id=1119648779]
-
-[node name="Sprite2D" type="Sprite2D" parent="InnovationsZoom/CameraInnovations" unique_id=934495593]
 
 [node name="FenetreExit" type="ConfirmationDialog" parent="." unique_id=1967273492]
 process_mode = 3
@@ -2272,88 +2575,6 @@ ok_button_text = "Oui"
 dialog_text = "Voulez-vous vraiment quitter le jeu ?"
 cancel_button_text = "Annuler"
 
-[node name="FenetreHome" type="Window" parent="." unique_id=1459846854]
-process_mode = 3
-oversampling_override = 1.0
-title = "Menu"
-initial_position = 1
-size = Vector2i(1000, 500)
-visible = false
-borderless = true
-theme = SubResource("Theme_n1oij")
-
-[node name="FondMenu" type="TextureRect" parent="FenetreHome" unique_id=496568412]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("18_ust72")
-stretch_mode = 5
-
-[node name="TextMenu" type="TextureRect" parent="FenetreHome/FondMenu" unique_id=352834423]
-layout_mode = 1
-anchors_preset = -1
-offset_left = 820.0
-offset_top = 342.0
-offset_right = 1098.0
-offset_bottom = 464.0
-texture = SubResource("AtlasTexture_ixuc6")
-expand_mode = 2
-stretch_mode = 5
-
-[node name="ExitBtn" type="TextureButton" parent="FenetreHome" unique_id=747788420]
-offset_left = 529.0
-offset_top = 355.0
-offset_right = 929.0
-offset_bottom = 445.0
-mouse_default_cursor_shape = 2
-texture_normal = SubResource("AtlasTexture_kxahm")
-ignore_texture_size = true
-stretch_mode = 4
-
-[node name="RestartBtn" type="TextureButton" parent="FenetreHome" unique_id=1185066012]
-offset_left = 73.0
-offset_top = 221.0
-offset_right = 473.0
-offset_bottom = 311.0
-mouse_default_cursor_shape = 2
-texture_normal = SubResource("AtlasTexture_0xbhd")
-ignore_texture_size = true
-stretch_mode = 4
-
-[node name="SettingsBtn" type="TextureButton" parent="FenetreHome" unique_id=305389607]
-offset_left = 73.0
-offset_top = 355.0
-offset_right = 473.0
-offset_bottom = 445.0
-mouse_default_cursor_shape = 2
-texture_normal = SubResource("AtlasTexture_kfamv")
-ignore_texture_size = true
-stretch_mode = 4
-
-[node name="CreditsBtn" type="TextureButton" parent="FenetreHome" unique_id=1942832810]
-offset_left = 529.0
-offset_top = 221.0
-offset_right = 929.0
-offset_bottom = 311.0
-mouse_default_cursor_shape = 2
-texture_normal = SubResource("AtlasTexture_bqfsd")
-ignore_texture_size = true
-stretch_mode = 4
-
-[node name="QuitBtn" type="TextureButton" parent="FenetreHome" unique_id=18106098]
-custom_maximum_size = Vector2(400, 400)
-anchors_preset = -1
-offset_left = 911.0
-offset_top = 11.999999
-offset_right = 1311.0
-offset_bottom = 412.0
-scale = Vector2(0.2, 0.2)
-mouse_default_cursor_shape = 2
-texture_normal = SubResource("AtlasTexture_461wq")
-stretch_mode = 5
-
 [node name="FenetreParam" type="Window" parent="." unique_id=776449122]
 process_mode = 3
 oversampling_override = 1.0
@@ -2361,33 +2582,25 @@ initial_position = 1
 size = Vector2i(500, 250)
 visible = false
 
-[node name="QuitBtn" type="TextureButton" parent="FenetreParam" unique_id=899630744]
-custom_maximum_size = Vector2(400, 400)
-anchors_preset = -1
-anchor_left = 17.015001
-anchor_top = -3.5180001
-anchor_right = 17.015001
-anchor_bottom = -3.5180001
-offset_left = -12435.251
-offset_top = 1280.1001
-offset_right = -12035.251
-offset_bottom = 1680.1001
-scale = Vector2(0.2, 0.2)
-mouse_default_cursor_shape = 2
-texture_normal = SubResource("AtlasTexture_deps0")
-stretch_mode = 5
-
 [node name="FondMenu" type="TextureRect" parent="FenetreParam" unique_id=1170166745]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -585.0
-offset_top = -315.0
-offset_right = 585.0
-offset_bottom = 315.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("18_ust72")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="QuitBtn" type="TextureButton" parent="FenetreParam" unique_id=899630744]
+custom_maximum_size = Vector2(400, 400)
+offset_left = 448.0
+offset_top = 8.0
+offset_right = 848.0
+offset_bottom = 408.0
+scale = Vector2(0.2, 0.2)
+mouse_default_cursor_shape = 2
+texture_normal = SubResource("AtlasTexture_deps0")
 stretch_mode = 5
 
 [node name="SliderMusique" type="HSlider" parent="FenetreParam" unique_id=130373228]
@@ -2426,7 +2639,7 @@ horizontal_alignment = 1
 process_mode = 3
 oversampling_override = 1.0
 initial_position = 1
-size = Vector2i(1000, 500)
+size = Vector2i(920, 500)
 visible = false
 
 [node name="FenetreRestart" type="ConfirmationDialog" parent="." unique_id=21998045]
@@ -2437,69 +2650,6 @@ initial_position = 1
 size = Vector2i(353, 100)
 dialog_text = "Voulez-vous vraiment recommencer le jeu ?"
 cancel_button_text = "Annuler"
-
-[node name="FenetrePalierSucces" type="Window" parent="." unique_id=563867457]
-process_mode = 3
-oversampling_override = 1.0
-initial_position = 1
-size = Vector2i(1000, 650)
-visible = false
-
-[node name="FondMenu" type="TextureRect" parent="FenetrePalierSucces" unique_id=156366900]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -460.0
-offset_top = -290.0
-offset_right = 1392.0
-offset_bottom = 727.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = SubResource("CompressedTexture2D_dra8o")
-stretch_mode = 5
-
-[node name="TextureRect" type="TextureRect" parent="FenetrePalierSucces" unique_id=1269720302]
-offset_left = 4.0
-offset_top = 7.0
-offset_right = 996.0
-offset_bottom = 644.0
-
-[node name="SkipPalierBtn" type="TextureButton" parent="FenetrePalierSucces" unique_id=1538765824]
-process_mode = 3
-anchors_preset = -1
-offset_left = 918.0
-offset_top = 574.0
-offset_right = 986.0
-offset_bottom = 637.0
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="PalierSucces" type="Label" parent="FenetrePalierSucces" unique_id=1191280407]
-visible = false
-anchors_preset = -1
-offset_left = 257.0
-offset_top = 9.0
-offset_right = 693.0
-offset_bottom = 78.0
-theme_override_font_sizes/font_size = 50
-text = "!! NEWS FLASH !!"
-
-[node name="PalierDebloque" type="Label" parent="FenetrePalierSucces" unique_id=1629026960]
-visible = false
-offset_left = 163.0
-offset_top = 109.0
-offset_right = 770.0
-offset_bottom = 151.0
-theme_override_font_sizes/font_size = 30
-
-[node name="PalierDesc" type="Label" parent="FenetrePalierSucces" unique_id=663037188]
-visible = false
-offset_left = 155.0
-offset_top = 238.0
-offset_right = 852.0
-offset_bottom = 372.0
-theme_override_font_sizes/font_size = 25
-autowrap_mode = 3
 
 [node name="Musique" type="AudioStreamPlayer" parent="." unique_id=1969115265]
 process_mode = 3
@@ -2528,7 +2678,6 @@ bus = &"Regular_SFX"
 stream = ExtResource("30_kxahm")
 bus = &"Loud_SFX"
 
-[connection signal="pressed" from="CanvasLayer/PanneauGauche/VBoxContainer/BoutonInnovations" to="." method="_on_btn_inno_pressed"]
 [connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer4/VBoxContainer/BarreChomageOuvrier" to="." method="_on_barre_chomage_ouvrier_mouse_entered"]
 [connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreEnPosteOuvrier" to="." method="_on_barre_en_poste_ouvrier_mouse_entered"]
 [connection signal="mouse_entered" from="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreChomageOuvrier" to="." method="_on_barre_chomage_ouvrier_mouse_entered"]
@@ -2549,18 +2698,17 @@ bus = &"Loud_SFX"
 [connection signal="pressed" from="CanvasLayer/ExtraStatsToggle" to="." method="_on_extra_stats_toggle_pressed"]
 [connection signal="pressed" from="CanvasLayer/HomeBtn" to="." method="_on_home_btn_pressed"]
 [connection signal="pressed" from="CanvasLayer/PopupRouteInnovation/fondInnovationNiveau/closeButton" to="." method="_on_close_button_pressed"]
-[connection signal="close_requested" from="InnovationsZoom" to="." method="_on_innovations_zoom_close_requested"]
+[connection signal="pressed" from="CanvasLayer/MenuHome/fondHome/SettingsBtn" to="." method="_on_settings_btn_pressed"]
+[connection signal="pressed" from="CanvasLayer/MenuHome/fondHome/RestartBtn" to="." method="_on_restart_btn_pressed"]
+[connection signal="pressed" from="CanvasLayer/MenuHome/fondHome/CreditsBtn" to="." method="_on_credits_btn_pressed"]
+[connection signal="pressed" from="CanvasLayer/MenuHome/fondHome/QuitBtn" to="." method="_on_quit_btn_pressed"]
+[connection signal="pressed" from="CanvasLayer/MenuHome/fondHome/ExitBtn" to="." method="_on_exit_btn_pressed"]
 [connection signal="canceled" from="FenetreExit" to="." method="_on_fenetre_exit_canceled"]
 [connection signal="confirmed" from="FenetreExit" to="." method="_on_fenetre_exit_confirmed"]
-[connection signal="close_requested" from="FenetreHome" to="." method="_on_fenetre_home_close_requested"]
-[connection signal="pressed" from="FenetreHome/ExitBtn" to="." method="_on_exit_btn_pressed"]
-[connection signal="pressed" from="FenetreHome/RestartBtn" to="." method="_on_restart_btn_pressed"]
-[connection signal="pressed" from="FenetreHome/SettingsBtn" to="." method="_on_settings_btn_pressed"]
-[connection signal="pressed" from="FenetreHome/CreditsBtn" to="." method="_on_credits_btn_pressed"]
-[connection signal="pressed" from="FenetreHome/QuitBtn" to="." method="_on_quit_btn_pressed"]
 [connection signal="close_requested" from="FenetreParam" to="." method="_on_fenetre_param_close_requested"]
+[connection signal="pressed" from="FenetreParam/QuitBtn" to="." method="_on_fenetre_param_close_requested"]
 [connection signal="value_changed" from="FenetreParam/SliderMusique" to="." method="_on_slider_musique_value_changed"]
 [connection signal="value_changed" from="FenetreParam/SliderSFX" to="." method="_on_slider_sfx_value_changed"]
 [connection signal="close_requested" from="FenetreCredit" to="." method="_on_fenetre_credit_close_requested"]
-[connection signal="close_requested" from="FenetrePalierSucces" to="." method="_on_fenetre_palier_succes_close_requested"]
-[connection signal="pressed" from="FenetrePalierSucces/SkipPalierBtn" to="." method="_on_skip_palier_btn_pressed"]
+[connection signal="canceled" from="FenetreRestart" to="." method="_on_fenetre_restart_canceled"]
+[connection signal="confirmed" from="FenetreRestart" to="." method="_on_fenetre_restart_confirmed"]

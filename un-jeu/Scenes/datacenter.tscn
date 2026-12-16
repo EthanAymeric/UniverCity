@@ -5,6 +5,7 @@
 
 [node name="datacenter" type="Node2D" unique_id=1660422967]
 script = ExtResource("1_62ue7")
+footprint = Vector2i(3, 3)
 display_name = "Datacenter"
 qualification_level = 3
 building_cost = 1000

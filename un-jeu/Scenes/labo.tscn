@@ -3,19 +3,22 @@
 [ext_resource type="Script" uid="uid://dvl48uy3p3ple" path="res://Scripts/building.gd" id="1_iq066"]
 [ext_resource type="Texture2D" uid="uid://br28x67fo6cl2" path="res://Assets/Batiment/labo_sans_saveur.png" id="2_awc7p"]
 
-[node name="centrale_nucleaire" type="Node2D" unique_id=213782184]
+[node name="Labo" type="Node2D" unique_id=213782184]
 script = ExtResource("1_iq066")
-display_name = "Bureaux"
+footprint = Vector2i(2, 2)
+display_name = "Labo"
 building_cost = 500
 science_production = 0
 money_production = 20
+building_type = 0
 max_capacity = 15
 qualification_level = 2
+produced_resource = 3
+base_resource_production = 0.0
+worker_resource_production = 2.0
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=259565930]
 scale = Vector2(0.061548203, 0.060920414)
 texture = ExtResource("2_awc7p")
 region_enabled = true
 region_rect = Rect2(-17.428028, 6.8180847, 962.0462, 869.61084)
-script = ExtResource("1_iq066")
-display_name = "centrale nucleaire"

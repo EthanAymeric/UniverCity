@@ -22,14 +22,15 @@
 [ext_resource type="Script" uid="uid://b7hlhr4wceuxm" path="res://Scripts/population_manager.gd" id="11_pop_mgr"]
 [ext_resource type="Texture2D" uid="uid://b1u716fxupeyp" path="res://Assets/Ressources/fond_delete.png" id="12_a66ic"]
 [ext_resource type="Texture2D" uid="uid://d4eke5dii0xvr" path="res://Assets/Ressources/metiers_icones.png" id="12_beyuu"]
-[ext_resource type="Texture2D" uid="uid://dytofnlfxsr2l" path="res://Assets/Ressources/time.png" id="15_dra8o"]
 [ext_resource type="Texture2D" uid="uid://br28x67fo6cl2" path="res://Assets/Batiment/labo_sans_saveur.png" id="16_w7bhq"]
 [ext_resource type="Texture2D" uid="uid://du00dglg52t7a" path="res://Assets/Batiment/labo_sans_saveur_lock.png" id="17_0cvxh"]
 [ext_resource type="Texture2D" uid="uid://swvkua4e8j10" path="res://Assets/Ressources/fond_menu.png" id="18_ust72"]
 [ext_resource type="Texture2D" uid="uid://i4p06vikntgp" path="res://Assets/Ressources/menu_word.png" id="19_4fqm2"]
 [ext_resource type="Texture2D" uid="uid://djfkjx3xxf32c" path="res://Assets/Boutons/spritesheet_buttons.png" id="19_6cohq"]
 [ext_resource type="Texture2D" uid="uid://vbs3r1n4rtt0" path="res://Assets/Ressources/cadenas.png" id="21_beyuu"]
+[ext_resource type="Texture2D" uid="uid://da08i7l1x66tj" path="res://Assets/Ressources/tomato.png" id="21_n8dah"]
 [ext_resource type="Texture2D" uid="uid://pgyj60t5twhv" path="res://Assets/Batiment/popup_bat_poses.png" id="22_hoa6g"]
+[ext_resource type="Texture2D" uid="uid://b5a25wtx4r6w5" path="res://Assets/Ressources/pill.png" id="22_o62v7"]
 [ext_resource type="Texture2D" uid="uid://bseul1yq1vtf7" path="res://Assets/Ressources/Passage_Niveau/fond_niv_suivant_ecrit.png" id="23_ahqdf"]
 [ext_resource type="Texture2D" uid="uid://bulvylcwr5jc0" path="res://Assets/Batiment/spritesheet_tiles_new_bat.png" id="24_ejaxs"]
 [ext_resource type="AudioStream" uid="uid://crwvcupdnms8q" path="res://Assets/Musique/ambient_music.mp3" id="25_6cohq"]
@@ -936,7 +937,7 @@ corner_radius_bottom_left = 45
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wu2rp"]
-bg_color = Color(0.24313726, 0.54509807, 0.75686276, 1)
+bg_color = Color(0.5294118, 0.45882353, 0.8156863, 1)
 corner_radius_top_left = 8
 corner_radius_bottom_left = 8
 
@@ -1028,7 +1029,18 @@ region = Rect2(856.34576, 489.6593, 479.49628, 374.83582)
 texture = ExtResource("11_a66ic")
 region_rect = Rect2(0, 167.23206, 638.1645, 164.76794)
 
-[sub_resource type="LabelSettings" id="LabelSettings_dra8o"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_e30v2"]
+bg_color = Color(0.84313726, 1, 0.84313726, 0.5176471)
+corner_radius_top_left = 45
+corner_radius_top_right = 45
+corner_radius_bottom_right = 45
+corner_radius_bottom_left = 45
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0qqef"]
+bg_color = Color(0.9098039, 0.47058824, 0.30588236, 1)
+corner_radius_top_left = 8
+corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_we4pl"]
 texture = ExtResource("11_a66ic")
@@ -1624,38 +1636,61 @@ texture_normal = SubResource("AtlasTexture_6cohq")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="PanneauTimer" type="PanelContainer" parent="CanvasLayer" unique_id=14508089]
-visible = false
-offset_left = 987.0
+[node name="PanneauFoodBio" type="PanelContainer" parent="CanvasLayer" unique_id=14508089]
+offset_left = 940.0
 offset_top = 2.0
-offset_right = 1153.0
+offset_right = 1146.0
 offset_bottom = 52.0
 theme_override_styles/panel = SubResource("StyleBoxTexture_xna76")
 
-[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/PanneauTimer" unique_id=159948710]
+[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/PanneauFoodBio" unique_id=159948710]
 layout_mode = 2
 alignment = 1
 
-[node name="TextureRect" type="TextureRect" parent="CanvasLayer/PanneauTimer/HBoxContainer" unique_id=791134340]
+[node name="PicFoodBio" type="TextureRect" parent="CanvasLayer/PanneauFoodBio/HBoxContainer" unique_id=791134340]
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
-texture = ExtResource("15_dra8o")
+texture = ExtResource("21_n8dah")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="BoxTimer" type="VBoxContainer" parent="CanvasLayer/PanneauTimer/HBoxContainer" unique_id=94072606]
+[node name="BarreFoodBio" type="ProgressBar" parent="CanvasLayer/PanneauFoodBio/HBoxContainer" unique_id=64798031]
+custom_minimum_size = Vector2(140, 20)
 layout_mode = 2
+size_flags_vertical = 4
+size_flags_stretch_ratio = 0.83
+theme_override_styles/background = SubResource("StyleBoxFlat_e30v2")
+theme_override_styles/fill = SubResource("StyleBoxFlat_0qqef")
+value = 50.0
+show_percentage = false
 
-[node name="TimerLive" type="Label" parent="CanvasLayer/PanneauTimer/HBoxContainer/BoxTimer" unique_id=1662757551]
-custom_minimum_size = Vector2(95, 0)
-custom_maximum_size = Vector2(200, 200)
+[node name="PanneauFoodPill" type="PanelContainer" parent="CanvasLayer" unique_id=1105636982]
+offset_left = 940.0
+offset_top = 55.0
+offset_right = 1146.0
+offset_bottom = 105.0
+theme_override_styles/panel = SubResource("StyleBoxTexture_xna76")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/PanneauFoodPill" unique_id=986054342]
 layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 6
-text = "1900/01/01"
-label_settings = SubResource("LabelSettings_dra8o")
-horizontal_alignment = 1
-vertical_alignment = 1
+alignment = 1
+
+[node name="PicFoodPill" type="TextureRect" parent="CanvasLayer/PanneauFoodPill/HBoxContainer" unique_id=1360603303]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture = ExtResource("22_o62v7")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BarreFoodPill" type="ProgressBar" parent="CanvasLayer/PanneauFoodPill/HBoxContainer" unique_id=1495490313]
+custom_minimum_size = Vector2(140, 20)
+layout_mode = 2
+size_flags_vertical = 4
+size_flags_stretch_ratio = 0.83
+theme_override_styles/background = SubResource("StyleBoxFlat_xna76")
+theme_override_styles/fill = SubResource("StyleBoxFlat_wu2rp")
+value = 50.0
+show_percentage = false
 
 [node name="PanelPopulation" type="PanelContainer" parent="CanvasLayer" unique_id=1482903412]
 visible = false

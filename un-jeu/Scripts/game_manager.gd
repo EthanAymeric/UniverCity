@@ -378,8 +378,8 @@ func _ready() -> void:
 	building_hover_popup.setup(population_manager)
 	
 	# Affichage de la date initiale (1900/01/01) et lancement du Timer
-	timer_live.text = world_timer.get_formatted_date()
-	world_timer.second_tick.connect(_on_timer_tick)
+	#timer_live.text = world_timer.get_formatted_date()
+	#world_timer.second_tick.connect(_on_timer_tick)
 	
 	if bouton_info and tutoriel_manager:
 		bouton_info.pressed.connect(tutoriel_manager.demarrer_tutoriel)

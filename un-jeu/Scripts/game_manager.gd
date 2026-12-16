@@ -34,6 +34,28 @@ extends Node2D
 @onready var science: Label = $CanvasLayer/PanelScience/ContainerScience/BoxScience/ProgressBarScience/Science
 @onready var population_label: Label = $CanvasLayer/PanelPopulation/HBoxContainer/BoxPopulation/PopulationLabel
 @onready var population_manager: PopulationManager = $PopulationManager
+@onready var resource_manager: ResourceManager = $ResourceManager
+
+## HUD Ressources (Agricole & Industriel)
+@onready var panel_agricole: PanelContainer = $CanvasLayer/RessourcesHUD/PanelAgricole
+@onready var icon_agricole: TextureRect = $CanvasLayer/RessourcesHUD/PanelAgricole/Margin/HBox/IconAgricole
+@onready var agricole_label: Label = $CanvasLayer/RessourcesHUD/PanelAgricole/Margin/HBox/VBox/AgricoleLabel
+@onready var agricole_bar: ProgressBar = $CanvasLayer/RessourcesHUD/PanelAgricole/Margin/HBox/VBox/AgricoleBar
+@onready var agricole_status_label: Label = $CanvasLayer/RessourcesHUD/PanelAgricole/Margin/HBox/VBox/AgricoleStatusLabel
+
+@onready var panel_industriel: PanelContainer = $CanvasLayer/RessourcesHUD/PanelIndustriel
+@onready var icon_industriel: TextureRect = $CanvasLayer/RessourcesHUD/PanelIndustriel/Margin/HBox/IconContainer/IconIndustriel
+@onready var lock_industriel: TextureRect = $CanvasLayer/RessourcesHUD/PanelIndustriel/Margin/HBox/IconContainer/LockIndustriel
+@onready var industriel_label: Label = $CanvasLayer/RessourcesHUD/PanelIndustriel/Margin/HBox/VBox/IndustrielLabel
+@onready var industriel_bar: ProgressBar = $CanvasLayer/RessourcesHUD/PanelIndustriel/Margin/HBox/VBox/IndustrielBar
+@onready var industriel_status_label: Label = $CanvasLayer/RessourcesHUD/PanelIndustriel/Margin/HBox/VBox/IndustrielStatusLabel
+
+## Game Over
+@onready var game_over_layer: CanvasLayer = $GameOverLayer
+@onready var game_over_reason_label: Label = $GameOverLayer/CenterContainer/Panel/VBox/ReasonLabel
+@onready var game_over_stats_label: Label = $GameOverLayer/CenterContainer/Panel/VBox/StatsLabel
+@onready var restart_game_over_btn: Button = $GameOverLayer/CenterContainer/Panel/VBox/ButtonsBox/RestartGameOverBtn
+@onready var main_menu_game_over_btn: Button = $GameOverLayer/CenterContainer/Panel/VBox/ButtonsBox/MainMenuGameOverBtn
 
 ## Timer
 # Label du timer qui affiche le temps à chaque fois
@@ -131,6 +153,15 @@ const PALIER_MAX: int = 4
 
 var tech_unlocked: bool = false
 var inge_unlocked: bool = false
+var is_game_over: bool = false
+var _bar_fill_styles: Dictionary = {}
+
+const MAIN_MENU_SCENE_PATH := "res://Scenes/main_menu.tscn"
+const COLOR_AGRI_NORMAL := Color(0.35, 0.78, 0.25, 1.0)
+const COLOR_IND_NORMAL := Color(0.92, 0.56, 0.16, 1.0)
+const COLOR_RESOURCE_WARNING := Color(0.96, 0.64, 0.14, 1.0)
+const COLOR_RESOURCE_CRITICAL := Color(0.92, 0.18, 0.18, 1.0)
+const COLOR_RESOURCE_LOCKED := Color(0.45, 0.48, 0.45, 0.7)
 
 
 ## Infos sur les bâtiments : ATTENTION A BIEN LES GARDER DANS LE MEME ORDRE 
@@ -233,6 +264,11 @@ var max_science: int = 100;
 var occupied_cells: Dictionary = {}
 
 func _ready() -> void:
+	get_tree().paused = false
+	is_game_over = false
+	if game_over_layer:
+		game_over_layer.visible = false
+
 	# Cache l'aperçu au démarrage
 	preview_sprite.visible = false
 	preview_sprite.z_index = 1
@@ -288,15 +324,19 @@ func _ready() -> void:
 		fenetre_exit.canceled.connect(_on_fenetre_exit_canceled)
 	if fenetre_restart and not fenetre_restart.canceled.is_connected(_on_fenetre_restart_canceled):
 		fenetre_restart.canceled.connect(_on_fenetre_restart_canceled)
+	if fenetre_restart and not fenetre_restart.confirmed.is_connected(_on_fenetre_restart_confirmed):
+		fenetre_restart.confirmed.connect(_on_fenetre_restart_confirmed)
 
 	# Paramètres
 	if slider_musique:
 		slider_musique.value = 1.0 # Volume max par défaut
-		slider_musique.value_changed.connect(_on_slider_musique_value_changed)
+		if not slider_musique.value_changed.is_connected(_on_slider_musique_value_changed):
+			slider_musique.value_changed.connect(_on_slider_musique_value_changed)
 	
 	if slider_sfx:
 		slider_sfx.value = 1.0
-		slider_sfx.value_changed.connect(_on_slider_sfx_value_changed)
+		if not slider_sfx.value_changed.is_connected(_on_slider_sfx_value_changed):
+			slider_sfx.value_changed.connect(_on_slider_sfx_value_changed)
 
 	
 	# Affichage du score d'argent possédé
@@ -325,6 +365,21 @@ func _ready() -> void:
 	building_hover_popup = BuildingHoverPopup.new()
 	canvas_layer.add_child(building_hover_popup)
 	building_hover_popup.setup(population_manager)
+
+	# Initialisation du gestionnaire de ressources (Agricole & Industriel) et Game Over
+	if resource_manager:
+		resource_manager.setup(buildings_container)
+		if not resource_manager.resources_updated.is_connected(_update_resources_hud):
+			resource_manager.resources_updated.connect(_update_resources_hud)
+		if not resource_manager.game_over_triggered.is_connected(_on_game_over_triggered):
+			resource_manager.game_over_triggered.connect(_on_game_over_triggered)
+		resource_manager.reset_resources(is_building_unlocked(1))
+		_update_resources_hud()
+
+	if restart_game_over_btn and not restart_game_over_btn.pressed.is_connected(_on_restart_game_over_pressed):
+		restart_game_over_btn.pressed.connect(_on_restart_game_over_pressed)
+	if main_menu_game_over_btn and not main_menu_game_over_btn.pressed.is_connected(_on_main_menu_game_over_pressed):
+		main_menu_game_over_btn.pressed.connect(_on_main_menu_game_over_pressed)
 	
 	# Affichage de la date initiale (1900/01/01) et lancement du Timer
 	timer_live.text = world_timer.get_formatted_date()
@@ -337,6 +392,12 @@ func _ready() -> void:
 		building_buttons[i].gui_input.connect(_on_building_gui_input.bind(i))
 
 func _process(delta: float) -> void:
+	if resource_manager:
+		resource_manager.is_paused_external = (tutoriel_manager != null and tutoriel_manager.est_actif())
+
+	if is_game_over:
+		return
+
 	if is_placing:
 		if building_hover_popup and building_hover_popup.visible:
 			building_hover_popup.hide_popup()
@@ -638,6 +699,7 @@ func place_building(top_left: Vector2i, footprint: Vector2i) -> void:
 			cells.append(c)
 			
 	building.setup(cells)
+	_update_resources_hud()
 	
 	# Si Shift n'est pas enfoncé, on quitte le mode placement
 	if not Input.is_key_pressed(KEY_SHIFT):
@@ -706,6 +768,7 @@ func delete_building(building: Building) -> void:
 		destruction_building.play()
 			
 	building.queue_free()
+	_update_resources_hud()
 
 func _on_delete_pressed() -> void:
 	if is_deleting:
@@ -902,6 +965,10 @@ func update_building_unlocks() -> void:
 		else:
 			btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+	# L'index 1 correspond à l'Usine : son déblocage active la ressource industrielle
+	if is_building_unlocked(1) and resource_manager and not resource_manager.industrial_unlocked:
+		resource_manager.unlock_industrial()
+
 func lose_science(score):
 	# Empêcher d'entrer en dette (pour l'instant)
 	if score_science <= 0:
@@ -913,6 +980,7 @@ func lose_science(score):
 func _on_population_changed(_total: int) -> void:
 	show_population()
 	update_employment_gauges()
+	_update_resources_hud()
 	if building_hover_popup and building_hover_popup.visible:
 		building_hover_popup.refresh()
 
@@ -1051,6 +1119,8 @@ func _on_extra_stats_toggle_pressed() -> void:
 	
 ## Home Menu
 func _on_home_btn_pressed() -> void:
+	if is_game_over:
+		return
 	# Lance le SFX
 	if ouverture_menu and ouverture_menu.stream:
 		ouverture_menu.play()
@@ -1075,6 +1145,9 @@ func _on_fenetre_exit_canceled() -> void:
 
 func _on_fenetre_restart_canceled() -> void:
 	_retour_menu_principal(fenetre_restart) # réaffiche le menu principal
+
+func _on_fenetre_restart_confirmed() -> void:
+	_restart_game()
 
 # Bouton Exit du Menu
 func _on_exit_btn_pressed() -> void:
@@ -1122,9 +1195,9 @@ func _ouvrir_fenetre_home() -> void:
 func _fermer_fenetre_home() -> void:
 	if fenetre_home:
 		fenetre_home.hide()
-	# Sécurité : ne relance le jeu que si la fenêtre de palier n'est pas ouverte
+	# Sécurité : ne relance le jeu que si aucune autre fenêtre bloquante n'est ouverte
 	var palier_ouvert: bool = fenetre_palier_succes != null and fenetre_palier_succes.visible
-	if not palier_ouvert:
+	if not palier_ouvert and not is_game_over:
 		get_tree().paused = false
 
 
@@ -1243,3 +1316,170 @@ func _on_building_gui_input(event: InputEvent, index: int):
 				cacher_info()
 			else:
 				afficher_info(index)
+
+## =============================================================================
+## GESTION DES RESSOURCES (AGRICOLE & INDUSTRIEL) & GAME OVER
+## =============================================================================
+
+func _update_resources_hud() -> void:
+	if not resource_manager:
+		return
+
+	_update_single_resource_gauge(
+		resource_manager.get_resource_snapshot(Building.ProducedResourceType.AGRICULTURAL),
+		panel_agricole,
+		"Agricole",
+		agricole_label,
+		agricole_bar,
+		agricole_status_label,
+		COLOR_AGRI_NORMAL,
+		icon_agricole,
+		null,
+		""
+	)
+	_update_single_resource_gauge(
+		resource_manager.get_resource_snapshot(Building.ProducedResourceType.INDUSTRIAL),
+		panel_industriel,
+		"Industriel",
+		industriel_label,
+		industriel_bar,
+		industriel_status_label,
+		COLOR_IND_NORMAL,
+		icon_industriel,
+		lock_industriel,
+		"Débloquer l'Usine"
+	)
+
+func _update_single_resource_gauge(
+	snapshot: Dictionary,
+	panel: PanelContainer,
+	title: String,
+	label: Label,
+	bar: ProgressBar,
+	status_label: Label,
+	normal_color: Color,
+	icon: TextureRect,
+	lock_icon: TextureRect,
+	locked_hint: String
+) -> void:
+	if not panel or not label or not bar or not status_label:
+		return
+
+	var unlocked: bool = bool(snapshot.get("unlocked", false))
+	if not unlocked:
+		label.text = "%s : Verrouillé" % title
+		bar.min_value = 0.0
+		bar.max_value = 100.0
+		bar.value = 0.0
+		_set_bar_fill_color(bar, COLOR_RESOURCE_LOCKED)
+		status_label.text = locked_hint
+		status_label.add_theme_color_override("font_color", Color(0.85, 0.85, 0.85, 0.9))
+		panel.modulate = Color(0.78, 0.78, 0.8, 0.9)
+		if icon:
+			icon.modulate = Color(0.4, 0.4, 0.4, 0.85)
+		if lock_icon:
+			lock_icon.visible = true
+		panel.tooltip_text = "%s : verrouillé jusqu'au déblocage de l'Usine." % title
+		return
+
+	if icon:
+		icon.modulate = Color.WHITE
+	if lock_icon:
+		lock_icon.visible = false
+
+	var amount: float = float(snapshot.get("amount", 0.0))
+	var max_val: float = maxf(float(snapshot.get("max", 100.0)), 1.0)
+	var ratio: float = float(snapshot.get("ratio", 0.0))
+	var prod_rate: float = float(snapshot.get("production_rate", 0.0))
+	var need_amount: float = float(snapshot.get("need_amount", 0.0))
+	var need_interval: float = float(snapshot.get("need_interval", 1.0))
+	var in_shortage: bool = bool(snapshot.get("in_shortage", false))
+	var grace_rem: float = float(snapshot.get("grace_remaining", 0.0))
+
+	label.text = "%s : %d / %d" % [title, roundi(amount), roundi(max_val)]
+	bar.min_value = 0.0
+	bar.max_value = max_val
+	bar.value = amount
+
+	if in_shortage:
+		var pulse: float = 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) * 0.012)
+		_set_bar_fill_color(bar, COLOR_RESOURCE_CRITICAL)
+		status_label.text = "PÉNURIE ! %.1fs" % grace_rem
+		status_label.add_theme_color_override("font_color", Color(1.0, 0.34, 0.28, 1.0))
+		panel.modulate = Color(1.0, 0.65 + 0.35 * pulse, 0.65 + 0.35 * pulse, 1.0)
+	elif ratio <= 0.30:
+		_set_bar_fill_color(bar, COLOR_RESOURCE_WARNING)
+		status_label.text = "+%.1f/s | -%d/%ds" % [prod_rate, roundi(need_amount), roundi(need_interval)]
+		status_label.add_theme_color_override("font_color", Color(1.0, 0.84, 0.4, 1.0))
+		panel.modulate = Color.WHITE
+	else:
+		_set_bar_fill_color(bar, normal_color)
+		status_label.text = "+%.1f/s | -%d/%ds" % [prod_rate, roundi(need_amount), roundi(need_interval)]
+		status_label.add_theme_color_override("font_color", Color(0.88, 0.98, 0.86, 0.95))
+		panel.modulate = Color.WHITE
+
+	panel.tooltip_text = "%s : %.0f / %.0f\nProduction : +%.1f/s\nBesoin périodique : -%.0f toutes les %.0fs" % [
+		title,
+		amount,
+		max_val,
+		prod_rate,
+		need_amount,
+		need_interval
+	]
+
+func _set_bar_fill_color(bar: ProgressBar, fill_color: Color) -> void:
+	var unique_style: StyleBoxFlat = _bar_fill_styles.get(bar, null) as StyleBoxFlat
+	if unique_style == null:
+		var current_style: StyleBoxFlat = bar.get_theme_stylebox("fill") as StyleBoxFlat
+		if current_style == null:
+			return
+		unique_style = current_style.duplicate() as StyleBoxFlat
+		_bar_fill_styles[bar] = unique_style
+		bar.add_theme_stylebox_override("fill", unique_style)
+	if not unique_style.bg_color.is_equal_approx(fill_color):
+		unique_style.bg_color = fill_color
+
+func _on_game_over_triggered(_resource_type: int, reason: String) -> void:
+	if is_game_over:
+		return
+	is_game_over = true
+
+	cancel_placement()
+	cancel_deletion()
+	cacher_info()
+	if building_hover_popup:
+		building_hover_popup.hide_popup()
+
+	for w: Node in [fenetre_home, fenetre_param, fenetre_credit, fenetre_exit, fenetre_restart, fenetre_palier_succes, popup]:
+		if is_instance_valid(w) and w.has_method("hide"):
+			w.hide()
+
+	if game_over_reason_label:
+		game_over_reason_label.text = reason
+	if game_over_stats_label and world_timer:
+		game_over_stats_label.text = "Date atteinte : %s | Palier : %d / %d (%d/%d bâtiments)" % [
+			world_timer.get_formatted_date(),
+			palier_science,
+			PALIER_MAX,
+			_get_total_unlocked_count(),
+			building_buttons.size()
+		]
+	if game_over_layer:
+		game_over_layer.visible = true
+
+	get_tree().paused = true
+
+func _on_restart_game_over_pressed() -> void:
+	_restart_game()
+
+func _on_main_menu_game_over_pressed() -> void:
+	get_tree().paused = false
+	var err: Error = get_tree().change_scene_to_file(MAIN_MENU_SCENE_PATH)
+	if err != OK:
+		push_error("Impossible de charger le menu principal : %s (erreur %d)" % [MAIN_MENU_SCENE_PATH, err])
+
+func _restart_game() -> void:
+	get_tree().paused = false
+	var err: Error = get_tree().reload_current_scene()
+	if err != OK:
+		push_error("Impossible de recharger la scène courante (erreur %d)" % err)

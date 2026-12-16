@@ -92,10 +92,20 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 	})
 
 	liste.append({
-		"id": "jauges_ressources_map",
+		"id": "jauge_agricole",
 		"type": TypeEtape.TEXTE_SEUL,
-		"texte": "Ces jauges suivent vos stocks : la Ferme produit des produits agricoles pour manger (l'Industriel arrive avec l'Usine). Évitez la pénurie !",
-		"cible_ui": game_manager.ressources_hud if game_manager else null,
+		"texte": "Au-dessus de la carte : la Ferme réalise des produits agricoles, nécessaires pour nourrir la population.",
+		"cible_ui": game_manager.panel_agricole if game_manager else null,
+		"fleche_direction": "haut",
+		"cam_pos": Vector2(242.33, 149.0),
+		"cam_zoom": Vector2(1.0, 1.0)
+	})
+
+	liste.append({
+		"id": "jauge_industrielle",
+		"type": TypeEtape.TEXTE_SEUL,
+		"texte": "L'Usine réalise des produits transformés, tout aussi nécessaires. Attention : si une de ces jauges tombe à 0, c'est Game Over !",
+		"cible_ui": game_manager.panel_industriel if game_manager else null,
 		"fleche_direction": "haut",
 		"cam_pos": Vector2(242.33, 149.0),
 		"cam_zoom": Vector2(1.0, 1.0)
@@ -114,10 +124,19 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 	liste.append({
 		"id": "modifier_ecole",
 		"type": TypeEtape.MODIFIER_ECOLE,
-		"texte": "Placer une école forme aussitôt un nombre prédéfini d'habitants. Survolez votre École et cliquez sur + ou - pour modifier ce score.",
+		"texte": "Une école forme instantanément un nombre prédéfini d'habitants, un par un, chacun donnant des Points de Science. Survolez l'École et cliquez sur + ou - pour modifier ce score.",
 		"autoriser_hover_popup": true,
 		"cam_pos": Vector2(242.33, 149.0),
 		"cam_zoom": Vector2(1.25, 1.25)
+	})
+
+	liste.append({
+		"id": "niveaux_ecoles",
+		"type": TypeEtape.TEXTE_SEUL,
+		"texte": "Plus une école est de haut niveau éducatif, plus la formation est longue, mais chaque personne formée rapporte plus de Points de Science !",
+		"cible_ui": game_manager.lycee_btn if game_manager else null,
+		"cam_pos": Vector2(242.33, 149.0),
+		"cam_zoom": Vector2(1.0, 1.0)
 	})
 
 	liste.append({
@@ -143,7 +162,7 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 	liste.append({
 		"id": "batiments_travail_ecoles",
 		"type": TypeEtape.TEXTE_SEUL,
-		"texte": "Les bâtiments de travail (avec des employés) rapportent de l'Argent (€) et des ressources ; les écoles forment vos habitants et donnent de la Science.",
+		"texte": "Les bâtiments de travail (avec des employés) donnent de l'Argent (€) et des ressources ; les écoles forment vos habitants et donnent des Points de Science.",
 		"cible_ui": game_manager.usine_btn if game_manager else null,
 		"cam_pos": Vector2(242.33, 149.0),
 		"cam_zoom": Vector2(1.0, 1.0)
@@ -172,6 +191,15 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 		"type": TypeEtape.TEXTE_SEUL,
 		"texte": "Si vous changez d'avis pendant le placement d'un bâtiment, vous pouvez annuler à tout moment en effectuant un clic droit (ou Échap).",
 		"autoriser_test_placement": true,
+		"cam_pos": Vector2(242.33, 149.0),
+		"cam_zoom": Vector2(1.0, 1.0)
+	})
+
+	liste.append({
+		"id": "objectif_final",
+		"type": TypeEtape.TEXTE_SEUL,
+		"texte": "Votre objectif final : construire une Fusée et partir reproduire nos erreurs dans l'espace !",
+		"cible_ui": game_manager.fusee_btn if game_manager else null,
 		"cam_pos": Vector2(242.33, 149.0),
 		"cam_zoom": Vector2(1.0, 1.0)
 	})

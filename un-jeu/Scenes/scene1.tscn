@@ -42,6 +42,7 @@
 [ext_resource type="AudioStream" uid="uid://bxe7vjnjc40s" path="res://Assets/SFX/open_menu.mp3" id="29_kfamv"]
 [ext_resource type="Texture2D" uid="uid://dfy0evohqgtwm" path="res://Assets/Ressources/Route_Innovation/fond_route_innovation_etoile.png" id="29_w7bhq"]
 [ext_resource type="AudioStream" uid="uid://dniu3tgvdqdii" path="res://Assets/SFX/menu_slide.mp3" id="30_kxahm"]
+[ext_resource type="Texture2D" uid="uid://0halw8hrjysf" path="res://Assets/Ressources/Passage_Niveau/fond_nouvelle_ressource.png" id="30_o62v7"]
 [ext_resource type="Script" uid="uid://dsexu8ryd8jev" path="res://Scripts/clean_arrow.gd" id="30_w7bhq"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_rox53"]
@@ -1098,12 +1099,16 @@ atlas = ExtResource("11_a66ic")
 region = Rect2(0, 165.4993, 638.01074, 166.5007)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_xna76"]
-atlas = ExtResource("4_deps0")
-region = Rect2(64.43231, 20.103828, 277.3551, 277.4747)
+atlas = ExtResource("12_beyuu")
+region = Rect2(776.10266, -0.11406708, 658.2887, 667.1838)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_wu2rp"]
 atlas = ExtResource("19_6cohq")
 region = Rect2(3492.9897, 1400.266, 931.24805, 585.516)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8a816"]
+atlas = ExtResource("12_beyuu")
+region = Rect2(776.10266, -0.11406708, 658.2887, 667.1838)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_mrvfw"]
 atlas = ExtResource("24_ejaxs")
@@ -1665,6 +1670,7 @@ value = 50.0
 show_percentage = false
 
 [node name="PanneauFoodPill" type="PanelContainer" parent="CanvasLayer" unique_id=1105636982]
+visible = false
 offset_left = 940.0
 offset_top = 55.0
 offset_right = 1146.0
@@ -1941,6 +1947,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="fondInnovationNiveau" type="TextureRect" parent="CanvasLayer/PopupNiveau" unique_id=13896970]
+visible = false
 layout_mode = 0
 offset_left = 102.0
 offset_top = 12.0
@@ -1997,7 +2004,67 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
+[node name="fondNouvelleRessource" type="TextureRect" parent="CanvasLayer/PopupNiveau" unique_id=784622316]
+layout_mode = 0
+offset_left = 102.0
+offset_top = 12.0
+offset_right = 1275.0
+offset_bottom = 531.0
+texture = ExtResource("30_o62v7")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="picNewRessource" type="TextureRect" parent="CanvasLayer/PopupNiveau/fondNouvelleRessource" unique_id=2050139210]
+layout_mode = 0
+offset_left = 301.0
+offset_top = 242.0
+offset_right = 507.0
+offset_bottom = 455.0
+texture = SubResource("AtlasTexture_8a816")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="lblNewRessource" type="RichTextLabel" parent="CanvasLayer/PopupNiveau/fondNouvelleRessource" unique_id=721087868]
+layout_mode = 0
+offset_left = 536.0
+offset_top = 258.0
+offset_right = 887.0
+offset_bottom = 438.0
+theme_override_fonts/normal_font = ExtResource("25_deps0")
+theme_override_fonts/bold_font = ExtResource("25_deps0")
+theme_override_font_sizes/normal_font_size = 30
+theme_override_font_sizes/bold_font_size = 30
+bbcode_enabled = true
+text = "L'école plus dure vous permet de former des techniciens !"
+scroll_active = false
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="nextButton" type="TextureButton" parent="CanvasLayer/PopupNiveau/fondNouvelleRessource" unique_id=402774531]
+layout_mode = 0
+offset_left = 856.0
+offset_top = 443.0
+offset_right = 920.0
+offset_bottom = 475.0
+mouse_default_cursor_shape = 2
+texture_normal = SubResource("AtlasTexture_wu2rp")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="lblDescription" type="Label" parent="CanvasLayer/PopupNiveau/fondNouvelleRessource" unique_id=325281128]
+layout_mode = 0
+offset_left = 401.0
+offset_top = 218.0
+offset_right = 840.0
+offset_bottom = 477.0
+theme_override_fonts/font = ExtResource("25_deps0")
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
 [node name="fondNouveauxBatiments" type="TextureRect" parent="CanvasLayer/PopupNiveau" unique_id=113816526]
+visible = false
 layout_mode = 0
 offset_left = 100.0
 offset_top = 12.0

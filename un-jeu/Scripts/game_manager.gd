@@ -136,6 +136,9 @@ const PALIER_MAX: int = 5
 @onready var pic_nouv_bat2: TextureRect = $CanvasLayer/PopupNiveau/fondNouveauxBatiments/picNouvBat2
 @onready var fond_nouveaux_batiments: TextureRect = $CanvasLayer/PopupNiveau/fondNouveauxBatiments
 @onready var next_button_batiments: TextureButton = $CanvasLayer/PopupNiveau/fondNouveauxBatiments/nextButton
+@onready var fond_nouvelle_ressource: TextureRect = $CanvasLayer/PopupNiveau/fondNouvelleRessource
+@onready var next_button_ressource: TextureButton = $CanvasLayer/PopupNiveau/fondNouvelleRessource/nextButton
+@onready var lbl_new_ressource: RichTextLabel = $CanvasLayer/PopupNiveau/fondNouvelleRessource/lblNewRessource
 var etape_popup: int = 0
 
 @export var images_batiments: Array[Texture2D]
@@ -183,15 +186,15 @@ var inge_unlocked: bool = false
 # Noms affichés correspondant exactement à l'ordre de building_buttons
 # DEPEND DE L'INDEX CORRESPONDANT DANS BUILDING_BUTTONS
 var building_names: Array[String] = [
-	"Ferme",
-	"Usine",
-	"Gratte-ciel",
-	"Labo",
-	"Tour",
-	"Fusée",
-	"École",
-	"Lycée",
-	"Université"
+	"Jolie ferme",
+	"Usine polluante",
+	"Bureaux ennuyeux",
+	"Labo sans saveur",
+	"Datacenter",
+	"Fusée qui décoiffe",
+	"École facile",
+	"École plus dure",
+	"École très dure"
 ]
 
 var noms_innovations: Array[String] = [
@@ -320,12 +323,15 @@ func _ready() -> void:
 	# Initialiser les liens pour ouvrir/fermer la fenetre
 	fenetre_niveau.hide()
 	fond_nouveaux_batiments.hide()
+	fond_nouvelle_ressource.hide()
 
 	next_button.pressed.connect(_on_next_niveau)
 	next_button_batiments.pressed.connect(_on_next_niveau)
+	next_button_ressource.pressed.connect(_on_next_niveau)
 
 	next_button.process_mode = Node.PROCESS_MODE_ALWAYS
 	next_button_batiments.process_mode = Node.PROCESS_MODE_ALWAYS
+	next_button_ressource.process_mode = Node.PROCESS_MODE_ALWAYS
 	
 	# Sous-fenêtres de type Window (Paramètres, Crédits)
 	if fenetre_param and not fenetre_param.close_requested.is_connected(_on_fenetre_param_close_requested):
@@ -925,6 +931,7 @@ func ouvrir_fenetre_palier(indices_debloques: Array[int]) -> void:
 	etape_popup = 0
 	
 	fond_nouveaux_batiments.hide()
+	fond_nouvelle_ressource.hide()
 	pic_nouv_bat1.hide()
 	pic_nouv_bat2.hide()
 	
@@ -949,8 +956,17 @@ func _on_next_niveau() -> void:
 		fond_nouveaux_batiments.show()
 
 	elif etape_popup == 2:
-		# Étape 3 : fermer le popup et reprendre le jeu
 		fond_nouveaux_batiments.hide()
+		if palier_science == 2:
+			# Étape 3 : afficher la pop-up Nouvelle Ressource (École plus dure -> Techniciens)
+			etape_popup = 3
+			afficher_deblocage("L'", "école plus dure", "vous\npermet de former des", "techniciens")
+		else:
+			get_tree().paused = false
+
+	elif etape_popup == 3:
+		# Étape 4 : fermer la pop-up Nouvelle Ressource et reprendre le jeu
+		fond_nouvelle_ressource.hide()
 		get_tree().paused = false
 
 	
@@ -1365,3 +1381,12 @@ func actualiser_images_innovations() -> void:
 		# Si l'innovation est débloquée
 		if index_innovation <= palier_science:
 			pics_innovations[i].texture = images_innovations[index_innovation]
+
+func afficher_deblocage(determinant: String, nom_source: String, action: String, nom_ressource: String) -> void:
+	lbl_new_ressource.text = "[center]%s[b][color=#ffe066]%s[/color][/b] %s\n[b][color=#ffe066]%s[/color][/b] ![/center]" % [
+		determinant,
+		nom_source,
+		action,
+		nom_ressource
+	]
+	fond_nouvelle_ressource.visible = true

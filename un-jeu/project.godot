@@ -18,7 +18,6 @@ config/icon="res://icon.svg"
 [display]
 
 window/size/mode=3
-window/subwindows/embed_subwindows=true
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 

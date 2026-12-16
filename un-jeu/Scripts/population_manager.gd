@@ -1,6 +1,8 @@
 class_name PopulationManager
 extends Node
 
+## Émis lorsque l'objectif d'élèves d'une école est modifié (+ / -)
+signal school_cycle_target_changed(school: Building, new_target: int)
 ## Émis dès que l'effectif, la répartition ou l'activité de la population évolue
 signal population_changed(total_population: int)
 ## Émis lorsqu'une école démarre un cycle de formation
@@ -161,6 +163,7 @@ func adjust_school_cycle_target(school: Building, delta: int) -> int:
 	school.cycle_target_count = new_target
 	school.refresh_school_ui()
 	if new_target != old_target:
+		school_cycle_target_changed.emit(school, new_target)
 		population_changed.emit(citizens.size())
 	return new_target
 

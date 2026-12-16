@@ -1,7 +1,7 @@
-[gd_scene format=3 uid="uid://pyn3fu0papn4"]
+[gd_scene format=3 uid="uid://bygb6v3ypby1p"]
 
 [ext_resource type="Script" uid="uid://dvl48uy3p3ple" path="res://Scripts/building.gd" id="1_iq066"]
-[ext_resource type="Texture2D" path="res://Assets/Batiment/labo_sans_saveur.png" id="2_awc7p"]
+[ext_resource type="Texture2D" uid="uid://br28x67fo6cl2" path="res://Assets/Batiment/labo_sans_saveur.png" id="2_awc7p"]
 
 [node name="centrale_nucleaire" type="Node2D" unique_id=213782184]
 script = ExtResource("1_iq066")

@@ -881,8 +881,7 @@ func ouvrir_fenetre_palier(indices_debloques: Array[int]):
 	# Pause l'arbre : tout ce qui est lié aux noeuds
 	get_tree().paused = true
 	# Enfin, affiche la fenêtre
-	if fenetre_palier_succes:
-		fenetre_palier_succes.popup_centered()
+	_popup_centered_clamped(fenetre_palier_succes)
 
 func _on_fermer_palier():
 	if fenetre_palier_succes:
@@ -1022,7 +1021,7 @@ func _on_bouton_innovations_pressed():
 		popup.hide()
 		bouton_innovations.texture_normal = text_innovations
 	else:
-		popup.show()
+		_popup_centered_clamped(popup)
 		bouton_innovations.texture_normal = text_moins
 	
 	
@@ -1081,7 +1080,7 @@ func _on_fenetre_restart_canceled() -> void:
 func _on_exit_btn_pressed() -> void:
 	# Ouvre la fenêtre de confirmation pour quitter le jeu
 	fenetre_home.hide()
-	fenetre_exit.popup_centered()
+	_popup_centered_clamped(fenetre_exit)
 	
 # Si on confirme...
 func _on_fenetre_exit_confirmed():
@@ -1093,17 +1092,15 @@ func _on_quit_btn_pressed() -> void:
 	
 func _on_restart_btn_pressed() -> void:
 	fenetre_home.hide()
-	fenetre_restart.popup_centered()
+	_popup_centered_clamped(fenetre_restart)
 	
 func _on_settings_btn_pressed() -> void:
 	fenetre_home.hide()
-	fenetre_param.popup_centered()
-	fenetre_param.visible = true
+	_popup_centered_clamped(fenetre_param)
 	
 func _on_credits_btn_pressed() -> void:
 	fenetre_home.hide()
-	fenetre_credit.popup_centered()
-	fenetre_credit.visible = true
+	_popup_centered_clamped(fenetre_credit)
 
 
 ## Ferme une sous-fenêtre du menu et réaffiche le menu principal
@@ -1119,8 +1116,7 @@ func _ouvrir_fenetre_home() -> void:
 	cancel_placement()
 	cancel_deletion()
 	get_tree().paused = true
-	if fenetre_home:
-		fenetre_home.popup_centered()
+	_popup_centered_clamped(fenetre_home)
 
 ## Ferme le menu principal et relance le jeu (sauf si une autre fenêtre de pause est ouverte)
 func _fermer_fenetre_home() -> void:
@@ -1210,6 +1206,16 @@ func _on_barre_en_poste_inge_mouse_entered() -> void:
 func _on_barre_chomage_inge_mouse_entered() -> void:
 	update_employment_gauges()
 	
+func _popup_centered_clamped(win: Window) -> void:
+	if not is_instance_valid(win):
+		return
+	var vp_size: Vector2i = Vector2i(get_viewport().get_visible_rect().size)
+	if vp_size.x > 64 and vp_size.y > 64:
+		var max_w: int = maxi(vp_size.x - 32, 200)
+		var max_h: int = maxi(vp_size.y - 48, 160)
+		win.size = Vector2i(mini(win.size.x, max_w), mini(win.size.y, max_h))
+	win.popup_centered()
+
 func afficher_info(index: int):
 	# Ne rien afficher si le bâtiment est verrouillé
 	if not is_building_unlocked(index):
@@ -1221,7 +1227,11 @@ func afficher_info(index: int):
 	else:
 		label_capacite.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	info_batiment.visible = true
-	info_batiment.position.x = 519 + 68 * index
+	var vp_size: Vector2 = get_viewport().get_visible_rect().size
+	var popup_size: Vector2 = info_batiment.size
+	var target_x: float = clampf(519.0 + 68.0 * float(index), 8.0, maxf(vp_size.x - popup_size.x - 8.0, 8.0))
+	var target_y: float = clampf(info_batiment.position.y, 8.0, maxf(vp_size.y - popup_size.y - 8.0, 8.0))
+	info_batiment.position = Vector2(target_x, target_y)
 
 func cacher_info():
 	info_batiment.visible = false

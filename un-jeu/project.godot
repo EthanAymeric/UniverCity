@@ -12,13 +12,13 @@ config_version=5
 
 config/name="UniverCity"
 run/main_scene="res://Scenes/main_menu.tscn"
-config/features=PackedStringArray("4.7", "Forward Plus")
+config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [display]
 
 window/size/mode=3
-window/subwindows/embed_subwindows=false
+window/subwindows/embed_subwindows=true
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
@@ -37,5 +37,6 @@ version_control/autoload_on_startup=true
 
 [rendering]
 
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
 textures/canvas_textures/default_texture_filter=0
-rendering_device/driver.windows="d3d12"

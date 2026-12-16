@@ -1223,7 +1223,7 @@ camera = NodePath("../Camera2D")
 [node name="PanneauGauche" type="PanelContainer" parent="CanvasLayer" unique_id=1808554513]
 anchors_preset = -1
 offset_right = 234.0
-offset_bottom = 651.0
+offset_bottom = 648.0
 theme_override_styles/panel = SubResource("StyleBoxTexture_2xeq1")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/PanneauGauche" unique_id=360220696]
@@ -1447,7 +1447,7 @@ stretch_mode = 5
 visible = false
 offset_left = 987.0
 offset_top = 2.0
-offset_right = 1153.0
+offset_right = 1152.0
 offset_bottom = 52.0
 theme_override_styles/panel = SubResource("StyleBoxTexture_xna76")
 
@@ -1480,7 +1480,7 @@ vertical_alignment = 1
 visible = false
 offset_left = 987.0
 offset_top = 54.0
-offset_right = 1153.0
+offset_right = 1152.0
 offset_bottom = 104.0
 theme_override_styles/panel = SubResource("StyleBoxTexture_we4pl")
 
@@ -1730,7 +1730,7 @@ script = ExtResource("8_o5784")
 oversampling_override = 1.0
 title = "Route des innovations"
 initial_position = 1
-size = Vector2i(1000, 500)
+size = Vector2i(960, 500)
 visible = false
 
 [node name="CameraInnovations" type="Camera2D" parent="InnovationsZoom" unique_id=1119648779]
@@ -1752,7 +1752,7 @@ process_mode = 3
 oversampling_override = 1.0
 title = "Menu"
 initial_position = 1
-size = Vector2i(1000, 500)
+size = Vector2i(960, 500)
 visible = false
 borderless = true
 theme = SubResource("Theme_n1oij")
@@ -1764,14 +1764,15 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("18_ust72")
-stretch_mode = 5
+expand_mode = 1
+stretch_mode = 6
 
 [node name="TextMenu" type="TextureRect" parent="FenetreHome/FondMenu" unique_id=352834423]
 layout_mode = 1
 anchors_preset = -1
-offset_left = 820.0
+offset_left = 740.0
 offset_top = 342.0
-offset_right = 1098.0
+offset_right = 950.0
 offset_bottom = 464.0
 texture = SubResource("AtlasTexture_ixuc6")
 expand_mode = 2
@@ -1820,9 +1821,9 @@ stretch_mode = 4
 [node name="QuitBtn" type="TextureButton" parent="FenetreHome" unique_id=18106098]
 custom_maximum_size = Vector2(400, 400)
 anchors_preset = -1
-offset_left = 911.0
-offset_top = 11.999999
-offset_right = 1311.0
+offset_left = 868.0
+offset_top = 12.0
+offset_right = 1268.0
 offset_bottom = 412.0
 scale = Vector2(0.2, 0.2)
 mouse_default_cursor_shape = 2
@@ -1901,7 +1902,7 @@ horizontal_alignment = 1
 process_mode = 3
 oversampling_override = 1.0
 initial_position = 1
-size = Vector2i(1000, 500)
+size = Vector2i(960, 500)
 visible = false
 
 [node name="FenetreRestart" type="ConfirmationDialog" parent="." unique_id=21998045]
@@ -1917,54 +1918,53 @@ cancel_button_text = "Annuler"
 process_mode = 3
 oversampling_override = 1.0
 initial_position = 1
-size = Vector2i(1000, 650)
+size = Vector2i(920, 520)
 visible = false
 
 [node name="FondMenu" type="TextureRect" parent="FenetrePalierSucces" unique_id=156366900]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -460.0
-offset_top = -290.0
-offset_right = 1392.0
-offset_bottom = 727.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = SubResource("CompressedTexture2D_dra8o")
-stretch_mode = 5
+expand_mode = 1
+stretch_mode = 6
 
 [node name="SkipPalierBtn" type="TextureButton" parent="FenetrePalierSucces" unique_id=1538765824]
 process_mode = 3
 anchors_preset = -1
-offset_left = 918.0
-offset_top = 574.0
-offset_right = 986.0
-offset_bottom = 637.0
+offset_left = 832.0
+offset_top = 442.0
+offset_right = 900.0
+offset_bottom = 505.0
 ignore_texture_size = true
 stretch_mode = 5
 
 [node name="PalierSucces" type="Label" parent="FenetrePalierSucces" unique_id=1191280407]
 anchors_preset = -1
-offset_left = 257.0
-offset_top = 9.0
-offset_right = 693.0
-offset_bottom = 78.0
-theme_override_font_sizes/font_size = 50
+offset_left = 160.0
+offset_top = 12.0
+offset_right = 760.0
+offset_bottom = 76.0
+theme_override_font_sizes/font_size = 44
 text = "!! NEWS FLASH !!"
+horizontal_alignment = 1
 
 [node name="PalierDebloque" type="Label" parent="FenetrePalierSucces" unique_id=1629026960]
-offset_left = 163.0
-offset_top = 109.0
-offset_right = 770.0
-offset_bottom = 151.0
-theme_override_font_sizes/font_size = 30
+offset_left = 100.0
+offset_top = 90.0
+offset_right = 820.0
+offset_bottom = 195.0
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
 
 [node name="PalierDesc" type="Label" parent="FenetrePalierSucces" unique_id=663037188]
-offset_left = 155.0
-offset_top = 238.0
-offset_right = 852.0
-offset_bottom = 372.0
-theme_override_font_sizes/font_size = 25
+offset_left = 90.0
+offset_top = 205.0
+offset_right = 830.0
+offset_bottom = 435.0
+theme_override_font_sizes/font_size = 22
 autowrap_mode = 3
 
 [node name="Musique" type="AudioStreamPlayer" parent="." unique_id=1969115265]

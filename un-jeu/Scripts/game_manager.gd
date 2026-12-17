@@ -190,6 +190,9 @@ var is_game_over: bool = false
 var is_ending_sequence_active: bool = false
 var _ending_cinematic: Node = null
 var _moon_dlc_popup: CanvasLayer = null
+var _game_over_cinematic: Node = null
+var _pending_game_over_reason: String = ""
+var _pending_game_over_stats: String = ""
 var _ending_snapshot_date: String = ""
 var _ending_snapshot_buildings: int = 0
 var _ending_snapshot_graduates: int = 0
@@ -198,6 +201,7 @@ var _bar_shader_materials: Dictionary = {}
 const ROUNDED_GAUGE_SHADER: Shader = preload("res://Shaders/rounded_gauge.gdshader")
 const ROCKET_ENDING_CINEMATIC_SCRIPT: Script = preload("res://Scripts/rocket_ending_cinematic.gd")
 const MOON_DLC_POPUP_SCRIPT: Script = preload("res://Scripts/moon_dlc_popup.gd")
+const GAME_OVER_CINEMATIC_SCRIPT: Script = preload("res://Scripts/game_over_cinematic.gd")
 var _building_info_cache: Dictionary = {}
 var _current_info_index: int = -1
 var _map_bg_image: Image = null
@@ -1949,26 +1953,90 @@ func _on_game_over_triggered(_resource_type: int, reason: String) -> void:
 		return
 	is_game_over = true
 
-	cancel_placement()
+	is_placing = false
+	current_scene_to_place = null
+	if preview_sprite:
+		preview_sprite.visible = false
 	cancel_deletion()
 	cacher_info()
 	if building_hover_popup:
 		building_hover_popup.hide_popup()
 
+	if tutoriel_manager and tutoriel_manager.est_actif():
+		tutoriel_manager.arreter_tutoriel()
+
 	for w: Node in [fenetre_home, fenetre_param, fenetre_credit, fenetre_exit, fenetre_restart, popup_niveau, popup]:
 		if is_instance_valid(w) and w.has_method("hide"):
 			w.hide()
+	if game_over_layer:
+		game_over_layer.visible = false
+	if canvas_layer:
+		canvas_layer.visible = false
 
-	if game_over_reason_label:
-		game_over_reason_label.text = reason
-	if game_over_stats_label and world_timer:
-		game_over_stats_label.text = "Date atteinte : %s | Palier : %d / %d (%d/%d bâtiments)" % [
+	if camera and camera.has_method("set_cinematic_locked"):
+		camera.call("set_cinematic_locked", true)
+	if world_timer:
+		world_timer.paused = true
+		world_timer.stop()
+	if resource_manager:
+		resource_manager.is_paused_external = true
+		resource_manager.set_process(false)
+	if population_manager:
+		population_manager.set_process(false)
+
+	var placed_buildings: Array[Building] = _collect_placed_buildings()
+	for bld: Building in placed_buildings:
+		if bld.is_constructing:
+			bld.skip_construction()
+		var overhead: Node = bld.get_node_or_null("SchoolOverheadUI")
+		if is_instance_valid(overhead) and overhead is CanvasItem:
+			(overhead as CanvasItem).visible = false
+
+	_pending_game_over_reason = reason
+	_pending_game_over_stats = (
+		"Date atteinte : %s | Palier : %d / %d (%d/%d bâtiments)" % [
 			world_timer.get_formatted_date(),
 			palier_science,
 			PALIER_MAX,
 			_get_total_unlocked_count(),
 			building_buttons.size()
 		]
+	) if world_timer else ""
+
+	get_tree().paused = false
+
+	var map_visual_node: Node2D = map_background if is_instance_valid(map_background) else sol
+	var context: Dictionary = {
+		"game_manager": self,
+		"camera": camera,
+		"buildings": placed_buildings,
+		"map_visual": map_visual_node,
+		"sfx_place": placement_building,
+		"sfx_destroy": destruction_building,
+		"sfx_select": selection_objet
+	}
+
+	_game_over_cinematic = GAME_OVER_CINEMATIC_SCRIPT.new() as Node
+	if _game_over_cinematic == null:
+		_on_game_over_cinematic_finished()
+		return
+
+	add_child(_game_over_cinematic)
+	if _game_over_cinematic.has_signal("sequence_finished"):
+		_game_over_cinematic.connect("sequence_finished", _on_game_over_cinematic_finished, CONNECT_ONE_SHOT)
+	if _game_over_cinematic.has_method("play"):
+		_game_over_cinematic.call("play", context)
+	else:
+		_on_game_over_cinematic_finished()
+
+func _on_game_over_cinematic_finished() -> void:
+	if camera and camera.has_method("set_cinematic_locked"):
+		camera.call("set_cinematic_locked", true)
+
+	if game_over_reason_label:
+		game_over_reason_label.text = _pending_game_over_reason
+	if game_over_stats_label and _pending_game_over_stats != "":
+		game_over_stats_label.text = _pending_game_over_stats
 	if game_over_layer:
 		game_over_layer.visible = true
 

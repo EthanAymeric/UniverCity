@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b8iyov46odrdh"
-path="res://.godot/imported/travail_a_la_chaine.png-350e7086a9feccc59d096393daf417b8.ctex"
+uid="uid://cxnih8hhn6h5k"
+path="res://.godot/imported/spritesheet_new_ressources.png-0e6da2a471c836f1298aaa5b014cd7b9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Ressources/Passage_Niveau/travail_a_la_chaine.png"
-dest_files=["res://.godot/imported/travail_a_la_chaine.png-350e7086a9feccc59d096393daf417b8.ctex"]
+source_file="res://Assets/Ressources/Passage_Niveau/spritesheet_new_ressources.png"
+dest_files=["res://.godot/imported/spritesheet_new_ressources.png-0e6da2a471c836f1298aaa5b014cd7b9.ctex"]
 
 [params]
 

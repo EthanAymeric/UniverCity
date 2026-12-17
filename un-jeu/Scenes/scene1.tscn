@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://dhqjqkcgq3wn1" path="res://Assets/sol1.jpeg" id="2_beyuu"]
 [ext_resource type="Texture2D" uid="uid://bc5ag41xed6ah" path="res://Assets/Batiment/popup_bat_achat.png" id="2_c8u50"]
 [ext_resource type="Texture2D" uid="uid://bg2d0nnqbd0ad" path="res://Assets/Batiment/tile_labo_sans_saveur.png" id="3_0cvxh"]
+[ext_resource type="Texture2D" uid="uid://bgsu2ry37djmo" path="res://Assets/Batiment/labo_sans_saveur_achat.png" id="3_0qqef"]
 [ext_resource type="Script" uid="uid://dcd2jcyacuewb" path="res://Scenes/island_zone.gd" id="3_hoa6g"]
 [ext_resource type="Texture2D" uid="uid://mrpxqe3rcaa7" path="res://Assets/batiment.png" id="4_2nq82"]
 [ext_resource type="Texture2D" uid="uid://bg618hbdop22m" path="res://Assets/Ressources/innovations.png" id="4_deps0"]
@@ -44,6 +45,7 @@
 [ext_resource type="Texture2D" uid="uid://0halw8hrjysf" path="res://Assets/Ressources/Passage_Niveau/fond_nouvelle_ressource.png" id="30_o62v7"]
 [ext_resource type="Script" uid="uid://dsexu8ryd8jev" path="res://Scripts/clean_arrow.gd" id="30_w7bhq"]
 [ext_resource type="Script" uid="uid://b6bsem35aoi2" path="res://Scripts/resource_manager.gd" id="31_res_mgr"]
+[ext_resource type="Texture2D" uid="uid://cxnih8hhn6h5k" path="res://Assets/Ressources/Passage_Niveau/spritesheet_new_ressources.png" id="32_jtfvw"]
 [ext_resource type="Texture2D" uid="uid://noneq8g3bp6q" path="res://Assets/Ressources/Menu/fond_menu_ecrit.png" id="38_e30v2"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_info_0"]
@@ -55,10 +57,6 @@ atlas = ExtResource("2_c8u50")
 region = Rect2(323.92825, 0, 324.24155, 481.16174)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_info_2"]
-atlas = ExtResource("2_c8u50")
-region = Rect2(972.2007, -0.34648132, 325.60022, 481.16174)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_info_3"]
 atlas = ExtResource("2_c8u50")
 region = Rect2(972.2007, -0.34648132, 325.60022, 481.16174)
 
@@ -928,6 +926,38 @@ region = Rect2(62.627075, 18.880001, 283.77292, 280.72)
 atlas = ExtResource("12_beyuu")
 region = Rect2(1513.0299, 671.6711, 665.5863, 664.60834)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_v2yhw"]
+bg_color = Color(0.84313726, 1, 0.84313726, 0.5176471)
+corner_radius_top_left = 45
+corner_radius_top_right = 45
+corner_radius_bottom_right = 45
+corner_radius_bottom_left = 45
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g0o2o"]
+bg_color = Color(0.52156866, 0.54509807, 0.56078434, 1)
+corner_radius_top_left = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="Theme" id="Theme_s7tiq"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1fhrg"]
+atlas = ExtResource("9_chwmy")
+region = Rect2(2.2019348, 0, 443.4584, 439.3402)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jtfvw"]
+bg_color = Color(0.84313726, 1, 0.84313726, 0.5176471)
+corner_radius_top_left = 45
+corner_radius_top_right = 45
+corner_radius_bottom_right = 45
+corner_radius_bottom_left = 45
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_s7tiq"]
+bg_color = Color(0.9843137, 0.44313726, 0.1764706, 1)
+corner_radius_top_left = 8
+corner_radius_bottom_left = 8
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dra8o"]
 bg_color = Color(0.84313726, 1, 0.84313726, 0.5176471)
 corner_radius_top_left = 45
@@ -937,13 +967,9 @@ corner_radius_bottom_left = 45
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_chwmy"]
-bg_color = Color(0.96862745, 0.41568628, 0.15686275, 1)
+bg_color = Color(0.9882353, 0.44313726, 0.1764706, 1)
 corner_radius_top_left = 8
 corner_radius_bottom_left = 8
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_1fhrg"]
-atlas = ExtResource("9_chwmy")
-region = Rect2(2.2019348, 0, 443.4584, 439.3402)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ejaxs"]
 atlas = ExtResource("9_chwmy")
@@ -1141,8 +1167,8 @@ atlas = ExtResource("19_6cohq")
 region = Rect2(3492.9897, 1400.266, 931.24805, 585.516)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_8a816"]
-atlas = ExtResource("12_beyuu")
-region = Rect2(776.10266, -0.11406708, 658.2887, 667.1838)
+atlas = ExtResource("32_jtfvw")
+region = Rect2(0, 1.002, 554.739, 541.372)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_mrvfw"]
 atlas = ExtResource("24_ejaxs")
@@ -1241,7 +1267,7 @@ region = Rect2(3562.2993, 103.78076, 783.3174, 928.1487)
 [node name="Node2D" type="Node2D" unique_id=1112657240]
 scale = Vector2(1.5, 1.5)
 script = ExtResource("1_gm_script")
-images_infos = Array[Texture2D]([SubResource("AtlasTexture_info_0"), SubResource("AtlasTexture_info_1"), SubResource("AtlasTexture_info_2"), SubResource("AtlasTexture_info_3"), SubResource("AtlasTexture_info_4"), SubResource("AtlasTexture_info_5"), SubResource("AtlasTexture_info_6"), SubResource("AtlasTexture_info_7"), SubResource("AtlasTexture_info_8")])
+images_infos = Array[Texture2D]([SubResource("AtlasTexture_info_0"), SubResource("AtlasTexture_info_1"), SubResource("AtlasTexture_info_2"), ExtResource("3_0qqef"), SubResource("AtlasTexture_info_4"), SubResource("AtlasTexture_info_5"), SubResource("AtlasTexture_info_6"), SubResource("AtlasTexture_info_7"), SubResource("AtlasTexture_info_8")])
 images_batiments = Array[Texture2D]([SubResource("AtlasTexture_rox53"), SubResource("AtlasTexture_t8xje"), SubResource("AtlasTexture_qraf8"), ExtResource("3_0cvxh"), SubResource("AtlasTexture_nimlq"), SubResource("AtlasTexture_kgqoy"), SubResource("AtlasTexture_2q1cn"), SubResource("AtlasTexture_mi38v"), SubResource("AtlasTexture_0cmfa")])
 images_innovations = Array[Texture2D]([SubResource("AtlasTexture_g0o2o"), SubResource("AtlasTexture_7xtfq"), SubResource("AtlasTexture_kwnha"), SubResource("AtlasTexture_ol0ot"), SubResource("AtlasTexture_5nlvp"), SubResource("AtlasTexture_n257f")])
 
@@ -1439,8 +1465,8 @@ custom_minimum_size = Vector2(170, 20)
 layout_mode = 2
 size_flags_vertical = 4
 size_flags_stretch_ratio = 0.83
-theme_override_styles/background = SubResource("StyleBoxFlat_dra8o")
-theme_override_styles/fill = SubResource("StyleBoxFlat_chwmy")
+theme_override_styles/background = SubResource("StyleBoxFlat_v2yhw")
+theme_override_styles/fill = SubResource("StyleBoxFlat_g0o2o")
 show_percentage = false
 
 [node name="lblNonQualif" type="Label" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer4/VBoxContainer/BarreChomageOuvrier" unique_id=1781117908]
@@ -1448,6 +1474,7 @@ layout_mode = 0
 offset_top = -1.5
 offset_right = 170.0
 offset_bottom = 21.5
+theme = SubResource("Theme_s7tiq")
 text = "10"
 horizontal_alignment = 1
 
@@ -1469,8 +1496,8 @@ custom_minimum_size = Vector2(170, 20)
 layout_mode = 2
 size_flags_vertical = 4
 size_flags_stretch_ratio = 0.83
-theme_override_styles/background = SubResource("StyleBoxFlat_dra8o")
-theme_override_styles/fill = SubResource("StyleBoxFlat_chwmy")
+theme_override_styles/background = SubResource("StyleBoxFlat_jtfvw")
+theme_override_styles/fill = SubResource("StyleBoxFlat_s7tiq")
 show_percentage = false
 
 [node name="lblOuvrierPoste" type="Label" parent="CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer/VBoxContainer/BarreEnPosteOuvrier" unique_id=598438576]
@@ -2092,7 +2119,6 @@ horizontal_alignment = 1
 
 [node name="PopupNiveau" type="Control" parent="CanvasLayer" unique_id=2035634957]
 process_mode = 3
-visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -2102,6 +2128,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="fondInnovationNiveau" type="TextureRect" parent="CanvasLayer/PopupNiveau" unique_id=13896970]
+visible = false
 layout_mode = 0
 offset_left = 101.0
 offset_top = 12.0
@@ -2159,7 +2186,6 @@ vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="fondNouvelleRessource" type="TextureRect" parent="CanvasLayer/PopupNiveau" unique_id=784622316]
-visible = false
 layout_mode = 0
 offset_left = 116.0
 offset_top = 17.0
@@ -2219,6 +2245,7 @@ vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="fondNouveauxBatiments" type="TextureRect" parent="CanvasLayer/PopupNiveau" unique_id=113816526]
+visible = false
 layout_mode = 0
 offset_left = 92.0
 offset_top = 12.0
@@ -2260,6 +2287,7 @@ ignore_texture_size = true
 stretch_mode = 5
 
 [node name="PopupRouteInnovation" type="Control" parent="CanvasLayer" unique_id=1444254931]
+visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

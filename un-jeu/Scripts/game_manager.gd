@@ -156,6 +156,7 @@ const PALIER_MAX: int = 5
 @onready var fond_nouvelle_ressource: TextureRect = $CanvasLayer/PopupNiveau/fondNouvelleRessource
 @onready var next_button_ressource: TextureButton = $CanvasLayer/PopupNiveau/fondNouvelleRessource/nextButton
 @onready var lbl_new_ressource: RichTextLabel = $CanvasLayer/PopupNiveau/fondNouvelleRessource/lblNewRessource
+@onready var pic_new_ressource: TextureRect = $CanvasLayer/PopupNiveau/fondNouvelleRessource/picNewRessource
 var etape_popup: int = 0
 
 @export var images_batiments: Array[Texture2D]
@@ -181,7 +182,7 @@ var etape_popup: int = 0
 @onready var barre_chomage_tech: ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer2/VBoxContainer/BarreChomageTech
 @onready var barre_en_poste_inge: ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer/BarreEnPosteInge
 @onready var barre_chomage_inge: ProgressBar = $CanvasLayer/PanneauGauche/VBoxContainer/Jauges/HBoxContainer3/VBoxContainer/BarreChomageInge
-
+@onready var panel_food_pill: PanelContainer = $CanvasLayer/PanneauFoodPill
 var tech_unlocked: bool = false
 var inge_unlocked: bool = false
 var is_game_over: bool = false
@@ -1141,15 +1142,56 @@ func _on_next_niveau() -> void:
 	elif etape_popup == 2:
 		if fond_nouveaux_batiments:
 			fond_nouveaux_batiments.hide()
+		var atlas := pic_new_ressource.texture as AtlasTexture
+		
+		match palier_science:
+			
+			2:
+				etape_popup = 3
+				if popup_niveau:
+					popup_niveau.show()
+				afficher_deblocage("L'", "école plus dure", "vous\npermet de former des", "techniciens")
+			3:
+				etape_popup = 3
+				if popup_niveau:
+					popup_niveau.show()
+					
+				afficher_deblocage("Le ", "labo sans saveur", "vous\npermet de produire des", "pilules pour remplacer la nourriture")
+				atlas.region.position.x = 1100
+			4:
+				etape_popup = 3
+				if popup_niveau:
+					popup_niveau.show()
+				afficher_deblocage("L'", "école très dure", "vous\npermet de former des", "ingénieurs")
+				atlas.region.position.x = 550
+			_:
+				if popup_niveau:
+					popup_niveau.hide()
+				if not is_game_over:
+					get_tree().paused = false
+
+	elif etape_popup == 3:
+		# Étape 4 : fermer la pop-up Nouvelle Ressource et reprendre le jeu
+		if fond_nouvelle_ressource:
+			fond_nouvelle_ressource.hide()
 		if popup_niveau:
 			popup_niveau.hide()
 		if not is_game_over:
 			get_tree().paused = false
-		fond_nouveaux_batiments.hide()
-		if palier_science == 2:
-			# Étape 3 : afficher la pop-up Nouvelle Ressource (École plus dure -> Techniciens)
-			etape_popup = 3
-			afficher_deblocage("L'", "école plus dure", "vous\npermet de former des", "techniciens")
+		else:
+			if popup_niveau:
+				popup_niveau.hide()
+			if not is_game_over:
+				get_tree().paused = false
+
+	elif etape_popup == 3:
+		# Étape 4 : fermer la pop-up Nouvelle Ressource et reprendre le jeu
+		if fond_nouvelle_ressource:
+			fond_nouvelle_ressource.hide()
+		if popup_niveau:
+			popup_niveau.hide()
+		if not is_game_over:
+			get_tree().paused = false
 		else:
 			get_tree().paused = false
 
@@ -1211,6 +1253,7 @@ func update_building_unlocks() -> void:
 	# L'index 3 correspond au Labo (palier 3) : son déblocage lance l'ère des pilules
 	if (palier_science >= 3 or is_building_unlocked(3)) and resource_manager and not resource_manager.pill_era_active:
 		resource_manager.activate_pill_era()
+		panel_food_pill.visible = true;
 
 	_update_resources_hud()
 

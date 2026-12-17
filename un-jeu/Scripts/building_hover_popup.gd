@@ -107,7 +107,7 @@ func is_pointer_in_safe_zone(mouse_screen_pos: Vector2, hovered_ctrl: Control) -
 func _refresh_school_view() -> void:
 	var req_level: Citizen.EducationLevel = target_building.get_required_education_level()
 	var granted_level: Citizen.EducationLevel = target_building.get_granted_education_level()
-	var available_unemployed: int = population_manager.get_unemployed_count_by_education(req_level)
+	var available_unemployed: int = population_manager.get_school_eligible_count(req_level)
 	var cycle_target: int = target_building.get_effective_cycle_target()
 	var completed: int = clampi(target_building.cycle_completed_count, 0, cycle_target)
 

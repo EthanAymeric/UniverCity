@@ -62,6 +62,7 @@ func _process(delta: float) -> void:
 		if school.is_training:
 			if school.assigned_citizens.is_empty():
 				_advance_school_next_student(school)
+				population_changed.emit(citizens.size())
 				continue
 
 			school.training_time_remaining = maxf(school.training_time_remaining - delta, 0.0)
@@ -186,10 +187,9 @@ func _advance_school_next_student(school: Building) -> void:
 func _try_enroll_and_start_next_student(school: Building) -> bool:
 	if school.assigned_citizens.is_empty():
 		var req_level: Citizen.EducationLevel = school.get_required_education_level()
-		var eligible: Array[Citizen] = get_unemployed_citizens(req_level)
-		if eligible.is_empty():
+		var next_student: Citizen = _claim_citizen_for_school(req_level)
+		if next_student == null:
 			return false
-		var next_student: Citizen = eligible[0]
 		next_student.assign_to_school(school)
 		school.assigned_citizens.append(next_student)
 
@@ -267,22 +267,96 @@ func can_assign_to_school(school: Building, amount: int = 1) -> bool:
 		return false
 	if school.get_available_slots() < amount:
 		return false
-	return get_unemployed_count_by_education(school.get_required_education_level()) >= amount
+	return get_school_eligible_count(school.get_required_education_level()) >= amount
 
 ## Attribue jusqu'à `amount` habitants éligibles à l'école (statut STUDYING)
 func assign_to_school(school: Building, amount: int = 1) -> int:
-	if not is_instance_valid(school) or not school.is_school() or school.is_constructing:
+	if not is_instance_valid(school) or not school.is_school() or school.is_constructing or amount <= 0:
 		return 0
 	if int(school.get_granted_education_level()) < int(Citizen.EducationLevel.OUVRIER):
 		return 0
-	var assigned: int = _assign_unemployed_to_building(school, amount, true)
-	if assigned > 0 and school.is_cycle_active:
-		var needed_target: int = school.cycle_completed_count + school.assigned_citizens.size()
-		if needed_target > school.cycle_target_count:
-			school.cycle_target_count = mini(needed_target, maxi(school.max_capacity, 1))
-		if school.is_waiting_for_citizen:
-			_advance_school_next_student(school)
+	var slots: int = mini(amount, school.get_available_slots())
+	if slots <= 0:
+		return 0
+
+	var req_level: Citizen.EducationLevel = school.get_required_education_level()
+	var assigned: int = 0
+	for _i: int in range(slots):
+		var citizen: Citizen = _claim_citizen_for_school(req_level)
+		if citizen == null:
+			break
+		citizen.assign_to_school(school)
+		school.assigned_citizens.append(citizen)
+		assigned += 1
+
+	if assigned > 0:
+		if school.is_cycle_active:
+			var needed_target: int = school.cycle_completed_count + school.assigned_citizens.size()
+			if needed_target > school.cycle_target_count:
+				school.cycle_target_count = mini(needed_target, maxi(school.max_capacity, 1))
+			if school.is_waiting_for_citizen:
+				_advance_school_next_student(school)
+		population_changed.emit(citizens.size())
 	return assigned
+
+## Sélectionne 1 citoyen éligible pour entrer en formation :
+## 1) Un chômeur du niveau requis en priorité
+## 2) Sinon (Lycée / Université), retire 1 travailleur d'un bâtiment de production
+##    (en privilégiant les bâtiments sans ressource vitale et les plus remplis)
+func _claim_citizen_for_school(req_level: Citizen.EducationLevel) -> Citizen:
+	var unemployed: Array[Citizen] = get_unemployed_citizens(req_level)
+	if not unemployed.is_empty():
+		return unemployed[0]
+
+	if req_level <= Citizen.EducationLevel.NONE:
+		return null
+
+	var best_workplace: Building = null
+	var best_is_non_vital: bool = false
+	var best_worker_count: int = -1
+
+	for bld: Building in registered_buildings:
+		if not is_instance_valid(bld) or bld.is_constructing or not bld.is_production():
+			continue
+		if bld.assigned_citizens.is_empty():
+			continue
+		var has_matching_worker: bool = false
+		for c: Citizen in bld.assigned_citizens:
+			if c != null and c.education_level == req_level and c.status == Citizen.Status.WORKING:
+				has_matching_worker = true
+				break
+		if not has_matching_worker:
+			continue
+
+		var is_non_vital: bool = bld.produced_resource == Building.ProducedResourceType.NONE
+		var worker_count: int = bld.get_assigned_count()
+		if (
+			best_workplace == null
+			or (is_non_vital and not best_is_non_vital)
+			or (is_non_vital == best_is_non_vital and worker_count > best_worker_count)
+		):
+			best_workplace = bld
+			best_is_non_vital = is_non_vital
+			best_worker_count = worker_count
+
+	if best_workplace != null:
+		for i: int in range(best_workplace.assigned_citizens.size() - 1, -1, -1):
+			var worker: Citizen = best_workplace.assigned_citizens[i]
+			if worker != null and worker.education_level == req_level and worker.status == Citizen.Status.WORKING:
+				best_workplace.assigned_citizens.remove_at(i)
+				worker.leave_activity()
+				return worker
+
+	# Filet de sécurité si un travailleur n'était pas rattaché à un bâtiment enregistré
+	for citizen: Citizen in citizens:
+		if citizen.status == Citizen.Status.WORKING and citizen.education_level == req_level:
+			var wp: Building = citizen.assigned_building as Building
+			if is_instance_valid(wp):
+				wp.assigned_citizens.erase(citizen)
+			citizen.leave_activity()
+			return citizen
+
+	return null
 
 ## Retire jusqu'à `amount` habitants en attente dans l'école (sans interrompre l'élève en cours)
 func unassign_from_school(school: Building, amount: int = 1) -> int:
@@ -456,6 +530,14 @@ func get_count_by_education(level: Citizen.EducationLevel) -> int:
 ## Compte le nombre d'habitants en poste (WORKING) d'un niveau de diplôme donné
 func get_working_count_by_education(level: Citizen.EducationLevel) -> int:
 	return _count_by_education_and_status(level, Citizen.Status.WORKING)
+
+## Compte le nombre d'habitants pouvant entrer en formation pour un niveau requis donné
+## (chômeurs en priorité, ainsi que les travailleurs mobilisables pour Lycée / Université)
+func get_school_eligible_count(level: Citizen.EducationLevel) -> int:
+	var count: int = get_unemployed_count_by_education(level)
+	if level > Citizen.EducationLevel.NONE:
+		count += get_working_count_by_education(level)
+	return count
 
 ## Compte le nombre d'habitants au chômage (UNEMPLOYED) d'un niveau de diplôme donné
 func get_unemployed_count_by_education(level: Citizen.EducationLevel) -> int:

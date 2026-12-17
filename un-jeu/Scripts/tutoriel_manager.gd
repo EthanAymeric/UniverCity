@@ -10,8 +10,8 @@ signal tutoriel_termine
 @onready var bloqueur_clics: Control = $BloqueurClics
 @onready var personnage_tuto: TextureRect = $PersonnageTuto
 @onready var bulle: PanelContainer = $Bulle
-@onready var texte_bulle: Label = $Bulle/VBoxContainer/TexteBulle
-@onready var bouton_suivant: BaseButton = $Bulle/VBoxContainer/BoutonSuivant
+@onready var texte_bulle: Label = $Bulle/MarginContainer/VBoxContainer/TexteBulle
+@onready var bouton_suivant: BaseButton = $Bulle/MarginContainer/VBoxContainer/BoutonSuivant
 @onready var fleche: TextureRect = $Fleche
 @export var auto_start: bool = false
 

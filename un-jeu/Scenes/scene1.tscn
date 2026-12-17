@@ -2634,6 +2634,7 @@ oversampling_override = 1.0
 initial_position = 1
 size = Vector2i(500, 250)
 visible = false
+borderless = true
 
 [node name="FondMenu" type="TextureRect" parent="FenetreParam" unique_id=1170166745]
 anchors_preset = 15
@@ -2642,15 +2643,13 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("18_ust72")
-expand_mode = 1
 stretch_mode = 5
 
 [node name="QuitBtn" type="TextureButton" parent="FenetreParam" unique_id=899630744]
 custom_maximum_size = Vector2(400, 400)
-offset_left = 448.0
-offset_top = 8.0
-offset_right = 848.0
-offset_bottom = 408.0
+offset_left = 430.0
+offset_right = 830.0
+offset_bottom = 400.0
 scale = Vector2(0.2, 0.2)
 mouse_default_cursor_shape = 2
 texture_normal = SubResource("AtlasTexture_deps0")

@@ -126,7 +126,7 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 	liste.append({
 		"id": "jauge_pilules",
 		"type": TypeEtape.TEXTE_SEUL,
-		"texte": "Au palier 3, les Pilules se débloquent ! Les produits agricoles continuent d'être consommés, mais tant qu'il vous reste soit de l'agricole soit des pilules, vous survivez : le Game Over n'arrive que si les deux jauges sont vides !",
+		"texte": "Au palier 3, les Pilules se débloquent ! Les produits agricoles continuent d'être consommés, mais attention : si une des jauges se vide, c'est Game Over !",
 		"cible_ui": _control_si_valide(game_manager.panel_pilules if game_manager else null),
 		"fleche_direction": "haut",
 		"cam_pos": Vector2(242.33, 149.0),
@@ -275,6 +275,7 @@ func _passer_etape_suivante() -> void:
 
 func _appliquer_restrictions_etape(etape: Dictionary, type_etape: int) -> void:
 	# Par défaut, on verrouille toute l'UI du jeu
+	layer = 10
 	_definir_ui_jeu_active(false)
 
 	match type_etape:
@@ -308,6 +309,7 @@ func _appliquer_restrictions_etape(etape: Dictionary, type_etape: int) -> void:
 
 		TypeEtape.MODIFIER_ECOLE:
 			# Le joueur doit survoler l'école et modifier son nombre d'élèves à former (+/-)
+			layer = 0
 			bloqueur_clics.visible = false
 			bouton_suivant.visible = false
 			_pointer_fleche_sur(etape.get("cible_ui", null), etape.get("fleche_direction", "bas"))

@@ -25,6 +25,19 @@ var _has_map_bounds: bool = false
 var _target_zoom: Vector2 = Vector2.ONE
 var _zoom_anchor_screen_pos: Vector2 = Vector2.ZERO
 var _anchor_zoom_to_mouse: bool = false
+var cinematic_locked: bool = false
+
+
+func set_cinematic_locked(locked: bool) -> void:
+	cinematic_locked = locked
+	if not locked:
+		var safe_max: float = maxf(max_zoom, 0.05)
+		var effective_min: float = _get_effective_min_zoom()
+		var clamped_zoom: float = clampf(zoom.x, effective_min, safe_max)
+		zoom = Vector2(clamped_zoom, clamped_zoom)
+		_target_zoom = zoom
+		_update_camera_limits()
+		_clamp_camera_position()
 
 
 func _ready() -> void:
@@ -48,6 +61,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if cinematic_locked:
+		return
 	if event is InputEventMouseButton and event.pressed:
 		var mouse_event: InputEventMouseButton = event
 		var wheel_factor: float = mouse_event.factor if mouse_event.factor > 0.0 else 1.0
@@ -73,15 +88,21 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if cinematic_locked:
+		return
 	_process_zoom(delta)
 	_process_edge_pan(delta)
 
 
 func zoom_in(use_mouse_anchor: bool = false) -> void:
+	if cinematic_locked:
+		return
 	_apply_zoom_factor(zoom_step, use_mouse_anchor)
 
 
 func zoom_out(use_mouse_anchor: bool = false) -> void:
+	if cinematic_locked:
+		return
 	_apply_zoom_factor(1.0 / zoom_step, use_mouse_anchor)
 
 
@@ -215,6 +236,8 @@ func _clamp_camera_position() -> void:
 
 
 func _on_viewport_size_changed() -> void:
+	if cinematic_locked:
+		return
 	var safe_max: float = maxf(max_zoom, 0.05)
 	var effective_min: float = _get_effective_min_zoom()
 	var clamped_zoom: float = clampf(zoom.x, effective_min, safe_max)

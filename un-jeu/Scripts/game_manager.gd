@@ -9,6 +9,7 @@ extends Node2D
 @onready var zone_bloquees: Area2D = $ZonesBlocages
 @onready var map_background: Sprite2D = $MapBackground
 @onready var canvas_layer: CanvasLayer = $CanvasLayer
+@onready var camera: Camera2D = $Camera2D
 
 ### Bouton de suppression de bâtiments
 @onready var delete_btn: TextureButton = $CanvasLayer/BarreDelete/delete
@@ -186,9 +187,17 @@ var etape_popup: int = 0
 var tech_unlocked: bool = false
 var inge_unlocked: bool = false
 var is_game_over: bool = false
+var is_ending_sequence_active: bool = false
+var _ending_cinematic: Node = null
+var _moon_dlc_popup: CanvasLayer = null
+var _ending_snapshot_date: String = ""
+var _ending_snapshot_buildings: int = 0
+var _ending_snapshot_graduates: int = 0
 var _bar_fill_styles: Dictionary = {}
 var _bar_shader_materials: Dictionary = {}
 const ROUNDED_GAUGE_SHADER: Shader = preload("res://Shaders/rounded_gauge.gdshader")
+const ROCKET_ENDING_CINEMATIC_SCRIPT: Script = preload("res://Scripts/rocket_ending_cinematic.gd")
+const MOON_DLC_POPUP_SCRIPT: Script = preload("res://Scripts/moon_dlc_popup.gd")
 var _building_info_cache: Dictionary = {}
 var _current_info_index: int = -1
 var _map_bg_image: Image = null
@@ -298,6 +307,9 @@ var index_niveau_actuel: int = 0
 func _ready() -> void:
 	get_tree().paused = false
 	is_game_over = false
+	is_ending_sequence_active = false
+	_ending_cinematic = null
+	_moon_dlc_popup = null
 	if game_over_layer:
 		game_over_layer.visible = false
 
@@ -429,9 +441,12 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if resource_manager:
-		resource_manager.is_paused_external = (tutoriel_manager != null and tutoriel_manager.est_actif())
+		resource_manager.is_paused_external = (
+			is_ending_sequence_active
+			or (tutoriel_manager != null and tutoriel_manager.est_actif())
+		)
 
-	if is_game_over:
+	if is_game_over or is_ending_sequence_active:
 		return
 
 	if is_placing:
@@ -565,7 +580,7 @@ func _get_hovered_map_building() -> Building:
 	return closest_bld
 
 func _unhandled_input(event: InputEvent) -> void:
-	if is_game_over:
+	if is_game_over or is_ending_sequence_active:
 		return
 
 	if is_placing:
@@ -836,6 +851,8 @@ func _dist_to_polygon_edges(pt: Vector2, poly: PackedVector2Array) -> float:
 
 ## Démarre le mode placement en copiant automatiquement le visuel et la taille de la scène
 func start_placement(scene: PackedScene) -> void:
+	if is_game_over or is_ending_sequence_active:
+		return
 	if scene == null:
 		push_error("ERREUR : scene est null dans start_placement()")
 		return
@@ -863,14 +880,16 @@ func start_placement(scene: PackedScene) -> void:
 
 ## Pose définitivement le bâtiment dans le monde
 func place_building(top_left: Vector2i, footprint: Vector2i) -> void:
-	if not current_scene_to_place:
+	if not current_scene_to_place or is_game_over or is_ending_sequence_active:
 		return
+
+	var placed_scene: PackedScene = current_scene_to_place
 
 	lose_money(current_building_cost)
 	_setup_rounded_bars()
 	show_money()
 
-	var building: Building = current_scene_to_place.instantiate() as Building
+	var building: Building = placed_scene.instantiate() as Building
 	buildings_container.add_child(building)
 
 	if placement_building and placement_building.stream:
@@ -889,6 +908,8 @@ func place_building(top_left: Vector2i, footprint: Vector2i) -> void:
 
 	_destroy_decorations_under_building(top_left, footprint, cells)
 
+	var is_rocket: bool = _is_rocket_building(placed_scene, building)
+
 	building.setup(cells)
 	if building.is_school() and not building.school_relaunch_requested.is_connected(_on_school_relaunch_requested):
 		building.school_relaunch_requested.connect(_on_school_relaunch_requested)
@@ -896,11 +917,18 @@ func place_building(top_left: Vector2i, footprint: Vector2i) -> void:
 		population_manager.register_building(building)
 	_update_resources_hud()
 
-	if not Input.is_key_pressed(KEY_SHIFT):
+	if is_rocket or not Input.is_key_pressed(KEY_SHIFT):
 		cancel_placement()
 
 	if tutoriel_manager:
 		tutoriel_manager.notifier_batiment_place()
+
+	if is_rocket and not is_ending_sequence_active and not is_game_over:
+		if building.is_constructing:
+			if not building.construction_finished.is_connected(_on_rocket_construction_finished):
+				building.construction_finished.connect(_on_rocket_construction_finished, CONNECT_ONE_SHOT)
+		else:
+			_start_rocket_ending(building)
 
 ## Annule le mode placement
 func cancel_placement() -> void:
@@ -913,6 +941,8 @@ func cancel_placement() -> void:
 
 ## Active le mode suppression
 func start_deletion() -> void:
+	if is_game_over or is_ending_sequence_active:
+		return
 	if building_hover_popup:
 		building_hover_popup.hide_popup()
 	cancel_placement()
@@ -929,6 +959,8 @@ func cancel_deletion() -> void:
 
 ## Supprime le bâtiment présent à la case donnée
 func delete_building_at(cell: Vector2i) -> void:
+	if is_game_over or is_ending_sequence_active:
+		return
 	if occupied_cells.has(cell):
 		delete_building(occupied_cells[cell])
 
@@ -1101,7 +1133,7 @@ func _get_total_unlocked_count() -> int:
 	return count
 
 func ouvrir_fenetre_palier(indices_debloques: Array[int]) -> void:
-	if is_game_over:
+	if is_game_over or is_ending_sequence_active:
 		return
 	cancel_placement()
 	cancel_deletion()
@@ -1148,9 +1180,8 @@ func _on_next_niveau() -> void:
 		if fond_nouveaux_batiments:
 			fond_nouveaux_batiments.hide()
 		var atlas := pic_new_ressource.texture as AtlasTexture
-		
+
 		match palier_science:
-			
 			2:
 				etape_popup = 3
 				if popup_niveau:
@@ -1160,19 +1191,20 @@ func _on_next_niveau() -> void:
 				etape_popup = 3
 				if popup_niveau:
 					popup_niveau.show()
-					
 				afficher_deblocage("Le ", "labo sans saveur", "vous\npermet de produire des", "pilules pour remplacer la nourriture")
-				atlas.region.position.x = 1100
+				if atlas:
+					atlas.region.position.x = 1100
 			4:
 				etape_popup = 3
 				if popup_niveau:
 					popup_niveau.show()
 				afficher_deblocage("L'", "école très dure", "vous\npermet de former des", "ingénieurs")
-				atlas.region.position.x = 550
+				if atlas:
+					atlas.region.position.x = 550
 			_:
 				if popup_niveau:
 					popup_niveau.hide()
-				if not is_game_over:
+				if not is_game_over and not is_ending_sequence_active:
 					get_tree().paused = false
 
 	elif etape_popup == 3:
@@ -1181,29 +1213,8 @@ func _on_next_niveau() -> void:
 			fond_nouvelle_ressource.hide()
 		if popup_niveau:
 			popup_niveau.hide()
-		if not is_game_over:
+		if not is_game_over and not is_ending_sequence_active:
 			get_tree().paused = false
-		else:
-			if popup_niveau:
-				popup_niveau.hide()
-			if not is_game_over:
-				get_tree().paused = false
-
-	elif etape_popup == 3:
-		# Étape 4 : fermer la pop-up Nouvelle Ressource et reprendre le jeu
-		if fond_nouvelle_ressource:
-			fond_nouvelle_ressource.hide()
-		if popup_niveau:
-			popup_niveau.hide()
-		if not is_game_over:
-			get_tree().paused = false
-		else:
-			get_tree().paused = false
-
-	elif etape_popup == 3:
-		# Étape 4 : fermer la pop-up Nouvelle Ressource et reprendre le jeu
-		fond_nouvelle_ressource.hide()
-		get_tree().paused = false
 
 func afficher_niveau_actuel() -> void:
 	var safe_palier := clampi(palier_science, 0, noms_innovations.size() - 1)
@@ -1279,6 +1290,8 @@ func _on_citizens_graduated(
 	graduated_count: int,
 	_total_graduations: int
 ) -> void:
+	if is_game_over or is_ending_sequence_active:
+		return
 	if not is_instance_valid(school) or graduated_count <= 0:
 		return
 	if tutoriel_manager and tutoriel_manager.est_actif():
@@ -1356,6 +1369,8 @@ func _update_gauge_pair(
 
 ## Gestion du WorldTimer
 func _on_timer_tick(_formatted_time: String) -> void:
+	if is_game_over or is_ending_sequence_active:
+		return
 	if tutoriel_manager and tutoriel_manager.est_actif():
 		return
 
@@ -1419,7 +1434,7 @@ func _on_extra_stats_toggle_pressed() -> void:
 
 ## Home Menu
 func _on_home_btn_pressed() -> void:
-	if is_game_over:
+	if is_game_over or is_ending_sequence_active:
 		return
 	if ouverture_menu and ouverture_menu.stream:
 		ouverture_menu.play()
@@ -1496,7 +1511,7 @@ func _fermer_fenetre_home() -> void:
 		and popup_niveau.visible
 	)
 
-	if not palier_ouvert and not is_game_over:
+	if not palier_ouvert and not is_game_over and not is_ending_sequence_active:
 		get_tree().paused = false
 
 func _popup_window_clamped(win: Window) -> void:
@@ -1510,7 +1525,7 @@ func _popup_window_clamped(win: Window) -> void:
 	win.popup_centered()
 
 func _on_school_relaunch_requested(school: Building) -> void:
-	if is_game_over or get_tree().paused or is_placing or is_deleting or (tutoriel_manager and tutoriel_manager.est_actif()):
+	if is_game_over or is_ending_sequence_active or get_tree().paused or is_placing or is_deleting or (tutoriel_manager and tutoriel_manager.est_actif()):
 		return
 	if not is_instance_valid(school) or not population_manager:
 		return
@@ -1930,7 +1945,7 @@ func _set_bar_fill_color(bar: ProgressBar, fill_color: Color) -> void:
 		unique_style.bg_color = fill_color
 
 func _on_game_over_triggered(_resource_type: int, reason: String) -> void:
-	if is_game_over:
+	if is_game_over or is_ending_sequence_active:
 		return
 	is_game_over = true
 
@@ -1963,6 +1978,9 @@ func _on_restart_game_over_pressed() -> void:
 	_restart_game()
 
 func _on_main_menu_game_over_pressed() -> void:
+	_go_to_main_menu()
+
+func _go_to_main_menu() -> void:
 	get_tree().paused = false
 	var err: Error = get_tree().change_scene_to_file(MAIN_MENU_SCENE_PATH)
 	if err != OK:
@@ -1973,3 +1991,172 @@ func _restart_game() -> void:
 	var err: Error = get_tree().reload_current_scene()
 	if err != OK:
 		push_error("Impossible de recharger la scène courante (erreur %d)" % err)
+
+## =============================================================================
+## FIN DU JEU : LANCEMENT DE LA FUSÉE & POPUP DLC LUNE
+## =============================================================================
+
+func _is_rocket_building(placed_scene: PackedScene, building: Building) -> bool:
+	if placed_scene != null and fusee_scene != null:
+		if placed_scene == fusee_scene:
+			return true
+		if placed_scene.resource_path != "" and placed_scene.resource_path == fusee_scene.resource_path:
+			return true
+	if is_instance_valid(building) and building.scene_file_path == "res://Scenes/fusee.tscn":
+		return true
+	return false
+
+func _on_rocket_construction_finished(rocket: Building) -> void:
+	if is_ending_sequence_active or is_game_over:
+		return
+	if not is_instance_valid(rocket) or rocket.is_queued_for_deletion():
+		return
+	_start_rocket_ending(rocket)
+
+func _collect_placed_buildings(rocket: Building = null) -> Array[Building]:
+	var unique_buildings: Array[Building] = []
+	var seen_ids: Dictionary = {}
+
+	for raw: Variant in occupied_cells.values():
+		if not is_instance_valid(raw) or not (raw is Building):
+			continue
+		var bld: Building = raw as Building
+		if bld.is_queued_for_deletion():
+			continue
+		var id: int = bld.get_instance_id()
+		if not seen_ids.has(id):
+			seen_ids[id] = true
+			unique_buildings.append(bld)
+
+	if is_instance_valid(buildings_container):
+		for child: Node in buildings_container.get_children():
+			if not is_instance_valid(child) or not (child is Building):
+				continue
+			var bld: Building = child as Building
+			if bld.is_queued_for_deletion():
+				continue
+			var id: int = bld.get_instance_id()
+			if not seen_ids.has(id):
+				seen_ids[id] = true
+				unique_buildings.append(bld)
+
+	if is_instance_valid(rocket) and not rocket.is_queued_for_deletion():
+		var rid: int = rocket.get_instance_id()
+		if not seen_ids.has(rid):
+			unique_buildings.append(rocket)
+
+	return unique_buildings
+
+func _start_rocket_ending(rocket: Building) -> void:
+	if is_ending_sequence_active or is_game_over:
+		return
+	if not is_instance_valid(rocket) or rocket.is_queued_for_deletion():
+		return
+
+	is_ending_sequence_active = true
+
+	# Annuler toute action/UI en cours pour dégager complètement la vue de l'île
+	is_placing = false
+	current_scene_to_place = null
+	if preview_sprite:
+		preview_sprite.visible = false
+	cancel_deletion()
+	cacher_info()
+	if building_hover_popup:
+		building_hover_popup.hide_popup()
+
+	if tutoriel_manager and tutoriel_manager.est_actif():
+		tutoriel_manager.arreter_tutoriel()
+
+	for w: Node in [fenetre_home, fenetre_param, fenetre_credit, fenetre_exit, fenetre_restart, popup_niveau, popup]:
+		if is_instance_valid(w) and w.has_method("hide"):
+			w.hide()
+	if game_over_layer:
+		game_over_layer.visible = false
+	if canvas_layer:
+		canvas_layer.visible = false
+
+	# Verrouiller caméra, timer, ressources et population pour éviter tout Game Over en cours de cinématique
+	if camera and camera.has_method("set_cinematic_locked"):
+		camera.call("set_cinematic_locked", true)
+	if world_timer:
+		world_timer.paused = true
+		world_timer.stop()
+	if resource_manager:
+		resource_manager.is_paused_external = true
+		resource_manager.set_process(false)
+	if population_manager:
+		population_manager.set_process(false)
+
+	var placed_buildings: Array[Building] = _collect_placed_buildings(rocket)
+	for bld: Building in placed_buildings:
+		if bld != rocket and bld.is_constructing:
+			bld.skip_construction()
+		var overhead: Node = bld.get_node_or_null("SchoolOverheadUI")
+		if is_instance_valid(overhead) and overhead is CanvasItem:
+			(overhead as CanvasItem).visible = false
+
+	# Figer les statistiques de partie avant la destruction de l'île
+	_ending_snapshot_date = world_timer.get_formatted_date() if world_timer else ""
+	_ending_snapshot_buildings = placed_buildings.size()
+	_ending_snapshot_graduates = (
+		maxi(population_manager.get_total_graduations(), population_manager.get_graduated_citizens_count())
+		if population_manager else 0
+	)
+
+	get_tree().paused = false
+
+	var map_visual_node: Node2D = map_background if is_instance_valid(map_background) else sol
+	var context: Dictionary = {
+		"game_manager": self,
+		"rocket": rocket,
+		"camera": camera,
+		"buildings": placed_buildings,
+		"map_visual": map_visual_node,
+		"sfx_place": placement_building,
+		"sfx_destroy": destruction_building
+	}
+
+	_ending_cinematic = ROCKET_ENDING_CINEMATIC_SCRIPT.new() as Node
+	if _ending_cinematic == null:
+		_on_rocket_ending_finished()
+		return
+
+	add_child(_ending_cinematic)
+	if _ending_cinematic.has_signal("sequence_finished"):
+		_ending_cinematic.connect("sequence_finished", _on_rocket_ending_finished, CONNECT_ONE_SHOT)
+	if _ending_cinematic.has_method("play"):
+		_ending_cinematic.call("play", context)
+	else:
+		_on_rocket_ending_finished()
+
+func _on_rocket_ending_finished() -> void:
+	if is_instance_valid(_moon_dlc_popup):
+		return
+
+	if camera and camera.has_method("set_cinematic_locked"):
+		camera.call("set_cinematic_locked", true)
+
+	get_tree().paused = true
+
+	_moon_dlc_popup = MOON_DLC_POPUP_SCRIPT.new() as CanvasLayer
+	if _moon_dlc_popup == null:
+		return
+
+	add_child(_moon_dlc_popup)
+	if _moon_dlc_popup.has_signal("replay_requested"):
+		_moon_dlc_popup.connect("replay_requested", _on_moon_dlc_replay_requested)
+	if _moon_dlc_popup.has_signal("main_menu_requested"):
+		_moon_dlc_popup.connect("main_menu_requested", _on_moon_dlc_main_menu_requested)
+	if _moon_dlc_popup.has_method("show_popup"):
+		_moon_dlc_popup.call("show_popup", {
+			"date": _ending_snapshot_date,
+			"buildings": _ending_snapshot_buildings,
+			"graduates": _ending_snapshot_graduates
+		})
+
+func _on_moon_dlc_replay_requested() -> void:
+	_restart_game()
+
+func _on_moon_dlc_main_menu_requested() -> void:
+	_go_to_main_menu()

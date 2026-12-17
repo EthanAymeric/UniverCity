@@ -212,15 +212,15 @@ const COLOR_RESOURCE_LOCKED := Color(0.45, 0.48, 0.45, 0.7)
 ]
 
 var building_names: Array[String] = [
-	"Jolie ferme",
-	"Usine polluante",
-	"Bureaux ennuyeux",
-	"Labo sans saveur",
+	"Ferme",
+	"Usine",
+	"Bureaux",
+	"Labo",
 	"Datacenter",
-	"Fusée qui décoiffe",
-	"École facile",
-	"École plus dure",
-	"École très dure"
+	"Fusée",
+	"École",
+	"Lycée",
+	"Université"
 ]
 
 var noms_innovations: Array[String] = [
@@ -1147,9 +1147,9 @@ func _on_next_niveau() -> void:
 			get_tree().paused = false
 		fond_nouveaux_batiments.hide()
 		if palier_science == 2:
-			# Étape 3 : afficher la pop-up Nouvelle Ressource (École plus dure -> Techniciens)
+			# Étape 3 : afficher la pop-up Nouvelle Ressource (Lycée -> Techniciens)
 			etape_popup = 3
-			afficher_deblocage("L'", "école plus dure", "vous\npermet de former des", "techniciens")
+			afficher_deblocage("Le ", building_names[7], "vous\npermet de former des", "techniciens")
 		else:
 			get_tree().paused = false
 
@@ -1185,6 +1185,7 @@ func afficher_nouveaux_batiments() -> void:
 	var indice1: int = indices_niveaux_debloques[0]
 	if pic_nouv_bat1 and indice1 >= 0 and indice1 < images_batiments.size():
 		pic_nouv_bat1.texture = images_batiments[indice1]
+		_set_popup_tile_building_name(pic_nouv_bat1, indice1)
 		pic_nouv_bat1.show()
 
 	if pic_nouv_bat2:
@@ -1192,6 +1193,7 @@ func afficher_nouveaux_batiments() -> void:
 			var indice2: int = indices_niveaux_debloques[1]
 			if indice2 >= 0 and indice2 < images_batiments.size():
 				pic_nouv_bat2.texture = images_batiments[indice2]
+				_set_popup_tile_building_name(pic_nouv_bat2, indice2)
 				pic_nouv_bat2.show()
 			else:
 				pic_nouv_bat2.hide()
@@ -1590,6 +1592,7 @@ func afficher_info(index: int) -> void:
 	_current_info_index = index
 	if index < images_infos.size() and images_infos[index] != null:
 		info_batiment.texture = images_infos[index]
+	_set_info_building_name(index)
 
 	var meta: Dictionary = _get_building_info_metadata(index)
 	if label_prix_batiment:
@@ -1609,6 +1612,68 @@ func afficher_info(index: int) -> void:
 		clampf(488.0 + 68.0 * float(index), 8.0, max_x),
 		clampf(info_batiment.position.y, 8.0, max_y)
 	)
+
+func _make_bold_baloo_font() -> FontVariation:
+	var bold_font := FontVariation.new()
+	bold_font.base_font = preload("res://Fonts/Baloo2-VariableFont_wght.ttf")
+	bold_font.variation_opentype = {"wght": 700}
+	return bold_font
+
+func _set_info_building_name(index: int) -> void:
+	if not info_batiment or index < 0 or index >= building_names.size():
+		return
+	var title_label: Label = info_batiment.get_node_or_null("LabelNomBatiment") as Label
+	if title_label == null:
+		title_label = Label.new()
+		title_label.name = "LabelNomBatiment"
+		title_label.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		title_label.offset_left = 4.0
+		title_label.offset_top = 4.0
+		title_label.offset_right = 142.0
+		title_label.offset_bottom = 35.0
+		title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		title_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		title_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		title_label.add_theme_color_override("font_color", Color(0.21568628, 0.42745098, 0.25490198, 1.0))
+		title_label.add_theme_font_override("font", _make_bold_baloo_font())
+		title_label.add_theme_font_size_override("font_size", 18)
+		var bg_style := StyleBoxFlat.new()
+		bg_style.bg_color = Color(1.0, 0.91764706, 0.63529414, 1.0)
+		bg_style.corner_radius_top_left = 8
+		bg_style.corner_radius_top_right = 8
+		title_label.add_theme_stylebox_override("normal", bg_style)
+		info_batiment.add_child(title_label)
+	title_label.text = building_names[index].to_upper()
+
+func _set_popup_tile_building_name(tile_rect: TextureRect, index: int) -> void:
+	if not tile_rect or index < 0 or index >= building_names.size():
+		return
+	var badge: Label = tile_rect.get_node_or_null("LabelNomNouveauBatiment") as Label
+	if badge == null:
+		badge = Label.new()
+		badge.name = "LabelNomNouveauBatiment"
+		badge.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		badge.offset_left = 18.0
+		badge.offset_top = 186.0
+		badge.offset_right = 225.0
+		badge.offset_bottom = 221.0
+		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		badge.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
+		badge.add_theme_color_override("font_outline_color", Color(0.11, 0.34, 0.16, 1.0))
+		badge.add_theme_constant_override("outline_size", 4)
+		badge.add_theme_font_override("font", _make_bold_baloo_font())
+		badge.add_theme_font_size_override("font_size", 22)
+		var bg_style := StyleBoxFlat.new()
+		bg_style.bg_color = Color(1.0, 0.81, 0.31, 1.0)
+		bg_style.corner_radius_top_left = 10
+		bg_style.corner_radius_top_right = 10
+		bg_style.corner_radius_bottom_left = 10
+		bg_style.corner_radius_bottom_right = 10
+		badge.add_theme_stylebox_override("normal", bg_style)
+		tile_rect.add_child(badge)
+	badge.text = building_names[index].to_upper()
 
 func cacher_info() -> void:
 	_current_info_index = -1

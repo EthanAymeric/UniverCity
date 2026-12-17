@@ -1983,6 +1983,8 @@ func _on_game_over_triggered(_resource_type: int, reason: String) -> void:
 		resource_manager.set_process(false)
 	if population_manager:
 		population_manager.set_process(false)
+	if is_instance_valid(musique):
+		musique.stream_paused = true
 
 	var placed_buildings: Array[Building] = _collect_placed_buildings()
 	for bld: Building in placed_buildings:
@@ -2030,6 +2032,8 @@ func _on_game_over_triggered(_resource_type: int, reason: String) -> void:
 		_on_game_over_cinematic_finished()
 
 func _on_game_over_cinematic_finished() -> void:
+	if is_instance_valid(musique):
+		musique.stream_paused = false
 	if camera and camera.has_method("set_cinematic_locked"):
 		camera.call("set_cinematic_locked", true)
 
@@ -2155,6 +2159,8 @@ func _start_rocket_ending(rocket: Building) -> void:
 		resource_manager.set_process(false)
 	if population_manager:
 		population_manager.set_process(false)
+	if is_instance_valid(musique):
+		musique.stream_paused = true
 
 	var placed_buildings: Array[Building] = _collect_placed_buildings(rocket)
 	for bld: Building in placed_buildings:
@@ -2199,6 +2205,8 @@ func _start_rocket_ending(rocket: Building) -> void:
 		_on_rocket_ending_finished()
 
 func _on_rocket_ending_finished() -> void:
+	if is_instance_valid(musique):
+		musique.stream_paused = false
 	if is_instance_valid(_moon_dlc_popup):
 		return
 

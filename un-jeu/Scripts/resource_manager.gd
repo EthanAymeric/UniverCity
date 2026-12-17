@@ -10,19 +10,19 @@ signal game_over_triggered(resource_type: int, reason: String)
 
 @export_group("Produit Agricole")
 @export var agricultural_max: float = 100.0
-@export var agricultural_initial: float = 60.0
-@export var agricultural_production_interval: float = 5.0
-@export var agricultural_need_interval: float = 5.0
+@export var agricultural_initial: float = 70.0
+@export var agricultural_production_interval: float = 6.0
+@export var agricultural_need_interval: float = 6.0
 @export var agricultural_need_amount: float = 15.0
-@export var agricultural_grace_duration: float = 12.0
+@export var agricultural_grace_duration: float = 20.0
 
 @export_group("Pilules")
 @export var pill_max: float = 100.0
-@export var pill_initial_on_unlock: float = 75.0
-@export var pill_production_interval: float = 5.0
-@export var pill_need_interval: float = 5.0
-@export var pill_need_amount: float = 15.0
-@export var pill_grace_duration: float = 12.0
+@export var pill_initial_on_unlock: float = 90.0
+@export var pill_production_interval: float = 7.0
+@export var pill_need_interval: float = 7.0
+@export var pill_need_amount: float = 12.0
+@export var pill_grace_duration: float = 25.0
 
 var buildings_container: Node2D = null
 var is_paused_external: bool = false
@@ -31,7 +31,7 @@ var pill_era_active: bool = false
 var game_over_emitted: bool = false
 
 var _states: Dictionary = {}
-var _pill_era_grace_remaining: float = 12.0
+var _pill_era_grace_remaining: float = 25.0
 
 func _ready() -> void:
 	if not buildings_container:

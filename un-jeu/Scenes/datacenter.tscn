@@ -8,9 +8,9 @@ script = ExtResource("1_62ue7")
 footprint = Vector2i(3, 3)
 display_name = "Datacenter"
 qualification_level = 3
-building_cost = 1000
+building_cost = 6500
 science_production = 0
-money_production = 50
+money_production = 35
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1626118920]
 scale = Vector2(0.35, 0.35)

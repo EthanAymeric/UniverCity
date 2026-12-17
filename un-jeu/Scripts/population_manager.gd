@@ -244,18 +244,23 @@ func _complete_school_cycle(school: Building) -> void:
 	school_cycle_completed.emit(school, school.cycle_completed_count)
 
 ## Cherche immédiatement un poste vacant correspondant au nouveau diplôme dans les bâtiments placés
+## Priorise les bâtiments vitaux (nourriture / pilules) avant la production d'argent pure
 func _seek_and_assign_job(citizen: Citizen) -> Building:
 	if citizen == null or not citizen.can_work():
 		return null
 
-	for bld: Building in registered_buildings:
-		if not is_instance_valid(bld) or bld.is_constructing or not bld.is_production():
-			continue
-		if bld.get_required_education_level() == citizen.education_level and bld.get_available_slots() > 0:
-			citizen.assign_job(bld)
-			bld.assigned_citizens.append(citizen)
-			citizen_hired_on_graduation.emit(citizen, bld)
-			return bld
+	for vital_only: bool in [true, false]:
+		for bld: Building in registered_buildings:
+			if not is_instance_valid(bld) or bld.is_constructing or not bld.is_production():
+				continue
+			var is_vital: bool = int(bld.produced_resource) != int(Building.ProducedResourceType.NONE)
+			if vital_only and not is_vital:
+				continue
+			if bld.get_required_education_level() == citizen.education_level and bld.get_available_slots() > 0:
+				citizen.assign_job(bld)
+				bld.assigned_citizens.append(citizen)
+				citizen_hired_on_graduation.emit(citizen, bld)
+				return bld
 
 	return null
 

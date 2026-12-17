@@ -186,6 +186,8 @@ var tech_unlocked: bool = false
 var inge_unlocked: bool = false
 var is_game_over: bool = false
 var _bar_fill_styles: Dictionary = {}
+var _bar_shader_materials: Dictionary = {}
+const ROUNDED_GAUGE_SHADER: Shader = preload("res://Shaders/rounded_gauge.gdshader")
 var _building_info_cache: Dictionary = {}
 var _current_info_index: int = -1
 var _map_bg_image: Image = null
@@ -377,6 +379,7 @@ func _ready() -> void:
 		if not slider_sfx.value_changed.is_connected(_on_slider_sfx_value_changed):
 			slider_sfx.value_changed.connect(_on_slider_sfx_value_changed)
 
+	_setup_rounded_bars()
 	show_money()
 	show_science()
 	actualiser_images_innovations()
@@ -863,6 +866,7 @@ func place_building(top_left: Vector2i, footprint: Vector2i) -> void:
 		return
 
 	lose_money(current_building_cost)
+	_setup_rounded_bars()
 	show_money()
 
 	var building: Building = current_scene_to_place.instantiate() as Building
@@ -1029,7 +1033,8 @@ func lose_money(score: int) -> void:
 ### Gestion/Affichage des points de science gagnés
 func show_science() -> void:
 	progress_bar_science.max_value = max_science
-	progress_bar_science.value = score_science
+	progress_bar_science.value = clampi(score_science, 0, max_science)
+	_sync_rounded_bar_fill(progress_bar_science)
 	science.text = "%d / %d" % [score_science, max_science]
 
 func add_science(score: int) -> void:
@@ -1328,7 +1333,8 @@ func _on_timer_tick(_formatted_time: String) -> void:
 
 	if money_gain > 0:
 		add_money(money_gain)
-		show_money()
+		_setup_rounded_bars()
+	show_money()
 
 ## Boutons d'affichage
 func _on_innovations_zoom_close_requested() -> void:
@@ -1491,12 +1497,14 @@ func _on_slider_sfx_value_changed(value: float) -> void:
 func a_add_money() -> void:
 	if Input.is_key_pressed(KEY_A):
 		add_money(200)
-		show_money()
+		_setup_rounded_bars()
+	show_money()
 
 func z_lose_money() -> void:
 	if Input.is_key_pressed(KEY_Z):
 		lose_money(200)
-		show_money()
+		_setup_rounded_bars()
+	show_money()
 
 func s_add_science() -> void:
 	if Input.is_key_pressed(KEY_S):
@@ -1773,6 +1781,7 @@ func _update_single_resource_gauge(
 		bar.min_value = 0.0
 		bar.max_value = 100.0
 		bar.value = 0.0
+		_sync_rounded_bar_fill(bar)
 		_set_bar_fill_color(bar, COLOR_RESOURCE_LOCKED)
 		status_label.text = locked_hint
 		status_label.add_theme_color_override("font_color", Color(0.85, 0.85, 0.85, 0.9))
@@ -1804,6 +1813,7 @@ func _update_single_resource_gauge(
 	bar.min_value = 0.0
 	bar.max_value = max_val
 	bar.value = amount
+	_sync_rounded_bar_fill(bar)
 
 	if in_shortage:
 		var pulse: float = 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) * 0.012)
@@ -1842,7 +1852,68 @@ func _update_single_resource_gauge(
 		need_interval
 	]
 
+func _setup_rounded_bars() -> void:
+	var bars: Array[ProgressBar] = [
+		barre_non_qualif,
+		barre_en_poste_ouvrier,
+		barre_chomage_ouvrier,
+		barre_en_poste_tech,
+		barre_chomage_tech,
+		barre_en_poste_inge,
+		barre_chomage_inge,
+		barre_food_bio,
+		barre_food_pill,
+		progress_bar_science
+	]
+	for bar: ProgressBar in bars:
+		if not is_instance_valid(bar) or _bar_shader_materials.has(bar):
+			continue
+		var bg_style: StyleBoxFlat = bar.get_theme_stylebox("background") as StyleBoxFlat
+		var fill_style: StyleBoxFlat = bar.get_theme_stylebox("fill") as StyleBoxFlat
+		var bg_col: Color = bg_style.bg_color if bg_style else Color(0.84313726, 1.0, 0.84313726, 0.5176471)
+		var fill_col: Color = fill_style.bg_color if fill_style else Color(0.24313726, 0.72156864, 0.8784314, 1.0)
+
+		var mat := ShaderMaterial.new()
+		mat.shader = ROUNDED_GAUGE_SHADER
+		mat.set_shader_parameter("bg_color", bg_col)
+		mat.set_shader_parameter("fill_color", fill_col)
+		_bar_shader_materials[bar] = mat
+
+		var renderer := ColorRect.new()
+		renderer.name = "_RoundedGaugeRenderer"
+		renderer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		renderer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		renderer.material = mat
+		bar.add_child(renderer)
+		bar.move_child(renderer, 0)
+
+		bar.add_theme_stylebox_override("background", StyleBoxEmpty.new())
+		bar.add_theme_stylebox_override("fill", StyleBoxEmpty.new())
+
+		bar.value_changed.connect(func(_v: float) -> void: _sync_rounded_bar_fill(bar))
+		bar.resized.connect(func() -> void: _sync_rounded_bar_fill(bar))
+		_sync_rounded_bar_fill(bar)
+		call_deferred("_sync_rounded_bar_fill", bar)
+
+func _sync_rounded_bar_fill(bar: ProgressBar) -> void:
+	if not is_instance_valid(bar):
+		return
+	var mat: ShaderMaterial = _bar_shader_materials.get(bar, null) as ShaderMaterial
+	if mat == null:
+		return
+	var span: float = bar.max_value - bar.min_value
+	var ratio: float = clampf((bar.value - bar.min_value) / span, 0.0, 1.0) if span > 0.0 else 0.0
+	var bar_size: Vector2 = bar.size
+	if bar_size.x <= 0.0 or bar_size.y <= 0.0:
+		bar_size = bar.custom_minimum_size
+	mat.set_shader_parameter("fill_ratio", ratio)
+	mat.set_shader_parameter("bar_size", bar_size)
+
 func _set_bar_fill_color(bar: ProgressBar, fill_color: Color) -> void:
+	var mat: ShaderMaterial = _bar_shader_materials.get(bar, null) as ShaderMaterial
+	if mat != null:
+		mat.set_shader_parameter("fill_color", fill_color)
+		return
 	var unique_style: StyleBoxFlat = _bar_fill_styles.get(bar, null) as StyleBoxFlat
 	if unique_style == null:
 		var current_style: StyleBoxFlat = bar.get_theme_stylebox("fill") as StyleBoxFlat

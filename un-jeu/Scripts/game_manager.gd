@@ -194,6 +194,8 @@ var _bloom_fx_node: Node = null
 var _utopia_overlay: CanvasLayer = null
 var _frost_fx_node: Node = null
 var _frost_overlay: CanvasLayer = null
+var _crimson_fx_node: Node = null
+var _crimson_overlay: CanvasLayer = null
 var _ambient_key_buf: Array[int] = []
 var _ambient_seq_last_msec: int = 0
 var _game_over_cinematic: Node = null
@@ -211,11 +213,14 @@ const ISLAND_BLOOM_FX_SCRIPT: Script = preload("res://Scripts/island_bloom_fx.gd
 const UTOPIA_SUMMARY_SCRIPT: Script = preload("res://Scripts/utopia_summary_overlay.gd")
 const ISLAND_FROST_FX_SCRIPT: Script = preload("res://Scripts/island_frost_fx.gd")
 const FROST_SUMMARY_SCRIPT: Script = preload("res://Scripts/frost_summary_overlay.gd")
+const ISLAND_CRIMSON_FX_SCRIPT: Script = preload("res://Scripts/island_crimson_fx.gd")
+const CRIMSON_SUMMARY_SCRIPT: Script = preload("res://Scripts/crimson_summary_overlay.gd")
 const GAME_OVER_CINEMATIC_SCRIPT: Script = preload("res://Scripts/game_over_cinematic.gd")
 const DEBUG_SCREEN_SCRIPT: Script = preload("res://Scripts/debug_screen.gd")
 const _AMBIENT_KEY_SEQ_A: Array[int] = [78, 69, 88, 88, 79]
 const _AMBIENT_KEY_SEQ_B: Array[int] = [80, 73, 78, 71, 79, 79]
 const _AMBIENT_KEY_SEQ_C: Array[int] = [80, 73, 78, 71, 85]
+const _AMBIENT_KEY_SEQ_D: Array[int] = [69, 86, 65]
 var _building_info_cache: Dictionary = {}
 var _current_info_index: int = -1
 var _map_bg_image: Image = null
@@ -349,6 +354,8 @@ func _ready() -> void:
 	_utopia_overlay = null
 	_frost_fx_node = null
 	_frost_overlay = null
+	_crimson_fx_node = null
+	_crimson_overlay = null
 	_ambient_key_buf.clear()
 	_ambient_seq_last_msec = 0
 	if game_over_layer:
@@ -666,6 +673,10 @@ func _input(event: InputEvent) -> void:
 		_ambient_key_buf.clear()
 		viewport.set_input_as_handled()
 		_start_island_frost_sequence()
+	elif _matches_key_suffix(_AMBIENT_KEY_SEQ_D):
+		_ambient_key_buf.clear()
+		viewport.set_input_as_handled()
+		_start_island_crimson_sequence()
 
 func _matches_key_suffix(seq: Array[int]) -> bool:
 	var seq_len: int = seq.size()
@@ -2646,6 +2657,19 @@ func _on_island_frost_finished() -> void:
 		return
 
 	_frost_overlay = _present_ending_overlay(FROST_SUMMARY_SCRIPT)
+
+func _start_island_crimson_sequence() -> void:
+	if is_ending_sequence_active or is_game_over:
+		return
+	_crimson_fx_node = _launch_ambient_fx_sequence(ISLAND_CRIMSON_FX_SCRIPT, _on_island_crimson_finished)
+
+func _on_island_crimson_finished() -> void:
+	if is_instance_valid(musique):
+		musique.stream_paused = false
+	if is_instance_valid(_crimson_overlay):
+		return
+
+	_crimson_overlay = _present_ending_overlay(CRIMSON_SUMMARY_SCRIPT)
 
 func _on_moon_dlc_replay_requested() -> void:
 	_restart_game()

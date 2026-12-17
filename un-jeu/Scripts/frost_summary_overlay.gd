@@ -8,7 +8,6 @@ const FONT_BALOO_PATH := "res://Fonts/Baloo2-VariableFont_wght.ttf"
 const FONT_FREDOKA_PATH := "res://Fonts/Fredoka-VariableFont_wdth,wght.ttf"
 const SFX_OPEN_PATH := "res://Assets/SFX/open_menu.mp3"
 const SFX_CLICK_PATH := "res://Assets/SFX/object_select.mp3"
-const WINTER_TEXTURE_PATH := "res://Assets/map_winter_overlay.jpg"
 
 # Palette polaire — indigo minuit, cyan glacial, blanc givré, accent bec orange
 const COLOR_ARCTIC_BG := Color(0.04, 0.06, 0.14, 0.85)
@@ -40,7 +39,7 @@ var _root: Control
 var _backdrop: _FrostBackdrop
 var _center: CenterContainer
 var _card: _FrostCardPanel
-var _illustration: _FrostHeroBanner
+var _illustration: _FrostSceneIllustration
 var _stats_panel: PanelContainer
 var _stats_label: Label
 var _replay_button: Button
@@ -220,9 +219,9 @@ func _build_ui() -> void:
 	# 1. Badge polaire glacé
 	vbox.add_child(_build_ribbon_badge())
 
-	# 2. Bannière du regard perçant (texture hivernale + cadre glacé)
-	_illustration = _FrostHeroBanner.new(_load_winter_texture())
-	_illustration.name = "FrostHeroBanner"
+	# 2. Bannière procédurale du regard perçant (cadre glacé)
+	_illustration = _FrostSceneIllustration.new()
+	_illustration.name = "FrostSceneIllustration"
 	_illustration.custom_minimum_size = Vector2(636.0, ILLUSTRATION_HEIGHT)
 	_illustration.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_illustration.clip_contents = true
@@ -273,19 +272,6 @@ func _build_ui() -> void:
 	_snow_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_snow_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_snow_overlay)
-
-
-func _load_winter_texture() -> Texture2D:
-	if ResourceLoader.exists(WINTER_TEXTURE_PATH):
-		var res: Resource = load(WINTER_TEXTURE_PATH)
-		if res is Texture2D:
-			return res as Texture2D
-	var abs_path: String = ProjectSettings.globalize_path(WINTER_TEXTURE_PATH)
-	if FileAccess.file_exists(abs_path):
-		var img := Image.load_from_file(abs_path)
-		if img != null and not img.is_empty():
-			return ImageTexture.create_from_image(img)
-	return null
 
 
 func _build_ribbon_badge() -> Control:
@@ -719,15 +705,13 @@ class _FrostCardPanel extends PanelContainer:
 		draw_style_box(_upper_tint_style, Rect2(4.0, 4.0, inner_w, band_h))
 
 
-class _FrostHeroBanner extends Control:
-	var _texture: Texture2D
+class _FrostSceneIllustration extends Control:
 	var _time: float = 0.0
 	var _creep_time: float = 0.0
 	var _frame_border_style: StyleBoxFlat
-	var _crystals: Array[Dictionary] = []
+	var _flakes: Array[Dictionary] = []
 
-	func _init(tex: Texture2D = null) -> void:
-		_texture = tex
+	func _init() -> void:
 		_frame_border_style = StyleBoxFlat.new()
 		_frame_border_style.bg_color = Color.TRANSPARENT
 		_frame_border_style.border_width_left = 2
@@ -742,13 +726,15 @@ class _FrostHeroBanner extends Control:
 
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 4201986
-		for _i: int in range(20):
-			_crystals.append({
-				"u": rng.randf_range(0.03, 0.97),
-				"v": rng.randf_range(0.08, 0.92),
-				"r": rng.randf_range(1.2, 2.5),
-				"speed": rng.randf_range(1.5, 3.6),
-				"phase": rng.randf_range(0.0, TAU)
+		for _i: int in range(30):
+			_flakes.append({
+				"u": rng.randf_range(0.02, 0.98),
+				"v": rng.randf_range(0.0, 1.0),
+				"r": rng.randf_range(1.1, 2.5),
+				"speed_v": rng.randf_range(0.06, 0.16),
+				"sway": rng.randf_range(0.006, 0.018),
+				"phase": rng.randf_range(0.0, TAU),
+				"alpha": rng.randf_range(0.28, 0.72)
 			})
 
 	func reset_creep() -> void:
@@ -759,6 +745,8 @@ class _FrostHeroBanner extends Control:
 			return
 		_time += delta
 		_creep_time += delta
+		for f: Dictionary in _flakes:
+			f["v"] = fmod(float(f["v"]) + float(f["speed_v"]) * delta, 1.05)
 		queue_redraw()
 
 	func _draw() -> void:
@@ -767,53 +755,43 @@ class _FrostHeroBanner extends Control:
 		if w <= 10.0 or h <= 10.0:
 			return
 
-		# 1. Fond indigo polaire assorti aux bords de l'illustration
-		draw_rect(Rect2(0.0, 0.0, w, h), Color("#11172E"), true)
-		draw_rect(Rect2(0.0, 0.0, w, h * 0.52), Color("#1A2342"), true)
+		# 1. Dégradé indigo-violet profond (#191632 -> #2F2B58 -> #0D0B1D) + vignette
+		draw_rect(Rect2(0.0, 0.0, w, h), Color("#0D0B1D"), true)
+		var bands: int = 12
+		for b: int in range(bands):
+			var t0: float = float(b) / float(bands)
+			var y0: float = t0 * h
+			var bh: float = h / float(bands) + 1.0
+			var col: Color
+			if t0 < 0.35:
+				col = Color("#191632").lerp(Color("#2F2B58"), t0 / 0.35)
+			else:
+				col = Color("#2F2B58").lerp(Color("#0D0B1D"), (t0 - 0.35) / 0.65)
+			draw_rect(Rect2(0.0, y0, w, bh), col, true)
 
-		# Aurore boréale discrète sur les côtés
-		draw_circle(Vector2(w * 0.14, h * 0.36), 72.0, Color(0.36, 0.88, 1.0, 0.10))
-		draw_circle(Vector2(w * 0.86, h * 0.36), 72.0, Color(0.36, 0.88, 1.0, 0.10))
+		# Lueur glacée discrète sur les bords latéraux
+		draw_circle(Vector2(w * 0.12, h * 0.45), 95.0, Color(0.36, 0.88, 1.0, 0.08))
+		draw_circle(Vector2(w * 0.88, h * 0.45), 95.0, Color(0.36, 0.88, 1.0, 0.08))
 
-		# 2. Texture principale centrée (aspect-fit avec zoom lent inquiétant)
-		var creep_t: float = clampf(_creep_time / 10.0, 0.0, 1.0)
-		var zoom: float = 1.0 + 0.08 * creep_t
-		if _texture != null:
-			var tex_size: Vector2 = _texture.get_size()
-			if tex_size.x > 0.0 and tex_size.y > 0.0:
-				var fit_scale: float = (h / tex_size.y) * zoom
-				var draw_w: float = tex_size.x * fit_scale
-				var draw_h: float = tex_size.y * fit_scale
-				var draw_pos := Vector2((w - draw_w) * 0.5, (h - draw_h) * 0.5)
-				draw_texture_rect(_texture, Rect2(draw_pos, Vector2(draw_w, draw_h)), false)
+		_draw_side_iceberg(Vector2(w * 0.08, h), 54.0, 52.0, 1.0)
+		_draw_side_iceberg(Vector2(w * 0.92, h), 54.0, 52.0, -1.0)
 
-				# Fondu latéral doux pour intégrer la photo dans le bandeau large
-				var edge_w: float = maxf(draw_pos.x, 0.0)
-				if edge_w > 2.0:
-					for step: int in range(6):
-						var frac: float = float(step) / 6.0
-						var slice_w: float = 7.0
-						var alpha: float = (1.0 - frac) * 0.88
-						draw_rect(Rect2(draw_pos.x + float(step) * slice_w, 0.0, slice_w + 0.5, h), Color(0.07, 0.09, 0.20, alpha), true)
-						draw_rect(Rect2(draw_pos.x + draw_w - float(step + 1) * slice_w, 0.0, slice_w + 0.5, h), Color(0.07, 0.09, 0.20, alpha), true)
-		else:
-			_draw_fallback_stare(Vector2(w * 0.5, h * 0.52), h * 0.42 * zoom)
+		# 2. Portrait procédural du regard perçant (zoom lent inquiétant)
+		var creep_t: float = clampf(_creep_time / 9.0, 0.0, 1.0)
+		var zoom: float = 1.0 + 0.075 * creep_t
+		var head_center := Vector2(w * 0.50, h * 0.49)
+		var head_r: float = h * 0.465 * zoom
+		_draw_staring_penguin_portrait(head_center, head_r)
 
-		# 3. Petits cristaux de glace et silhouettes d'icebergs sur les flancs
-		_draw_side_iceberg(Vector2(w * 0.08, h), 44.0, 48.0, 1.0)
-		_draw_side_iceberg(Vector2(w * 0.92, h), 44.0, 48.0, -1.0)
+		# 3. Flocons de neige dérivant doucement devant le cadre
+		for f: Dictionary in _flakes:
+			var u: float = float(f["u"]) + sin(_time * 1.5 + float(f["phase"])) * float(f["sway"])
+			var fp := Vector2(u * w, float(f["v"]) * h)
+			draw_circle(fp, float(f["r"]), Color(0.88, 0.97, 1.0, float(f["alpha"])))
 
-		for c: Dictionary in _crystals:
-			var u: float = float(c["u"])
-			if u > 0.30 and u < 0.70:
-				continue
-			var cp := Vector2(u * w, float(c["v"]) * h)
-			var tw: float = 0.3 + 0.7 * (0.5 + 0.5 * sin(_time * float(c["speed"]) + float(c["phase"])))
-			draw_circle(cp, float(c["r"]), Color(0.84, 0.97, 1.0, tw * 0.85))
-
-		# 4. Vignette dramatique et cadre glacé arrondi
-		draw_rect(Rect2(0.0, 0.0, w, 14.0), Color(0.03, 0.05, 0.12, 0.40), true)
-		draw_rect(Rect2(0.0, h - 14.0, w, 14.0), Color(0.03, 0.05, 0.12, 0.48), true)
+		# 4. Vignette verticale sombre et bordure glacée arrondie
+		draw_rect(Rect2(0.0, 0.0, w, 16.0), Color(0.03, 0.02, 0.08, 0.46), true)
+		draw_rect(Rect2(0.0, h - 16.0, w, 16.0), Color(0.03, 0.02, 0.08, 0.54), true)
 		draw_style_box(_frame_border_style, Rect2(Vector2.ZERO, size))
 
 	func _draw_side_iceberg(base_pos: Vector2, bw: float, bh: float, dir: float) -> void:
@@ -823,25 +801,158 @@ class _FrostHeroBanner extends Control:
 			base_pos + Vector2(bw * 0.15 * dir, -bh * 0.55),
 			base_pos + Vector2(bw * 0.5 * dir, 0.0)
 		])
-		draw_colored_polygon(pts, Color(0.45, 0.84, 0.98, 0.22))
-		draw_polyline(pts, Color(0.75, 0.95, 1.0, 0.35), 1.4, true)
+		draw_colored_polygon(pts, Color(0.45, 0.84, 0.98, 0.18))
+		draw_polyline(pts, Color(0.75, 0.95, 1.0, 0.30), 1.4, true)
 
-	func _draw_fallback_stare(center: Vector2, r: float) -> void:
-		draw_circle(center, r, Color("#0E131F"))
-		draw_circle(center + Vector2(0.0, r * 0.15), r * 0.72, Color("#1E283A"))
-		for sx: float in [-1.0, 1.0]:
-			var ep: Vector2 = center + Vector2(sx * r * 0.42, -r * 0.14)
-			draw_circle(ep, r * 0.23, Color("#E5EDF5"))
-			draw_circle(ep, r * 0.14, Color("#080B12"))
-			draw_circle(ep, r * 0.04, Color("#E63946"))
-			draw_circle(ep + Vector2(-r * 0.04, r * 0.07), r * 0.04, Color.WHITE)
-		var beak := PackedVector2Array([
-			center + Vector2(-r * 0.32, r * 0.18),
-			center + Vector2(0.0, -r * 0.02),
-			center + Vector2(r * 0.32, r * 0.18),
-			center + Vector2(0.0, r * 0.38)
+	func _draw_staring_penguin_portrait(center: Vector2, r: float) -> void:
+		# Silhouette du cou et des épaules en dessous de la tête
+		var shoulder_pts := PackedVector2Array([
+			center + Vector2(-r * 0.82, r * 1.15),
+			center + Vector2(-r * 0.62, r * 0.82),
+			center + Vector2(0.0, r * 0.76),
+			center + Vector2(r * 0.62, r * 0.82),
+			center + Vector2(r * 0.82, r * 1.15)
 		])
-		draw_colored_polygon(beak, FrostSummaryOverlay.COLOR_BEAK_ORANGE)
+		draw_colored_polygon(shoulder_pts, Color("#07080D"))
+		draw_polyline(
+			PackedVector2Array([
+				center + Vector2(-r * 0.72, r * 0.98),
+				center + Vector2(-r * 0.52, r * 0.84),
+				center + Vector2(r * 0.52, r * 0.84),
+				center + Vector2(r * 0.72, r * 0.98)
+			]),
+			Color(0.24, 0.33, 0.44, 0.45),
+			2.0,
+			true
+		)
+
+		# Tête ronde dodue noir mat (légèrement plus large aux joues)
+		var head_pts := _build_plump_head_poly(center, r)
+		draw_colored_polygon(head_pts, Color("#05060A"))
+
+		# Couches douces bleu-ardoise sur le bas des joues & le menton
+		_draw_soft_ellipse(center + Vector2(0.0, r * 0.38), r * 0.90, r * 0.50, Color(0.22, 0.29, 0.37, 0.50))
+		_draw_soft_ellipse(center + Vector2(0.0, r * 0.46), r * 0.76, r * 0.40, Color(0.29, 0.37, 0.46, 0.55))
+		_draw_soft_ellipse(center + Vector2(0.0, r * 0.52), r * 0.58, r * 0.30, Color(0.25, 0.33, 0.42, 0.42))
+		_draw_soft_ellipse(center + Vector2(-r * 0.66, r * 0.34), r * 0.26, r * 0.28, Color(0.29, 0.37, 0.46, 0.42))
+		_draw_soft_ellipse(center + Vector2(r * 0.66, r * 0.34), r * 0.26, r * 0.28, Color(0.29, 0.37, 0.46, 0.42))
+
+		# Ombre haute pour garder le front et la zone des yeux bien noirs
+		_draw_soft_ellipse(center + Vector2(0.0, -r * 0.26), r * 0.96, r * 0.56, Color(0.02, 0.02, 0.04, 0.92))
+
+		# Halo d'ombre sous le bec
+		_draw_soft_ellipse(center + Vector2(0.0, r * 0.36), r * 0.40, r * 0.14, Color(0.03, 0.04, 0.07, 0.65))
+
+		# Grands yeux écartés au regard fixe
+		var eye_glint_pulse: float = 0.85 + 0.15 * sin(_time * 2.6)
+		for side: float in [-1.0, 1.0]:
+			var ep: Vector2 = center + Vector2(side * r * 0.49, -r * 0.15)
+			var drift_x: float = sin(_time * 1.9 + side) * (r * 0.004)
+			var drift_y: float = cos(_time * 2.3) * (r * 0.004)
+			# Anneau gris-blanc épais
+			_draw_soft_ellipse(ep, r * 0.20, r * 0.215, Color("#CBD0DC"))
+			# Pupille noire brillante
+			var pupil_c: Vector2 = ep + Vector2(drift_x, drift_y)
+			_draw_soft_ellipse(pupil_c, r * 0.135, r * 0.148, Color("#040508"))
+			# Reflet gris sombre en haut de la pupille
+			_draw_soft_ellipse(pupil_c + Vector2(0.0, -r * 0.068), r * 0.068, r * 0.044, Color(0.24, 0.27, 0.34, 0.65))
+			# Point rouge sang minuscule au centre de la pupille
+			draw_circle(pupil_c, r * 0.040, Color(0.84, 0.12, 0.18, 0.26 * eye_glint_pulse))
+			draw_circle(pupil_c, r * 0.022, Color("#D62432"))
+			# Reflet vertical blanc épais en bas de chaque œil
+			var streak_c: Vector2 = ep + Vector2(-r * 0.032, r * 0.105)
+			_draw_tilt_capsule(streak_c, r * 0.030, r * 0.070, 0.16, Color(1.0, 1.0, 1.0, 0.96 * eye_glint_pulse))
+
+		# Bec large, plat et fermé (brun-rouge mat + lèvre inférieure corail pâle)
+		_draw_somber_beak(center, r)
+
+	func _build_plump_head_poly(center: Vector2, r: float) -> PackedVector2Array:
+		var pts := PackedVector2Array()
+		var segs: int = 44
+		for i: int in range(segs):
+			var ang: float = float(i) * (TAU / float(segs))
+			var sx: float = cos(ang)
+			var sy: float = sin(ang)
+			# Joues légèrement plus larges en bas, crâne arrondi en haut
+			var cheek_bulge: float = 1.0 + maxf(sy, 0.0) * 0.07 - maxf(-sy, 0.0) * 0.03
+			var px: float = center.x + sx * r * 1.01 * cheek_bulge
+			var py: float = center.y + sy * r * 0.90
+			pts.append(Vector2(px, py))
+		return pts
+
+	func _draw_soft_ellipse(center: Vector2, rx: float, ry: float, col: Color) -> void:
+		var pts := PackedVector2Array()
+		var segs: int = 28
+		for i: int in range(segs):
+			var ang: float = float(i) * (TAU / float(segs))
+			pts.append(center + Vector2(cos(ang) * rx, sin(ang) * ry))
+		draw_colored_polygon(pts, col)
+
+	func _draw_tilt_capsule(center: Vector2, rx: float, ry: float, rot: float, col: Color) -> void:
+		var pts := PackedVector2Array()
+		var segs: int = 16
+		var cr: float = cos(rot)
+		var sr: float = sin(rot)
+		for i: int in range(segs):
+			var ang: float = float(i) * (TAU / float(segs))
+			var lx: float = cos(ang) * rx
+			var ly: float = sin(ang) * ry
+			pts.append(center + Vector2(lx * cr - ly * sr, lx * sr + ly * cr))
+		draw_colored_polygon(pts, col)
+
+	func _draw_somber_beak(center: Vector2, r: float) -> void:
+		# Dôme supérieur brun-rouge (#8D544A)
+		var upper := PackedVector2Array([
+			center + Vector2(-r * 0.43, r * 0.25),
+			center + Vector2(-r * 0.36, r * 0.09),
+			center + Vector2(-r * 0.19, -r * 0.02),
+			center + Vector2(0.0, -r * 0.05),
+			center + Vector2(r * 0.19, -r * 0.02),
+			center + Vector2(r * 0.36, r * 0.09),
+			center + Vector2(r * 0.41, r * 0.24),
+			center + Vector2(r * 0.34, r * 0.29),
+			center + Vector2(0.0, r * 0.27),
+			center + Vector2(-r * 0.34, r * 0.29)
+		])
+		draw_colored_polygon(upper, Color("#8D544A"))
+
+		# Ombrage doux sur les côtés du bec
+		_draw_soft_ellipse(center + Vector2(-r * 0.28, r * 0.16), r * 0.11, r * 0.10, Color(0.36, 0.20, 0.17, 0.42))
+		_draw_soft_ellipse(center + Vector2(r * 0.26, r * 0.16), r * 0.11, r * 0.10, Color(0.36, 0.20, 0.17, 0.42))
+
+		# Reflet central doux sur le pont du bec (#A86D62)
+		var sheen := PackedVector2Array([
+			center + Vector2(-r * 0.11, r * 0.24),
+			center + Vector2(-r * 0.08, -r * 0.02),
+			center + Vector2(r * 0.05, -r * 0.03),
+			center + Vector2(r * 0.08, r * 0.24)
+		])
+		draw_colored_polygon(sheen, Color("#A86D62"))
+
+		# Lèvre inférieure large corail pâle (#DF857C)
+		var lip := PackedVector2Array([
+			center + Vector2(-r * 0.43, r * 0.25),
+			center + Vector2(-r * 0.20, r * 0.27),
+			center + Vector2(0.0, r * 0.26),
+			center + Vector2(r * 0.20, r * 0.27),
+			center + Vector2(r * 0.41, r * 0.24),
+			center + Vector2(r * 0.38, r * 0.32),
+			center + Vector2(r * 0.18, r * 0.35),
+			center + Vector2(-r * 0.18, r * 0.35),
+			center + Vector2(-r * 0.39, r * 0.32)
+		])
+		draw_colored_polygon(lip, Color("#DF857C"))
+		draw_polyline(
+			PackedVector2Array([
+				center + Vector2(-r * 0.38, r * 0.32),
+				center + Vector2(-r * 0.18, r * 0.35),
+				center + Vector2(r * 0.18, r * 0.35),
+				center + Vector2(r * 0.37, r * 0.32)
+			]),
+			Color("#EE9C93"),
+			1.6,
+			true
+		)
 
 
 class _FrostFeatureIcon extends Control:

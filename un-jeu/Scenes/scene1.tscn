@@ -932,6 +932,7 @@ corner_radius_top_left = 45
 corner_radius_top_right = 45
 corner_radius_bottom_right = 45
 corner_radius_bottom_left = 45
+anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g0o2o"]
 bg_color = Color(0.52156866, 0.54509807, 0.56078434, 1)
@@ -982,6 +983,7 @@ corner_radius_top_left = 45
 corner_radius_top_right = 45
 corner_radius_bottom_right = 45
 corner_radius_bottom_left = 45
+anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0fso4"]
 bg_color = Color(0.95686275, 0.6784314, 0.17254902, 1)
@@ -1000,6 +1002,7 @@ corner_radius_top_left = 45
 corner_radius_top_right = 45
 corner_radius_bottom_right = 45
 corner_radius_bottom_left = 45
+anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wu2rp"]
 bg_color = Color(0.5294118, 0.45882353, 0.8156863, 1)
@@ -1102,6 +1105,7 @@ corner_radius_top_left = 45
 corner_radius_top_right = 45
 corner_radius_bottom_right = 45
 corner_radius_bottom_left = 45
+anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0qqef"]
 bg_color = Color(0.9098039, 0.47058824, 0.30588236, 1)
@@ -1137,6 +1141,20 @@ region_rect = Rect2(0, 163.09094, 638.5, 168.90906)
 [sub_resource type="AtlasTexture" id="AtlasTexture_dra8o"]
 atlas = ExtResource("9_chwmy")
 region = Rect2(60.40516, 472.51056, 315.7761, 409.87946)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_science_bg"]
+bg_color = Color(0.84313726, 1, 0.84313726, 0.5176471)
+corner_radius_top_left = 45
+corner_radius_top_right = 45
+corner_radius_bottom_right = 45
+corner_radius_bottom_left = 45
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_science_fill"]
+bg_color = Color(0.24313726, 0.72156864, 0.8784314, 1)
+corner_radius_top_left = 45
+corner_radius_top_right = 45
+corner_radius_bottom_right = 45
+corner_radius_bottom_left = 45
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qrm0x"]
 atlas = ExtResource("19_6cohq")
@@ -1263,20 +1281,6 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_science_bg"]
-bg_color = Color(0.84313726, 1, 0.84313726, 0.5176471)
-corner_radius_top_left = 45
-corner_radius_top_right = 45
-corner_radius_bottom_right = 45
-corner_radius_bottom_left = 45
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_science_fill"]
-bg_color = Color(0.24313726, 0.72156864, 0.8784314, 1)
-corner_radius_top_left = 45
-corner_radius_top_right = 45
-corner_radius_bottom_right = 45
-corner_radius_bottom_left = 45
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_deps0"]
 atlas = ExtResource("19_6cohq")

@@ -9,7 +9,6 @@ display_name = "Jolie ferme"
 science_production = 0
 money_production = 5
 produced_resource = 1
-base_resource_production = 0.0
 worker_resource_production = 3.0
 
 [node name="Sprite2D" parent="." index="0" unique_id=107816283]

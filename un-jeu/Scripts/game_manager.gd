@@ -1055,7 +1055,7 @@ func _on_universite_pressed() -> void:
 
 ### Gestion/Affichage de l'argent gagné
 func show_money() -> void:
-	money.text = str(score_money) + " €"
+	money.text = str(score_money) + " $"
 
 func add_money(score: int) -> void:
 	score_money += maxi(score, 0)

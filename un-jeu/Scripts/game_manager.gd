@@ -1641,7 +1641,6 @@ func afficher_info(index: int) -> void:
 	_current_info_index = index
 	if index < images_infos.size() and images_infos[index] != null:
 		info_batiment.texture = images_infos[index]
-	_set_info_building_name(index)
 
 	var meta: Dictionary = _get_building_info_metadata(index)
 	if label_prix_batiment:
@@ -1661,44 +1660,6 @@ func afficher_info(index: int) -> void:
 		clampf(488.0 + 68.0 * float(index), 8.0, max_x),
 		clampf(info_batiment.position.y, 8.0, max_y)
 	)
-
-func _make_bold_baloo_font() -> FontVariation:
-	var bold_font := FontVariation.new()
-	bold_font.base_font = preload("res://Fonts/Baloo2-VariableFont_wght.ttf")
-	bold_font.variation_opentype = {"wght": 700}
-	return bold_font
-
-func _set_info_building_name(index: int) -> void:
-	if not info_batiment or index < 0 or index >= building_names.size():
-		return
-	var title_label: Label = info_batiment.get_node_or_null("LabelNomBatiment") as Label
-	# Seul le Labo (index 3) n'a pas sa propre carte dans popup_bat_achat.png et réutilise celle des Bureaux
-	if index != 3:
-		if title_label != null:
-			title_label.visible = false
-		return
-	if title_label == null:
-		title_label = Label.new()
-		title_label.name = "LabelNomBatiment"
-		title_label.set_anchors_preset(Control.PRESET_TOP_LEFT)
-		title_label.offset_left = 4.0
-		title_label.offset_top = 4.0
-		title_label.offset_right = 142.0
-		title_label.offset_bottom = 35.0
-		title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		title_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		title_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		title_label.add_theme_color_override("font_color", Color(0.21568628, 0.42745098, 0.25490198, 1.0))
-		title_label.add_theme_font_override("font", _make_bold_baloo_font())
-		title_label.add_theme_font_size_override("font_size", 14)
-		var bg_style := StyleBoxFlat.new()
-		bg_style.bg_color = Color(1.0, 0.91764706, 0.63529414, 1.0)
-		bg_style.corner_radius_top_left = 8
-		bg_style.corner_radius_top_right = 8
-		title_label.add_theme_stylebox_override("normal", bg_style)
-		info_batiment.add_child(title_label)
-	title_label.text = building_names[index].to_upper()
-	title_label.visible = true
 
 func cacher_info() -> void:
 	_current_info_index = -1

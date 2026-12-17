@@ -6,7 +6,7 @@
 [node name="universite" type="Node2D" unique_id=69348208]
 script = ExtResource("1_77lbw")
 footprint = Vector2i(3, 3)
-display_name = "Université"
+display_name = "École très dure"
 building_type = 1
 qualification_level = 3
 training_duration = 14.0

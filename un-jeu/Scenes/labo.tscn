@@ -6,7 +6,7 @@
 [node name="Labo" type="Node2D" unique_id=213782184]
 script = ExtResource("1_iq066")
 footprint = Vector2i(2, 2)
-display_name = "Labo"
+display_name = "Labo sans saveur"
 building_cost = 500
 science_production = 0
 money_production = 20

@@ -11,7 +11,7 @@ signal sequence_finished
 
 const FROST_SHADER_PATH := "res://Shaders/island_frost.gdshader"
 const WINTER_CALL_PATH := "res://Assets/SFX/winter_call.wav"
-const WINTER_THEME_PATH := "res://Assets/SFX/winter_theme.wav"
+const WINTER_THEME_PATH := "res://Assets/SFX/winter_theme.ogg"
 const BALOO_FONT_PATH := "res://Fonts/Baloo2-VariableFont_wght.ttf"
 
 const ACT1_END: float = 2.00
@@ -21,7 +21,7 @@ const CALL_START: float = 4.95
 const SHIFT_START: float = 5.68
 const SHIFT_END: float = 6.18
 const THEME_START: float = 5.95
-const TOTAL_DURATION: float = 12.15
+const TOTAL_DURATION: float = 15.00
 
 # Palette arctique flat-vector UniverCity
 const COL_OUTLINE := Color("#162338")
@@ -1052,15 +1052,15 @@ func _update_act3_closeup(_dt: float) -> void:
 		_call_sfx_played = true
 		_call_player = _play_wav_asset(WINTER_CALL_PATH, -1.0)
 
-	# Audio 2 : Thème choral dramatique à 6.05s
+	# Audio 2 : Thème choral dramatique à 5.95s (9.05s jusqu'à 15.00s)
 	if not _theme_sfx_played and _elapsed >= THEME_START:
 		_theme_sfx_played = true
-		_theme_player = _play_wav_asset(WINTER_THEME_PATH, -0.5)
+		_theme_player = _play_wav_asset(WINTER_THEME_PATH, 0.0)
 
-	# Fondu doux du thème choral juste avant la fin
-	if is_instance_valid(_theme_player) and _elapsed >= TOTAL_DURATION - 0.85:
-		var fade_u: float = clampf((_elapsed - (TOTAL_DURATION - 0.85)) / 0.85, 0.0, 1.0)
-		_theme_player.volume_db = lerpf(-0.5, -24.0, fade_u)
+	# Fondu doux du thème choral sur la toute fin
+	if is_instance_valid(_theme_player) and _elapsed >= TOTAL_DURATION - 0.70:
+		var fade_u: float = clampf((_elapsed - (TOTAL_DURATION - 0.70)) / 0.70, 0.0, 1.0)
+		_theme_player.volume_db = lerpf(0.0, -24.0, fade_u)
 
 	if not is_instance_valid(_overlay_ctrl):
 		return
@@ -1101,23 +1101,23 @@ func _update_act3_closeup(_dt: float) -> void:
 		mood_u = _ease_in_out_cubic(clampf((_elapsed - SHIFT_START) / (SHIFT_END - SHIFT_START), 0.0, 1.0))
 	_overlay_ctrl.mood = mood_u
 
-	# Acte 3C (6.20s -> 11.50s) : Push-in hypnotique lent (1.0x -> 1.40x) sur le regard!
+	# Acte 3C (6.18s -> 15.00s) : Push-in hypnotique lent (1.0x -> 1.44x) sur le regard!
 	var push_zoom: float = 1.0
 	var stare_tremor: float = 0.0
 	if _elapsed >= SHIFT_END:
 		var pu: float = clampf((_elapsed - SHIFT_END) / (TOTAL_DURATION - SHIFT_END), 0.0, 1.0)
-		push_zoom = lerpf(1.00, 1.40, _ease_in_out_cubic(pu) * 0.45 + pu * 0.55)
-		stare_tremor = lerpf(0.25, 1.35, pu)
+		push_zoom = lerpf(1.00, 1.44, _ease_in_out_cubic(pu) * 0.45 + pu * 0.55)
+		stare_tremor = lerpf(0.25, 1.40, pu)
 	_overlay_ctrl.closeup_zoom = push_zoom
 	_overlay_ctrl.stare_tremor = stare_tremor
 
-	# Légende glaçante "NOOT... NOOT..." pendant le crescendo choral!
-	if _elapsed >= 8.90:
+	# Légende glaçante "NOOT... NOOT..." synchronisée sur l'entrée et le climax du chœur!
+	if _elapsed >= 11.40:
 		_overlay_ctrl.ominous_caption = "NOOT...  NOOT..."
 		_overlay_ctrl.caption_alpha = cu_out
-	elif _elapsed >= 7.65:
+	elif _elapsed >= 8.10:
 		_overlay_ctrl.ominous_caption = "NOOT..."
-		_overlay_ctrl.caption_alpha = clampf((_elapsed - 7.65) / 0.55, 0.0, 1.0) * cu_out
+		_overlay_ctrl.caption_alpha = clampf((_elapsed - 8.10) / 0.65, 0.0, 1.0) * cu_out
 	else:
 		_overlay_ctrl.ominous_caption = ""
 		_overlay_ctrl.caption_alpha = 0.0

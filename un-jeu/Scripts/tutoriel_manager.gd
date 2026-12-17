@@ -97,7 +97,7 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 	liste.append({
 		"id": "ressources",
 		"type": TypeEtape.TEXTE_SEUL,
-		"texte": "À gauche se trouvent vos ressources principales : les Points de Science pour débloquer des innovations, et l'Argent (€) pour construire.",
+		"texte": "À gauche se trouvent vos ressources principales : les Points de Science pour débloquer des innovations, et l'Argent ($) pour construire.",
 		"cible_ui": _control_si_valide(game_manager.panel_science if game_manager else null),
 		"cam_pos": Vector2(242.33, 149.0),
 		"cam_zoom": Vector2(1.0, 1.0)

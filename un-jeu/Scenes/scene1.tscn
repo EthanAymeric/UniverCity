@@ -2062,9 +2062,9 @@ texture = SubResource("AtlasTexture_aylt2")
 
 [node name="LabelPrixBatiment" type="Label" parent="CanvasLayer/InfoAchatBatiment" unique_id=597086929]
 layout_mode = 0
-offset_left = 40.0
+offset_left = 20.0
 offset_top = 49.0
-offset_right = 113.0
+offset_right = 133.0
 offset_bottom = 73.0
 text = "3"
 horizontal_alignment = 1

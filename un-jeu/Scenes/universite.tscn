@@ -8,11 +8,12 @@ script = ExtResource("1_77lbw")
 footprint = Vector2i(3, 3)
 display_name = "École très dure"
 building_type = 1
+max_capacity = 8
 qualification_level = 3
-training_duration = 14.0
+training_duration = 19.0
 citizens_per_cycle = 3
-building_cost = 2000
-science_production = 5
+building_cost = 10500
+science_production = 18
 money_production = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1134793267]

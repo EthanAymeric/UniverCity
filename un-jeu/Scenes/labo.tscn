@@ -7,15 +7,15 @@
 script = ExtResource("1_iq066")
 footprint = Vector2i(2, 2)
 display_name = "Labo sans saveur"
-building_cost = 500
+building_cost = 1100
 science_production = 0
-money_production = 20
+money_production = 5
 building_type = 0
-max_capacity = 15
+max_capacity = 12
 qualification_level = 2
 produced_resource = 3
 base_resource_production = 0.0
-worker_resource_production = 2.0
+worker_resource_production = 3.0
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=259565930]
 scale = Vector2(0.061548203, 0.060920414)

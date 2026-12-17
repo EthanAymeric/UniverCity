@@ -282,6 +282,12 @@ var text_innovations: AtlasTexture
 
 ## Coût de placement d'un bâtiment
 var current_building_cost: int = 100
+var current_base_building_cost: int = 100
+var current_is_school: bool = false
+
+## Équilibrage des paliers de science et du coût progressif des écoles
+@export var max_science_per_tier: Array[int] = [6, 14, 44, 120, 345]
+@export var school_cost_scaling: float = 2.0
 
 ## Variables d'état du placement
 var is_placing: bool = false
@@ -298,9 +304,9 @@ var building_hover_popup: BuildingHoverPopup = null
 var _hover_popup_grace_timer: float = 0.0
 
 # Variables de score
-var score_money: int = 2000
+var score_money: int = 650
 var score_science: int = 0
-var max_science: int = 10
+var max_science: int = 6
 
 ## Registre des cases occupées : clé = Vector2i, valeur = Building
 var occupied_cells: Dictionary = {}
@@ -397,6 +403,7 @@ func _ready() -> void:
 			slider_sfx.value_changed.connect(_on_slider_sfx_value_changed)
 
 	_setup_rounded_bars()
+	max_science = _get_max_science_for_tier(palier_science)
 	show_money()
 	show_science()
 	actualiser_images_innovations()
@@ -853,6 +860,38 @@ func _dist_to_polygon_edges(pt: Vector2, poly: PackedVector2Array) -> float:
 		best = minf(best, pt.distance_to(closest))
 	return best
 
+## Retourne le seuil de science nécessaire pour franchir le palier donné
+func _get_max_science_for_tier(tier: int) -> int:
+	if max_science_per_tier.is_empty():
+		return maxi(max_science, 1)
+	var idx: int = clampi(tier, 0, max_science_per_tier.size() - 1)
+	return maxi(int(max_science_per_tier[idx]), 1)
+
+## Compte le nombre d'instances déjà placées sur la carte pour une scène donnée
+func _count_placed_buildings_for_scene(scene: PackedScene) -> int:
+	if scene == null or not is_instance_valid(buildings_container):
+		return 0
+	var target_path: String = scene.resource_path
+	if target_path == "":
+		return 0
+	var count: int = 0
+	for child: Node in buildings_container.get_children():
+		var bld: Building = child as Building
+		if not is_instance_valid(bld) or bld.is_queued_for_deletion():
+			continue
+		if bld.scene_file_path == target_path:
+			count += 1
+	return count
+
+## Calcule le coût effectif d'un bâtiment (les écoles doublent à chaque doublon du même type)
+func get_effective_building_cost(scene: PackedScene, base_cost: int, is_school_building: bool) -> int:
+	if not is_school_building or school_cost_scaling <= 1.0:
+		return base_cost
+	var existing_count: int = _count_placed_buildings_for_scene(scene)
+	if existing_count <= 0:
+		return base_cost
+	return maxi(roundi(float(base_cost) * pow(school_cost_scaling, float(existing_count))), base_cost)
+
 ## Démarre le mode placement en copiant automatiquement le visuel et la taille de la scène
 func start_placement(scene: PackedScene) -> void:
 	if is_game_over or is_ending_sequence_active:
@@ -869,7 +908,9 @@ func start_placement(scene: PackedScene) -> void:
 	var temp_bld := scene.instantiate() as Building
 	if temp_bld:
 		current_footprint = temp_bld.footprint
-		current_building_cost = temp_bld.building_cost
+		current_base_building_cost = temp_bld.building_cost
+		current_is_school = temp_bld.is_school()
+		current_building_cost = get_effective_building_cost(scene, current_base_building_cost, current_is_school)
 		var bld_sprite := temp_bld.get_node_or_null("Sprite2D") as Sprite2D
 		if bld_sprite:
 			preview_sprite.texture = bld_sprite.texture
@@ -923,6 +964,11 @@ func place_building(top_left: Vector2i, footprint: Vector2i) -> void:
 
 	if is_rocket or not Input.is_key_pressed(KEY_SHIFT):
 		cancel_placement()
+	else:
+		current_building_cost = get_effective_building_cost(placed_scene, current_base_building_cost, current_is_school)
+
+	if info_batiment and info_batiment.visible and _current_info_index >= 0:
+		afficher_info(_current_info_index)
 
 	if tutoriel_manager:
 		tutoriel_manager.notifier_batiment_place()
@@ -993,6 +1039,8 @@ func delete_building(building: Building) -> void:
 
 	building.queue_free()
 	_update_resources_hud()
+	if info_batiment and info_batiment.visible and _current_info_index >= 0:
+		afficher_info(_current_info_index)
 
 func _on_delete_pressed() -> void:
 	if is_deleting:
@@ -1083,6 +1131,7 @@ func add_science(score: int) -> void:
 	while score_science >= max_science and palier_science < PALIER_MAX:
 		score_science -= max_science
 		palier_science += 1
+		max_science = _get_max_science_for_tier(palier_science)
 
 		var nouveaux := _get_batiments_du_palier(palier_science)
 		for idx in nouveaux:
@@ -1662,8 +1711,13 @@ func afficher_info(index: int) -> void:
 		info_batiment.texture = images_infos[index]
 
 	var meta: Dictionary = _get_building_info_metadata(index)
+	var effective_cost: int = get_effective_building_cost(
+		_get_building_scene_by_index(index),
+		int(meta["cost"]),
+		bool(meta["is_school"])
+	)
 	if label_prix_batiment:
-		label_prix_batiment.text = "%d $" % int(meta["cost"])
+		label_prix_batiment.text = "%d $" % effective_cost
 	if label_argent_science:
 		label_argent_science.text = "%d/PERS" % int(meta["prod"])
 	if label_capacite:

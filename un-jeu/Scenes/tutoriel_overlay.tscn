@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bqseky35h703n"]
 
 [ext_resource type="Script" uid="uid://cr6b2ufxk6vcw" path="res://Scripts/tutoriel_manager.gd" id="1_6vxvx"]
-[ext_resource type="Texture2D" uid="uid://dg07vwa6rgijr" path="res://Assets/Tuto/presentatrice.png" id="2_clteo"]
+[ext_resource type="Texture2D" uid="uid://8v6dvxuxbinu" path="res://Assets/Tuto/la_jolie_madame.png" id="2_ivd4n"]
 [ext_resource type="Texture2D" uid="uid://djfkjx3xxf32c" path="res://Assets/Boutons/spritesheet_buttons.png" id="3_clteo"]
 [ext_resource type="FontFile" uid="uid://bx5q33l8a13jj" path="res://Fonts/Baloo2-VariableFont_wght.ttf" id="3_ivd4n"]
 [ext_resource type="Texture2D" uid="uid://71bw72jjaif" path="res://Assets/Tuto/fleche_tutoriel.png" id="4_clteo"]
@@ -27,7 +27,7 @@ offset_left = 983.0
 offset_top = 344.0
 offset_right = 1087.0
 offset_bottom = 522.0
-texture = ExtResource("2_clteo")
+texture = ExtResource("2_ivd4n")
 expand_mode = 1
 stretch_mode = 5
 

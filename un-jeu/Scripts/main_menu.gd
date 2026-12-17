@@ -75,3 +75,7 @@ func _on_start_btn_pressed() -> void:
 	tween.set_trans(Tween.TRANS_CUBIC)
 	tween.tween_property(fade_overlay, "color:a", 1.0, 0.28)
 	tween.tween_callback(_load_game_scene)
+
+
+func _on_exit_btn_pressed() -> void:
+	get_tree().quit()

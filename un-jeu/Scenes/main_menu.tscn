@@ -2,9 +2,14 @@
 
 [ext_resource type="Script" uid="uid://dtpqn2ih5qip3" path="res://Scripts/main_menu.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://0au8l2uis68g" path="res://Assets/ecran_demarrage.jpeg" id="2_n45e2"]
+[ext_resource type="Texture2D" uid="uid://ber85ra731mrx" path="res://Assets/Boutons/bouton_quitter.png" id="3_opfnp"]
 [ext_resource type="Shader" uid="uid://x7u4qaw8ybye" path="res://Shaders/frosted_glass.gdshader" id="3_shader"]
 [ext_resource type="Texture2D" uid="uid://jv0hiw1rdctq" path="res://Assets/univercity_logo.svg" id="4_logo"]
 [ext_resource type="Texture2D" uid="uid://dttq7aeg4ls2v" path="res://Assets/bouton_demarrer.png" id="5_opfnp"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cp0ys"]
+atlas = ExtResource("3_opfnp")
+region = Rect2(-24.316772, -18.151001, 4222.023, 975.3844)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_panel"]
 
@@ -149,6 +154,17 @@ texture = ExtResource("2_n45e2")
 expand_mode = 1
 stretch_mode = 6
 
+[node name="ExitBtn" type="TextureButton" parent="." unique_id=1195668017]
+layout_mode = 0
+offset_left = 920.0
+offset_top = 590.0
+offset_right = 1145.0
+offset_bottom = 1202.0
+mouse_default_cursor_shape = 2
+texture_normal = SubResource("AtlasTexture_cp0ys")
+ignore_texture_size = true
+stretch_mode = 4
+
 [node name="MenuPanel" type="PanelContainer" parent="." unique_id=2057771398]
 layout_mode = 1
 anchors_preset = 13
@@ -281,4 +297,5 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.08, 0.06, 0.05, 0)
 
+[connection signal="pressed" from="ExitBtn" to="." method="_on_exit_btn_pressed"]
 [connection signal="pressed" from="MenuPanel/StartBtn" to="." method="_on_start_btn_pressed"]

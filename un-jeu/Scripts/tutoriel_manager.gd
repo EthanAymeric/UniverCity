@@ -172,6 +172,15 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 	})
 
 	liste.append({
+		"id": "infos_barre_batiments",
+		"type": TypeEtape.TEXTE_SEUL,
+		"texte": "Si vous faîtes un Clic droit sur un des bâtiments, vous pouvez voir toutes les infos liées au bâtiment !",
+		#"cible_ui": _control_si_valide(game_manager.delete_btn if game_manager else null),
+		"cam_pos": Vector2(242.33, 149.0),
+		"cam_zoom": Vector2(1.0, 1.0)
+	})
+
+	liste.append({
 		"id": "innovations",
 		"type": TypeEtape.TEXTE_SEUL,
 		"texte": "Chaque élève diplômé rapporte des Points de Science ! Dès que la jauge est pleine, vous débloquez un nouveau palier d'innovation et de nouveaux bâtiments.",

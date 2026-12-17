@@ -55,8 +55,8 @@ stretch_mode = 5
 
 [node name="Fleche" type="TextureRect" parent="." unique_id=1250573439]
 offset_left = 221.0
-offset_top = 225.0
-offset_right = 348.0
+offset_top = 301.0
+offset_right = 284.0
 offset_bottom = 381.0
 texture = ExtResource("4_clteo")
 expand_mode = 1

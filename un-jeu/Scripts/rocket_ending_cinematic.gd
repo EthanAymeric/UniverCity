@@ -68,6 +68,8 @@ var _cam_prev_unhandled: bool = true
 var _cam_locked_by_us: bool = false
 var _bg_local_rect: Rect2 = Rect2(-222.0, -166.0, 1756.0, 1073.0)
 var _has_bg_rect: bool = false
+var _cam_bounds_rect: Rect2 = Rect2(-222.0, -128.0, 1630.0, 960.0)
+var _has_cam_bounds: bool = false
 
 # Géométrie de l'île et du pas de tir (coordonnées locales de game_manager)
 var _island_poly: PackedVector2Array = PackedVector2Array()
@@ -399,23 +401,34 @@ func _compute_camera_keyframes() -> void:
 		_cam_start_pos = _island_center
 		_cam_start_zoom = Vector2(0.5, 0.5)
 
-	# Calcul du zoom plan large qui cadre toute l'île sans jamais révéler hors du MapBackground
+	_resolve_camera_bounds()
+
+	# Calcul du zoom plan large qui cadre toute l'île sans dépasser les bornes caméra/Sol/MapBackground
 	var min_safe_zoom: float = 0.45
-	if _has_bg_rect and _bg_local_rect.size.x > 0.0 and _bg_local_rect.size.y > 0.0:
-		var bg_fit_x: float = vp_size.x / (parent_scale.x * _bg_local_rect.size.x)
-		var bg_fit_y: float = vp_size.y / (parent_scale.y * _bg_local_rect.size.y)
-		min_safe_zoom = maxf(0.42, maxf(bg_fit_x, bg_fit_y) * 1.03)
+	if _has_cam_bounds and _cam_bounds_rect.size.x > 0.0 and _cam_bounds_rect.size.y > 0.0:
+		var bounds_fit_x: float = vp_size.x / (parent_scale.x * _cam_bounds_rect.size.x)
+		var bounds_fit_y: float = vp_size.y / (parent_scale.y * _cam_bounds_rect.size.y)
+		min_safe_zoom = maxf(min_safe_zoom, maxf(bounds_fit_x, bounds_fit_y))
+
+	var max_safe_zoom: float = 2.5
+	if is_instance_valid(_camera):
+		if _camera.has_method("_get_effective_min_zoom"):
+			min_safe_zoom = maxf(min_safe_zoom, float(_camera.call("_get_effective_min_zoom")))
+		elif "min_zoom" in _camera:
+			min_safe_zoom = maxf(min_safe_zoom, float(_camera.get("min_zoom")))
+		if "max_zoom" in _camera:
+			max_safe_zoom = maxf(float(_camera.get("max_zoom")), min_safe_zoom)
 
 	var island_w: float = maxf(_island_rect.size.x * 1.14, 200.0)
 	var island_h: float = maxf(_island_rect.size.y * 1.18, 200.0)
 	var fit_island_x: float = vp_size.x / (parent_scale.x * island_w)
 	var fit_island_y: float = vp_size.y / (parent_scale.y * island_h)
-	var wide_z: float = clampf(minf(fit_island_x, fit_island_y), min_safe_zoom, 1.0)
+	var wide_z: float = clampf(minf(fit_island_x, fit_island_y), min_safe_zoom, minf(1.0, max_safe_zoom))
 	_cam_wide_zoom = Vector2(wide_z, wide_z)
 	_cam_wide_pos = _clamp_cam_pos(_island_center, _cam_wide_zoom, vp_size, parent_scale)
 
 	# Zoom gros plan sur la fusée
-	var focus_z: float = clampf(maxf(wide_z * 2.8, 1.38), min_safe_zoom, 1.85)
+	var focus_z: float = clampf(maxf(wide_z * 2.8, 1.38), min_safe_zoom, minf(1.85, max_safe_zoom))
 	_cam_focus_zoom = Vector2(focus_z, focus_z)
 	_cam_focus_pos = _clamp_cam_pos(_rocket_pos + Vector2(0.0, -14.0), _cam_focus_zoom, vp_size, parent_scale)
 
@@ -434,24 +447,82 @@ func _compute_camera_keyframes() -> void:
 	_rocket_flight_apex = Vector2(apex_x, apex_y)
 
 
+func _resolve_camera_bounds() -> void:
+	_has_cam_bounds = _has_bg_rect
+	if _has_bg_rect:
+		_cam_bounds_rect = _bg_local_rect
+
+	var map_rect: Rect2 = Rect2()
+	var has_map_rect: bool = false
+
+	# Bornes exactes calculées par camera.gd (issues de Sol) si exposées
+	if is_instance_valid(_camera) and "_has_map_bounds" in _camera and bool(_camera.get("_has_map_bounds")):
+		if "_map_min" in _camera and "_map_max" in _camera:
+			var m_min: Vector2 = _camera.get("_map_min") as Vector2
+			var m_max: Vector2 = _camera.get("_map_max") as Vector2
+			if m_max.x > m_min.x + 16.0 and m_max.y > m_min.y + 16.0:
+				map_rect = Rect2(m_min, m_max - m_min)
+				has_map_rect = true
+
+	# Repli direct sur le TileMapLayer Sol si la caméra ne les expose pas encore
+	if not has_map_rect and is_instance_valid(_game_manager):
+		var sol_node: Node = _game_manager.get_node_or_null("Sol")
+		if is_instance_valid(sol_node) and sol_node is TileMapLayer:
+			var sol_layer: TileMapLayer = sol_node as TileMapLayer
+			if sol_layer.tile_set != null:
+				var used: Rect2i = sol_layer.get_used_rect()
+				if used.size.x > 0 and used.size.y > 0:
+					var ts: Vector2i = sol_layer.tile_set.tile_size
+					var s_min := Vector2(used.position * ts)
+					var s_max := Vector2(used.end * ts)
+					map_rect = Rect2(s_min, s_max - s_min)
+					has_map_rect = true
+
+	if has_map_rect:
+		if _has_cam_bounds:
+			var ix0: float = maxf(_cam_bounds_rect.position.x, map_rect.position.x)
+			var iy0: float = maxf(_cam_bounds_rect.position.y, map_rect.position.y)
+			var ix1: float = minf(_cam_bounds_rect.end.x, map_rect.end.x)
+			var iy1: float = minf(_cam_bounds_rect.end.y, map_rect.end.y)
+			if ix1 > ix0 + 32.0 and iy1 > iy0 + 32.0:
+				_cam_bounds_rect = Rect2(Vector2(ix0, iy0), Vector2(ix1 - ix0, iy1 - iy0))
+			else:
+				_cam_bounds_rect = map_rect
+		else:
+			_cam_bounds_rect = map_rect
+			_has_cam_bounds = true
+
+
 func _clamp_cam_pos(
 	target_pos: Vector2,
 	cam_zoom: Vector2,
 	vp_size: Vector2,
 	parent_scale: Vector2
 ) -> Vector2:
-	if not _has_bg_rect:
+	if not _has_cam_bounds:
 		return target_pos
 	var eff_sx: float = maxf(parent_scale.x * cam_zoom.x, 0.001)
 	var eff_sy: float = maxf(parent_scale.y * cam_zoom.y, 0.001)
 	var half_vp: Vector2 = vp_size / (2.0 * Vector2(eff_sx, eff_sy))
-	var margin := Vector2(18.0, 18.0)
-	var min_x: float = _bg_local_rect.position.x + half_vp.x + margin.x
-	var max_x: float = _bg_local_rect.end.x - half_vp.x - margin.x
-	var min_y: float = _bg_local_rect.position.y + half_vp.y + margin.y
-	var max_y: float = _bg_local_rect.end.y - half_vp.y - margin.y
-	var cx: float = (_bg_local_rect.position.x + _bg_local_rect.end.x) * 0.5 if min_x > max_x else clampf(target_pos.x, min_x, max_x)
-	var cy: float = (_bg_local_rect.position.y + _bg_local_rect.end.y) * 0.5 if min_y > max_y else clampf(target_pos.y, min_y, max_y)
+	var min_x: float = _cam_bounds_rect.position.x + half_vp.x
+	var max_x: float = _cam_bounds_rect.end.x - half_vp.x
+	var min_y: float = _cam_bounds_rect.position.y + half_vp.y
+	var max_y: float = _cam_bounds_rect.end.y - half_vp.y
+
+	var cx: float
+	if min_x >= max_x:
+		cx = (_cam_bounds_rect.position.x + _cam_bounds_rect.end.x) * 0.5
+	else:
+		var eps_x: float = minf(0.5, (max_x - min_x) * 0.25)
+		cx = clampf(target_pos.x, min_x + eps_x, max_x - eps_x)
+
+	var cy: float
+	if min_y >= max_y:
+		cy = (_cam_bounds_rect.position.y + _cam_bounds_rect.end.y) * 0.5
+	else:
+		var eps_y: float = minf(0.5, (max_y - min_y) * 0.25)
+		cy = clampf(target_pos.y, min_y + eps_y, max_y - eps_y)
+
 	return Vector2(cx, cy)
 
 
@@ -545,10 +616,14 @@ func _build_fx_scene() -> void:
 	_world_fx_root.name = "RocketEndingWorldFX"
 	_world_fx_root.process_mode = Node.PROCESS_MODE_ALWAYS
 	parent_world.add_child(_world_fx_root)
+	# Placer la racine FX juste avant Buildings afin que _ground_layer (z=0) reste strictement sous les bâtiments
+	var blds_node: Node = parent_world.get_node_or_null("Buildings")
+	if is_instance_valid(blds_node) and blds_node.get_parent() == parent_world:
+		parent_world.move_child(_world_fx_root, blds_node.get_index())
 
 	_ground_layer = _GroundDevastationLayer.new()
 	_ground_layer.name = "GroundDevastationLayer"
-	_ground_layer.z_index = 2
+	_ground_layer.z_index = 0
 	_ground_layer.setup(_rocket_pos, _island_poly)
 	_world_fx_root.add_child(_ground_layer)
 

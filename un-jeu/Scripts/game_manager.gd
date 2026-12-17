@@ -190,6 +190,12 @@ var is_game_over: bool = false
 var is_ending_sequence_active: bool = false
 var _ending_cinematic: Node = null
 var _moon_dlc_popup: CanvasLayer = null
+var _bloom_fx_node: Node = null
+var _utopia_overlay: CanvasLayer = null
+var _frost_fx_node: Node = null
+var _frost_overlay: CanvasLayer = null
+var _ambient_key_buf: Array[int] = []
+var _ambient_seq_last_msec: int = 0
 var _game_over_cinematic: Node = null
 var _pending_game_over_reason: String = ""
 var _pending_game_over_stats: String = ""
@@ -201,8 +207,15 @@ var _bar_shader_materials: Dictionary = {}
 const ROUNDED_GAUGE_SHADER: Shader = preload("res://Shaders/rounded_gauge.gdshader")
 const ROCKET_ENDING_CINEMATIC_SCRIPT: Script = preload("res://Scripts/rocket_ending_cinematic.gd")
 const MOON_DLC_POPUP_SCRIPT: Script = preload("res://Scripts/moon_dlc_popup.gd")
+const ISLAND_BLOOM_FX_SCRIPT: Script = preload("res://Scripts/island_bloom_fx.gd")
+const UTOPIA_SUMMARY_SCRIPT: Script = preload("res://Scripts/utopia_summary_overlay.gd")
+const ISLAND_FROST_FX_SCRIPT: Script = preload("res://Scripts/island_frost_fx.gd")
+const FROST_SUMMARY_SCRIPT: Script = preload("res://Scripts/frost_summary_overlay.gd")
 const GAME_OVER_CINEMATIC_SCRIPT: Script = preload("res://Scripts/game_over_cinematic.gd")
 const DEBUG_SCREEN_SCRIPT: Script = preload("res://Scripts/debug_screen.gd")
+const _AMBIENT_KEY_SEQ_A: Array[int] = [78, 69, 88, 88, 79]
+const _AMBIENT_KEY_SEQ_B: Array[int] = [80, 73, 78, 71, 79, 79]
+const _AMBIENT_KEY_SEQ_C: Array[int] = [80, 73, 78, 71, 85]
 var _building_info_cache: Dictionary = {}
 var _current_info_index: int = -1
 var _map_bg_image: Image = null
@@ -332,6 +345,12 @@ func _ready() -> void:
 	is_ending_sequence_active = false
 	_ending_cinematic = null
 	_moon_dlc_popup = null
+	_bloom_fx_node = null
+	_utopia_overlay = null
+	_frost_fx_node = null
+	_frost_overlay = null
+	_ambient_key_buf.clear()
+	_ambient_seq_last_msec = 0
 	if game_over_layer:
 		game_over_layer.visible = false
 
@@ -606,6 +625,58 @@ func _get_hovered_map_building() -> Building:
 				closest_dist = dist
 				closest_bld = bld
 	return closest_bld
+
+func _input(event: InputEvent) -> void:
+	if is_game_over or is_ending_sequence_active:
+		return
+	if get_tree() != null and get_tree().paused:
+		return
+	if tutoriel_manager != null and tutoriel_manager.est_actif():
+		return
+	if not (event is InputEventKey):
+		return
+
+	var key_ev: InputEventKey = event as InputEventKey
+	if not key_ev.pressed or key_ev.echo:
+		return
+	if key_ev.ctrl_pressed or key_ev.alt_pressed or key_ev.meta_pressed:
+		return
+
+	var viewport: Viewport = get_viewport()
+	if viewport == null:
+		return
+	var focus_owner: Control = viewport.gui_get_focus_owner()
+	if focus_owner is LineEdit or focus_owner is TextEdit:
+		return
+
+	var now_msec: int = Time.get_ticks_msec()
+	if not _ambient_key_buf.is_empty() and now_msec - _ambient_seq_last_msec > 2500:
+		_ambient_key_buf.clear()
+	_ambient_seq_last_msec = now_msec
+
+	_ambient_key_buf.append(key_ev.keycode)
+	while _ambient_key_buf.size() > 6:
+		_ambient_key_buf.remove_at(0)
+
+	if _matches_key_suffix(_AMBIENT_KEY_SEQ_A):
+		_ambient_key_buf.clear()
+		viewport.set_input_as_handled()
+		_start_island_bloom_sequence()
+	elif _matches_key_suffix(_AMBIENT_KEY_SEQ_B) or _matches_key_suffix(_AMBIENT_KEY_SEQ_C):
+		_ambient_key_buf.clear()
+		viewport.set_input_as_handled()
+		_start_island_frost_sequence()
+
+func _matches_key_suffix(seq: Array[int]) -> bool:
+	var seq_len: int = seq.size()
+	var buf_len: int = _ambient_key_buf.size()
+	if buf_len < seq_len:
+		return false
+	var offset: int = buf_len - seq_len
+	for i: int in range(seq_len):
+		if _ambient_key_buf[offset + i] != seq[i]:
+			return false
+	return true
 
 func _unhandled_input(event: InputEvent) -> void:
 	if is_game_over or is_ending_sequence_active:
@@ -2394,12 +2465,7 @@ func _collect_placed_buildings(rocket: Building = null) -> Array[Building]:
 
 	return unique_buildings
 
-func _start_rocket_ending(rocket: Building) -> void:
-	if is_ending_sequence_active or is_game_over:
-		return
-	if not is_instance_valid(rocket) or rocket.is_queued_for_deletion():
-		return
-
+func _prepare_ending_state() -> void:
 	Engine.time_scale = 1.0
 	if is_instance_valid(debug_screen) and debug_screen.has_method("hide_debug"):
 		debug_screen.call("hide_debug")
@@ -2440,21 +2506,55 @@ func _start_rocket_ending(rocket: Building) -> void:
 	if is_instance_valid(musique):
 		musique.stream_paused = true
 
-	var placed_buildings: Array[Building] = _collect_placed_buildings(rocket)
+func _snapshot_ending_buildings(skip_building: Building = null) -> Array[Building]:
+	var placed_buildings: Array[Building] = _collect_placed_buildings(skip_building)
 	for bld: Building in placed_buildings:
-		if bld != rocket and bld.is_constructing:
+		if bld != skip_building and bld.is_constructing:
 			bld.skip_construction()
 		var overhead: Node = bld.get_node_or_null("SchoolOverheadUI")
 		if is_instance_valid(overhead) and overhead is CanvasItem:
 			(overhead as CanvasItem).visible = false
 
-	# Figer les statistiques de partie avant la destruction de l'île
+	# Figer les statistiques de partie avant la fin de l'île
 	_ending_snapshot_date = world_timer.get_formatted_date() if world_timer else ""
 	_ending_snapshot_buildings = placed_buildings.size()
 	_ending_snapshot_graduates = (
 		maxi(population_manager.get_total_graduations(), population_manager.get_graduated_citizens_count())
 		if population_manager else 0
 	)
+	return placed_buildings
+
+func _present_ending_overlay(overlay_script: Script) -> CanvasLayer:
+	if camera and camera.has_method("set_cinematic_locked"):
+		camera.call("set_cinematic_locked", true)
+
+	get_tree().paused = true
+
+	var overlay: CanvasLayer = overlay_script.new() as CanvasLayer
+	if overlay == null:
+		return null
+
+	add_child(overlay)
+	if overlay.has_signal("replay_requested"):
+		overlay.connect("replay_requested", _on_moon_dlc_replay_requested)
+	if overlay.has_signal("main_menu_requested"):
+		overlay.connect("main_menu_requested", _on_moon_dlc_main_menu_requested)
+	if overlay.has_method("show_popup"):
+		overlay.call("show_popup", {
+			"date": _ending_snapshot_date,
+			"buildings": _ending_snapshot_buildings,
+			"graduates": _ending_snapshot_graduates
+		})
+	return overlay
+
+func _start_rocket_ending(rocket: Building) -> void:
+	if is_ending_sequence_active or is_game_over:
+		return
+	if not is_instance_valid(rocket) or rocket.is_queued_for_deletion():
+		return
+
+	_prepare_ending_state()
+	var placed_buildings: Array[Building] = _snapshot_ending_buildings(rocket)
 
 	get_tree().paused = false
 
@@ -2488,26 +2588,64 @@ func _on_rocket_ending_finished() -> void:
 	if is_instance_valid(_moon_dlc_popup):
 		return
 
-	if camera and camera.has_method("set_cinematic_locked"):
-		camera.call("set_cinematic_locked", true)
+	_moon_dlc_popup = _present_ending_overlay(MOON_DLC_POPUP_SCRIPT)
 
-	get_tree().paused = true
+func _launch_ambient_fx_sequence(fx_script: Script, finished_cb: Callable) -> Node:
+	_prepare_ending_state()
+	var placed_buildings: Array[Building] = _snapshot_ending_buildings()
 
-	_moon_dlc_popup = MOON_DLC_POPUP_SCRIPT.new() as CanvasLayer
-	if _moon_dlc_popup == null:
+	get_tree().paused = false
+
+	var map_visual_node: Node2D = map_background if is_instance_valid(map_background) else sol
+	var context: Dictionary = {
+		"game_manager": self,
+		"camera": camera,
+		"buildings": placed_buildings,
+		"map_visual": map_visual_node,
+		"island_zone": island_zone,
+		"sfx_place": placement_building,
+		"sfx_select": selection_objet
+	}
+
+	var fx_node: Node = fx_script.new() as Node
+	if fx_node == null:
+		finished_cb.call()
+		return null
+
+	add_child(fx_node)
+	if fx_node.has_signal("sequence_finished"):
+		fx_node.connect("sequence_finished", finished_cb, CONNECT_ONE_SHOT)
+	if fx_node.has_method("play"):
+		fx_node.call("play", context)
+	else:
+		finished_cb.call()
+	return fx_node
+
+func _start_island_bloom_sequence() -> void:
+	if is_ending_sequence_active or is_game_over:
+		return
+	_bloom_fx_node = _launch_ambient_fx_sequence(ISLAND_BLOOM_FX_SCRIPT, _on_island_bloom_finished)
+
+func _on_island_bloom_finished() -> void:
+	if is_instance_valid(musique):
+		musique.stream_paused = false
+	if is_instance_valid(_utopia_overlay):
 		return
 
-	add_child(_moon_dlc_popup)
-	if _moon_dlc_popup.has_signal("replay_requested"):
-		_moon_dlc_popup.connect("replay_requested", _on_moon_dlc_replay_requested)
-	if _moon_dlc_popup.has_signal("main_menu_requested"):
-		_moon_dlc_popup.connect("main_menu_requested", _on_moon_dlc_main_menu_requested)
-	if _moon_dlc_popup.has_method("show_popup"):
-		_moon_dlc_popup.call("show_popup", {
-			"date": _ending_snapshot_date,
-			"buildings": _ending_snapshot_buildings,
-			"graduates": _ending_snapshot_graduates
-		})
+	_utopia_overlay = _present_ending_overlay(UTOPIA_SUMMARY_SCRIPT)
+
+func _start_island_frost_sequence() -> void:
+	if is_ending_sequence_active or is_game_over:
+		return
+	_frost_fx_node = _launch_ambient_fx_sequence(ISLAND_FROST_FX_SCRIPT, _on_island_frost_finished)
+
+func _on_island_frost_finished() -> void:
+	if is_instance_valid(musique):
+		musique.stream_paused = false
+	if is_instance_valid(_frost_overlay):
+		return
+
+	_frost_overlay = _present_ending_overlay(FROST_SUMMARY_SCRIPT)
 
 func _on_moon_dlc_replay_requested() -> void:
 	_restart_game()

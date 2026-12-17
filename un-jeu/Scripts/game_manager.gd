@@ -190,6 +190,14 @@ var is_game_over: bool = false
 var is_ending_sequence_active: bool = false
 var _ending_cinematic: Node = null
 var _moon_dlc_popup: CanvasLayer = null
+var _bloom_fx_node: Node = null
+var _utopia_overlay: CanvasLayer = null
+var _frost_fx_node: Node = null
+var _frost_overlay: CanvasLayer = null
+var _crimson_fx_node: Node = null
+var _crimson_overlay: CanvasLayer = null
+var _ambient_key_buf: Array[int] = []
+var _ambient_seq_last_msec: int = 0
 var _game_over_cinematic: Node = null
 var _pending_game_over_reason: String = ""
 var _pending_game_over_stats: String = ""
@@ -201,11 +209,32 @@ var _bar_shader_materials: Dictionary = {}
 const ROUNDED_GAUGE_SHADER: Shader = preload("res://Shaders/rounded_gauge.gdshader")
 const ROCKET_ENDING_CINEMATIC_SCRIPT: Script = preload("res://Scripts/rocket_ending_cinematic.gd")
 const MOON_DLC_POPUP_SCRIPT: Script = preload("res://Scripts/moon_dlc_popup.gd")
+const ISLAND_BLOOM_FX_SCRIPT: Script = preload("res://Scripts/island_bloom_fx.gd")
+const UTOPIA_SUMMARY_SCRIPT: Script = preload("res://Scripts/utopia_summary_overlay.gd")
+const ISLAND_FROST_FX_SCRIPT: Script = preload("res://Scripts/island_frost_fx.gd")
+const FROST_SUMMARY_SCRIPT: Script = preload("res://Scripts/frost_summary_overlay.gd")
+const ISLAND_CRIMSON_FX_SCRIPT: Script = preload("res://Scripts/island_crimson_fx.gd")
+const CRIMSON_SUMMARY_SCRIPT: Script = preload("res://Scripts/crimson_summary_overlay.gd")
 const GAME_OVER_CINEMATIC_SCRIPT: Script = preload("res://Scripts/game_over_cinematic.gd")
+const DEBUG_SCREEN_SCRIPT: Script = preload("res://Scripts/debug_screen.gd")
+const _AMBIENT_KEY_SEQ_A: Array[int] = [78, 69, 88, 88, 79]
+const _AMBIENT_KEY_SEQ_B: Array[int] = [80, 73, 78, 71, 79, 79]
+const _AMBIENT_KEY_SEQ_C: Array[int] = [80, 73, 78, 71, 85]
+const _AMBIENT_KEY_SEQ_D: Array[int] = [69, 86, 65]
 var _building_info_cache: Dictionary = {}
 var _current_info_index: int = -1
 var _map_bg_image: Image = null
 var _map_bg_texture: ImageTexture = null
+var _locked_innovation_textures: Array[Texture2D] = []
+
+## Écran et options de debug (F3 / Ctrl+Maj+D)
+var debug_screen: CanvasLayer = null
+var debug_free_build: bool = false
+var debug_instant_build: bool = false
+var debug_skip_tier_popups: bool = false
+var debug_freeze_resources: bool = false
+
+const COLOR_ICON_LOCKED := Color(0.23, 0.23, 0.23, 1.0)
 
 const MAIN_MENU_SCENE_PATH := "res://Scenes/main_menu.tscn"
 const COLOR_AGRI_NORMAL := Color(0.91, 0.47, 0.31, 1.0)
@@ -315,13 +344,26 @@ var indices_niveaux_debloques: Array[int] = []
 var index_niveau_actuel: int = 0
 
 func _ready() -> void:
+	Engine.time_scale = 1.0
 	get_tree().paused = false
 	is_game_over = false
 	is_ending_sequence_active = false
 	_ending_cinematic = null
 	_moon_dlc_popup = null
+	_bloom_fx_node = null
+	_utopia_overlay = null
+	_frost_fx_node = null
+	_frost_overlay = null
+	_crimson_fx_node = null
+	_crimson_overlay = null
+	_ambient_key_buf.clear()
+	_ambient_seq_last_msec = 0
 	if game_over_layer:
 		game_over_layer.visible = false
+
+	_locked_innovation_textures.clear()
+	for pic: TextureRect in pics_innovations:
+		_locked_innovation_textures.append(pic.texture if is_instance_valid(pic) else null)
 
 	preview_sprite.visible = false
 	preview_sprite.z_index = 25
@@ -450,10 +492,17 @@ func _ready() -> void:
 	if bouton_info and tutoriel_manager and not bouton_info.pressed.is_connected(tutoriel_manager.demarrer_tutoriel):
 		bouton_info.pressed.connect(tutoriel_manager.demarrer_tutoriel)
 
+	# Écran de debug (ouvert/fermé via F3 ou Ctrl+Maj+D)
+	debug_screen = DEBUG_SCREEN_SCRIPT.new() as CanvasLayer
+	if debug_screen:
+		debug_screen.call("setup", self)
+		add_child(debug_screen)
+
 func _process(delta: float) -> void:
 	if resource_manager:
 		resource_manager.is_paused_external = (
 			is_ending_sequence_active
+			or debug_freeze_resources
 			or (tutoriel_manager != null and tutoriel_manager.est_actif())
 		)
 
@@ -471,12 +520,6 @@ func _process(delta: float) -> void:
 	else:
 		_process_building_hover(delta)
 
-	## DEBUG : Ajouter/Perdre des ressources
-	a_add_money()
-	z_lose_money()
-	s_add_science()
-	d_lose_science()
-	
 	if fenetre_home:
 		fenetre_home.process_mode = Node.PROCESS_MODE_ALWAYS
 
@@ -590,6 +633,62 @@ func _get_hovered_map_building() -> Building:
 				closest_bld = bld
 	return closest_bld
 
+func _input(event: InputEvent) -> void:
+	if is_game_over or is_ending_sequence_active:
+		return
+	if get_tree() != null and get_tree().paused:
+		return
+	if tutoriel_manager != null and tutoriel_manager.est_actif():
+		return
+	if not (event is InputEventKey):
+		return
+
+	var key_ev: InputEventKey = event as InputEventKey
+	if not key_ev.pressed or key_ev.echo:
+		return
+	if key_ev.ctrl_pressed or key_ev.alt_pressed or key_ev.meta_pressed:
+		return
+
+	var viewport: Viewport = get_viewport()
+	if viewport == null:
+		return
+	var focus_owner: Control = viewport.gui_get_focus_owner()
+	if focus_owner is LineEdit or focus_owner is TextEdit:
+		return
+
+	var now_msec: int = Time.get_ticks_msec()
+	if not _ambient_key_buf.is_empty() and now_msec - _ambient_seq_last_msec > 2500:
+		_ambient_key_buf.clear()
+	_ambient_seq_last_msec = now_msec
+
+	_ambient_key_buf.append(key_ev.keycode)
+	while _ambient_key_buf.size() > 6:
+		_ambient_key_buf.remove_at(0)
+
+	if _matches_key_suffix(_AMBIENT_KEY_SEQ_A):
+		_ambient_key_buf.clear()
+		viewport.set_input_as_handled()
+		_start_island_bloom_sequence()
+	elif _matches_key_suffix(_AMBIENT_KEY_SEQ_B) or _matches_key_suffix(_AMBIENT_KEY_SEQ_C):
+		_ambient_key_buf.clear()
+		viewport.set_input_as_handled()
+		_start_island_frost_sequence()
+	elif _matches_key_suffix(_AMBIENT_KEY_SEQ_D):
+		_ambient_key_buf.clear()
+		viewport.set_input_as_handled()
+		_start_island_crimson_sequence()
+
+func _matches_key_suffix(seq: Array[int]) -> bool:
+	var seq_len: int = seq.size()
+	var buf_len: int = _ambient_key_buf.size()
+	if buf_len < seq_len:
+		return false
+	var offset: int = buf_len - seq_len
+	for i: int in range(seq_len):
+		if _ambient_key_buf[offset + i] != seq[i]:
+			return false
+	return true
+
 func _unhandled_input(event: InputEvent) -> void:
 	if is_game_over or is_ending_sequence_active:
 		return
@@ -619,7 +718,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			cancel_deletion()
 
 func can_place(top_left: Vector2i, footprint: Vector2i) -> bool:
-	if score_money < current_building_cost:
+	if not debug_free_build and score_money < current_building_cost:
 		return false
 
 	for x in range(footprint.x):
@@ -930,7 +1029,8 @@ func place_building(top_left: Vector2i, footprint: Vector2i) -> void:
 
 	var placed_scene: PackedScene = current_scene_to_place
 
-	lose_money(current_building_cost)
+	if not debug_free_build:
+		lose_money(current_building_cost)
 	_setup_rounded_bars()
 	show_money()
 
@@ -956,6 +1056,8 @@ func place_building(top_left: Vector2i, footprint: Vector2i) -> void:
 	var is_rocket: bool = _is_rocket_building(placed_scene, building)
 
 	building.setup(cells)
+	if debug_instant_build and building.is_constructing:
+		building.skip_construction()
 	if building.is_school() and not building.school_relaunch_requested.is_connected(_on_school_relaunch_requested):
 		building.school_relaunch_requested.connect(_on_school_relaunch_requested)
 	if population_manager:
@@ -1147,7 +1249,10 @@ func add_science(score: int) -> void:
 		score_science = max_science
 
 	if not derniers_debloques.is_empty():
-		ouvrir_fenetre_palier(derniers_debloques)
+		if debug_skip_tier_popups:
+			update_employment_gauges()
+		else:
+			ouvrir_fenetre_palier(derniers_debloques)
 
 	actualiser_fleches_innovations()
 
@@ -1604,28 +1709,219 @@ func _on_slider_sfx_value_changed(value: float) -> void:
 	for bus_name in ["Regular_SFX", "Loud_SFX"]:
 		_appliquer_volume_bus(bus_name, value)
 
-## DEBUG TOOLS
-func a_add_money() -> void:
-	if Input.is_key_pressed(KEY_A):
-		add_money(200)
-		_setup_rounded_bars()
+## DEBUG API (utilisée par l'écran de debug F3)
+func debug_add_money(delta: int) -> void:
+	if delta >= 0:
+		add_money(delta)
+	else:
+		lose_money(-delta)
+	_setup_rounded_bars()
 	show_money()
 
-func z_lose_money() -> void:
-	if Input.is_key_pressed(KEY_Z):
-		lose_money(200)
-		_setup_rounded_bars()
+func debug_set_money(amount: int) -> void:
+	score_money = maxi(amount, 0)
+	_setup_rounded_bars()
 	show_money()
 
-func s_add_science() -> void:
-	if Input.is_key_pressed(KEY_S):
-		add_science(1)
-		show_science()
+func debug_add_science(delta: int) -> void:
+	if delta > 0:
+		add_science(delta)
+	elif delta < 0:
+		lose_science(-delta)
+		actualiser_fleches_innovations()
+	show_science()
 
-func d_lose_science() -> void:
-	if Input.is_key_pressed(KEY_D):
-		lose_science(1)
+func debug_next_tier() -> void:
+	if palier_science >= PALIER_MAX:
+		score_science = max_science
 		show_science()
+		actualiser_fleches_innovations()
+		return
+	var needed: int = maxi(max_science - score_science, 1)
+	add_science(needed)
+	show_science()
+
+func debug_set_tier(target_tier: int, trigger_popup: bool = false) -> void:
+	var clamped: int = clampi(target_tier, 0, PALIER_MAX)
+	var old_tier: int = palier_science
+	palier_science = clamped
+	max_science = _get_max_science_for_tier(palier_science)
+	score_science = 0
+
+	if palier_science < 3 and resource_manager and resource_manager.pill_era_active:
+		resource_manager.reset_resources(false)
+		if panel_food_pill:
+			panel_food_pill.visible = false
+	elif palier_science >= 3 and resource_manager:
+		if not resource_manager.pill_era_active:
+			resource_manager.activate_pill_era()
+		if panel_food_pill:
+			panel_food_pill.visible = true
+
+	var has_tech: bool = population_manager != null and population_manager.get_count_by_education(Citizen.EducationLevel.TECHNICIEN) > 0
+	var has_inge: bool = population_manager != null and population_manager.get_count_by_education(Citizen.EducationLevel.INGENIEUR) > 0
+	if palier_science < 2 and not has_tech:
+		_verrouiller_tech()
+	if palier_science < 4 and not has_inge:
+		_verrouiller_inge()
+
+	update_building_unlocks()
+	update_employment_gauges()
+	actualiser_images_innovations()
+	actualiser_bouton_innovations()
+	actualiser_fleches_innovations()
+	show_science()
+	_update_resources_hud()
+
+	if trigger_popup and palier_science > old_tier and not debug_skip_tier_popups:
+		var unlocked_indices: Array[int] = _get_batiments_du_palier(palier_science)
+		if not unlocked_indices.is_empty():
+			ouvrir_fenetre_palier(unlocked_indices)
+
+func debug_finish_all_constructions() -> int:
+	var finished: int = 0
+	for bld: Building in _collect_placed_buildings():
+		if is_instance_valid(bld) and bld.is_constructing:
+			bld.skip_construction()
+			finished += 1
+	return finished
+
+func debug_clear_all_buildings() -> int:
+	var placed: Array[Building] = _collect_placed_buildings()
+	var count: int = 0
+	for bld: Building in placed:
+		if is_instance_valid(bld) and not bld.is_queued_for_deletion():
+			delete_building(bld)
+			count += 1
+	return count
+
+func debug_get_income_per_second() -> int:
+	var income: int = 0
+	for bld: Building in _collect_placed_buildings():
+		if is_instance_valid(bld) and bld.is_production():
+			var workers: int = bld.get_assigned_count()
+			if workers > 0:
+				income += bld.money_production * workers
+	return income
+
+func debug_get_building_counts() -> Dictionary:
+	var placed: Array[Building] = _collect_placed_buildings()
+	var prod_count: int = 0
+	var school_count: int = 0
+	var constructing_count: int = 0
+	var active_school_count: int = 0
+	for bld: Building in placed:
+		if not is_instance_valid(bld):
+			continue
+		if bld.is_school():
+			school_count += 1
+			if bld.is_cycle_active:
+				active_school_count += 1
+		else:
+			prod_count += 1
+		if bld.is_constructing:
+			constructing_count += 1
+	return {
+		"total": placed.size(),
+		"production": prod_count,
+		"schools": school_count,
+		"constructing": constructing_count,
+		"active_schools": active_school_count
+	}
+
+func debug_trigger_game_over(resource_type: int) -> void:
+	if is_game_over or is_ending_sequence_active:
+		return
+	var reason: String = "Pénurie critique !"
+	if resource_type == Building.ProducedResourceType.AGRICULTURAL:
+		reason = "Pénurie de Produits Agricoles !\nVos réserves alimentaires sont restées vides trop longtemps."
+	elif resource_type == Building.ProducedResourceType.PILL:
+		reason = "Pénurie alimentaire critique !\nVos réserves de produits agricoles et de pilules sont restées vides trop longtemps."
+	_on_game_over_triggered(resource_type, reason)
+
+func debug_trigger_rocket_ending() -> void:
+	if is_game_over or is_ending_sequence_active:
+		return
+	var rocket: Building = null
+	for bld: Building in _collect_placed_buildings():
+		if _is_rocket_building(null, bld):
+			rocket = bld
+			break
+	if not is_instance_valid(rocket) and fusee_scene != null and is_instance_valid(buildings_container):
+		rocket = fusee_scene.instantiate() as Building
+		if rocket:
+			buildings_container.add_child(rocket)
+			var spawn_pos: Vector2 = Vector2(656.0, 320.0)
+			if is_instance_valid(island_zone) and island_zone.polygon.size() >= 3:
+				var centroid: Vector2 = Vector2.ZERO
+				for p: Vector2 in island_zone.polygon:
+					centroid += island_zone.global_transform * p
+				centroid /= float(island_zone.polygon.size())
+				spawn_pos = buildings_container.to_local(centroid)
+			rocket.position = spawn_pos
+	if is_instance_valid(rocket):
+		_start_rocket_ending(rocket)
+
+func debug_open_moon_dlc_popup() -> void:
+	if is_ending_sequence_active or is_game_over:
+		return
+	is_ending_sequence_active = true
+	is_placing = false
+	current_scene_to_place = null
+	if preview_sprite:
+		preview_sprite.visible = false
+	cancel_deletion()
+	cacher_info()
+	if building_hover_popup:
+		building_hover_popup.hide_popup()
+	if tutoriel_manager and tutoriel_manager.est_actif():
+		tutoriel_manager.arreter_tutoriel()
+	for w: Node in [fenetre_home, fenetre_param, fenetre_credit, fenetre_exit, fenetre_restart, popup_niveau, popup]:
+		if is_instance_valid(w) and w.has_method("hide"):
+			w.hide()
+	if game_over_layer:
+		game_over_layer.visible = false
+	if canvas_layer:
+		canvas_layer.visible = false
+	if world_timer:
+		world_timer.paused = true
+		world_timer.stop()
+	if resource_manager:
+		resource_manager.is_paused_external = true
+		resource_manager.set_process(false)
+	if population_manager:
+		population_manager.set_process(false)
+
+	var placed_buildings: Array[Building] = _collect_placed_buildings()
+	_ending_snapshot_date = world_timer.get_formatted_date() if world_timer else ""
+	_ending_snapshot_buildings = placed_buildings.size()
+	_ending_snapshot_graduates = (
+		maxi(population_manager.get_total_graduations(), population_manager.get_graduated_citizens_count())
+		if population_manager else 0
+	)
+	_on_rocket_ending_finished()
+
+func _verrouiller_tech() -> void:
+	tech_unlocked = false
+	if cadenas_tech:
+		cadenas_tech.visible = (panneau_gauche == null or panneau_gauche.visible)
+	if pic_tech:
+		pic_tech.modulate = COLOR_ICON_LOCKED
+	if lbl_tech_chomage:
+		lbl_tech_chomage.visible = false
+	if lbl_tech_poste:
+		lbl_tech_poste.visible = false
+
+func _verrouiller_inge() -> void:
+	inge_unlocked = false
+	if cadenas_inge:
+		cadenas_inge.visible = (panneau_gauche == null or panneau_gauche.visible)
+	if pic_inge:
+		pic_inge.modulate = COLOR_ICON_LOCKED
+	if lbl_inge_chomage:
+		lbl_inge_chomage.visible = false
+	if lbl_inge_poste:
+		lbl_inge_poste.visible = false
 
 func deverouiller_tech() -> void:
 	tech_unlocked = true
@@ -1782,6 +2078,8 @@ func actualiser_images_innovations() -> void:
 		var index_innovation := i + 1
 		if index_innovation <= palier_science and index_innovation < images_innovations.size():
 			pics_innovations[i].texture = images_innovations[index_innovation]
+		elif i < _locked_innovation_textures.size() and _locked_innovation_textures[i] != null:
+			pics_innovations[i].texture = _locked_innovation_textures[i]
 
 func afficher_deblocage(determinant: String, nom_source: String, action: String, nom_ressource: String) -> void:
 	lbl_new_ressource.text = "[center]%s[b][color=#ffe066]%s[/color][/b] %s\n[b][color=#ffe066]%s[/color][/b] ![/center]" % [
@@ -2009,6 +2307,9 @@ func _set_bar_fill_color(bar: ProgressBar, fill_color: Color) -> void:
 func _on_game_over_triggered(_resource_type: int, reason: String) -> void:
 	if is_game_over or is_ending_sequence_active:
 		return
+	Engine.time_scale = 1.0
+	if is_instance_valid(debug_screen) and debug_screen.has_method("hide_debug"):
+		debug_screen.call("hide_debug")
 	is_game_over = true
 
 	is_placing = false
@@ -2111,12 +2412,14 @@ func _on_main_menu_game_over_pressed() -> void:
 	_go_to_main_menu()
 
 func _go_to_main_menu() -> void:
+	Engine.time_scale = 1.0
 	get_tree().paused = false
 	var err: Error = get_tree().change_scene_to_file(MAIN_MENU_SCENE_PATH)
 	if err != OK:
 		push_error("Impossible de charger le menu principal : %s (erreur %d)" % [MAIN_MENU_SCENE_PATH, err])
 
 func _restart_game() -> void:
+	Engine.time_scale = 1.0
 	get_tree().paused = false
 	var err: Error = get_tree().reload_current_scene()
 	if err != OK:
@@ -2177,12 +2480,10 @@ func _collect_placed_buildings(rocket: Building = null) -> Array[Building]:
 
 	return unique_buildings
 
-func _start_rocket_ending(rocket: Building) -> void:
-	if is_ending_sequence_active or is_game_over:
-		return
-	if not is_instance_valid(rocket) or rocket.is_queued_for_deletion():
-		return
-
+func _prepare_ending_state() -> void:
+	Engine.time_scale = 1.0
+	if is_instance_valid(debug_screen) and debug_screen.has_method("hide_debug"):
+		debug_screen.call("hide_debug")
 	is_ending_sequence_active = true
 
 	# Annuler toute action/UI en cours pour dégager complètement la vue de l'île
@@ -2220,21 +2521,55 @@ func _start_rocket_ending(rocket: Building) -> void:
 	if is_instance_valid(musique):
 		musique.stream_paused = true
 
-	var placed_buildings: Array[Building] = _collect_placed_buildings(rocket)
+func _snapshot_ending_buildings(skip_building: Building = null) -> Array[Building]:
+	var placed_buildings: Array[Building] = _collect_placed_buildings(skip_building)
 	for bld: Building in placed_buildings:
-		if bld != rocket and bld.is_constructing:
+		if bld != skip_building and bld.is_constructing:
 			bld.skip_construction()
 		var overhead: Node = bld.get_node_or_null("SchoolOverheadUI")
 		if is_instance_valid(overhead) and overhead is CanvasItem:
 			(overhead as CanvasItem).visible = false
 
-	# Figer les statistiques de partie avant la destruction de l'île
+	# Figer les statistiques de partie avant la fin de l'île
 	_ending_snapshot_date = world_timer.get_formatted_date() if world_timer else ""
 	_ending_snapshot_buildings = placed_buildings.size()
 	_ending_snapshot_graduates = (
 		maxi(population_manager.get_total_graduations(), population_manager.get_graduated_citizens_count())
 		if population_manager else 0
 	)
+	return placed_buildings
+
+func _present_ending_overlay(overlay_script: Script) -> CanvasLayer:
+	if camera and camera.has_method("set_cinematic_locked"):
+		camera.call("set_cinematic_locked", true)
+
+	get_tree().paused = true
+
+	var overlay: CanvasLayer = overlay_script.new() as CanvasLayer
+	if overlay == null:
+		return null
+
+	add_child(overlay)
+	if overlay.has_signal("replay_requested"):
+		overlay.connect("replay_requested", _on_moon_dlc_replay_requested)
+	if overlay.has_signal("main_menu_requested"):
+		overlay.connect("main_menu_requested", _on_moon_dlc_main_menu_requested)
+	if overlay.has_method("show_popup"):
+		overlay.call("show_popup", {
+			"date": _ending_snapshot_date,
+			"buildings": _ending_snapshot_buildings,
+			"graduates": _ending_snapshot_graduates
+		})
+	return overlay
+
+func _start_rocket_ending(rocket: Building) -> void:
+	if is_ending_sequence_active or is_game_over:
+		return
+	if not is_instance_valid(rocket) or rocket.is_queued_for_deletion():
+		return
+
+	_prepare_ending_state()
+	var placed_buildings: Array[Building] = _snapshot_ending_buildings(rocket)
 
 	get_tree().paused = false
 
@@ -2268,26 +2603,77 @@ func _on_rocket_ending_finished() -> void:
 	if is_instance_valid(_moon_dlc_popup):
 		return
 
-	if camera and camera.has_method("set_cinematic_locked"):
-		camera.call("set_cinematic_locked", true)
+	_moon_dlc_popup = _present_ending_overlay(MOON_DLC_POPUP_SCRIPT)
 
-	get_tree().paused = true
+func _launch_ambient_fx_sequence(fx_script: Script, finished_cb: Callable) -> Node:
+	_prepare_ending_state()
+	var placed_buildings: Array[Building] = _snapshot_ending_buildings()
 
-	_moon_dlc_popup = MOON_DLC_POPUP_SCRIPT.new() as CanvasLayer
-	if _moon_dlc_popup == null:
+	get_tree().paused = false
+
+	var map_visual_node: Node2D = map_background if is_instance_valid(map_background) else sol
+	var context: Dictionary = {
+		"game_manager": self,
+		"camera": camera,
+		"buildings": placed_buildings,
+		"map_visual": map_visual_node,
+		"island_zone": island_zone,
+		"sfx_place": placement_building,
+		"sfx_select": selection_objet
+	}
+
+	var fx_node: Node = fx_script.new() as Node
+	if fx_node == null:
+		finished_cb.call()
+		return null
+
+	add_child(fx_node)
+	if fx_node.has_signal("sequence_finished"):
+		fx_node.connect("sequence_finished", finished_cb, CONNECT_ONE_SHOT)
+	if fx_node.has_method("play"):
+		fx_node.call("play", context)
+	else:
+		finished_cb.call()
+	return fx_node
+
+func _start_island_bloom_sequence() -> void:
+	if is_ending_sequence_active or is_game_over:
+		return
+	_bloom_fx_node = _launch_ambient_fx_sequence(ISLAND_BLOOM_FX_SCRIPT, _on_island_bloom_finished)
+
+func _on_island_bloom_finished() -> void:
+	if is_instance_valid(musique):
+		musique.stream_paused = false
+	if is_instance_valid(_utopia_overlay):
 		return
 
-	add_child(_moon_dlc_popup)
-	if _moon_dlc_popup.has_signal("replay_requested"):
-		_moon_dlc_popup.connect("replay_requested", _on_moon_dlc_replay_requested)
-	if _moon_dlc_popup.has_signal("main_menu_requested"):
-		_moon_dlc_popup.connect("main_menu_requested", _on_moon_dlc_main_menu_requested)
-	if _moon_dlc_popup.has_method("show_popup"):
-		_moon_dlc_popup.call("show_popup", {
-			"date": _ending_snapshot_date,
-			"buildings": _ending_snapshot_buildings,
-			"graduates": _ending_snapshot_graduates
-		})
+	_utopia_overlay = _present_ending_overlay(UTOPIA_SUMMARY_SCRIPT)
+
+func _start_island_frost_sequence() -> void:
+	if is_ending_sequence_active or is_game_over:
+		return
+	_frost_fx_node = _launch_ambient_fx_sequence(ISLAND_FROST_FX_SCRIPT, _on_island_frost_finished)
+
+func _on_island_frost_finished() -> void:
+	if is_instance_valid(musique):
+		musique.stream_paused = false
+	if is_instance_valid(_frost_overlay):
+		return
+
+	_frost_overlay = _present_ending_overlay(FROST_SUMMARY_SCRIPT)
+
+func _start_island_crimson_sequence() -> void:
+	if is_ending_sequence_active or is_game_over:
+		return
+	_crimson_fx_node = _launch_ambient_fx_sequence(ISLAND_CRIMSON_FX_SCRIPT, _on_island_crimson_finished)
+
+func _on_island_crimson_finished() -> void:
+	if is_instance_valid(musique):
+		musique.stream_paused = false
+	if is_instance_valid(_crimson_overlay):
+		return
+
+	_crimson_overlay = _present_ending_overlay(CRIMSON_SUMMARY_SCRIPT)
 
 func _on_moon_dlc_replay_requested() -> void:
 	_restart_game()

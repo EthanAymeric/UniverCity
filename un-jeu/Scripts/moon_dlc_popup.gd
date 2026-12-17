@@ -234,7 +234,7 @@ func _build_ui() -> void:
 
 	var vbox := VBoxContainer.new()
 	vbox.name = "CardVBox"
-	vbox.add_theme_constant_override("separation", 9)
+	vbox.add_theme_constant_override("separation", 8)
 	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
 	_card.add_child(vbox)
 
@@ -289,6 +289,16 @@ func _build_ui() -> void:
 	vbox.add_child(_build_fake_buy_section())
 
 	# 7. Boutons d'action fonctionnels (Rejouer / Menu principal)
+	var hint_label := Label.new()
+	hint_label.name = "OtherEndingsHintLabel"
+	hint_label.text = "Psst... d'autres fins sont possibles..."
+	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint_label.add_theme_font_override("font", _font_body)
+	hint_label.add_theme_font_size_override("font_size", 12)
+	hint_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.64, 0.84))
+	vbox.add_child(hint_label)
+
 	vbox.add_child(_build_action_buttons_row())
 
 	# Calque de confettis par-dessus la carte (pour le gag)

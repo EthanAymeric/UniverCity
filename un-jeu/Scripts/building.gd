@@ -23,6 +23,7 @@ enum ProducedResourceType {
 @export var building_cost: int = 100
 @export var science_production: int = 10
 @export var money_production: int = 10
+@export var construction_duration: float = 1.6
 
 
 @export_group("Population & Qualification")
@@ -39,6 +40,8 @@ enum ProducedResourceType {
 @export var base_resource_production: float = 0.0
 @export var worker_resource_production: float = 0.0
 
+const CONSTRUCTION_FX_SCRIPT := preload("res://Scripts/construction_fx.gd")
+
 @onready var sprite: Sprite2D = get_node_or_null("Sprite2D") as Sprite2D
 @onready var chantier_anim: AnimatedSprite2D = get_node_or_null("ChantierAnim") as AnimatedSprite2D
 
@@ -46,6 +49,11 @@ enum ProducedResourceType {
 var occupied_cells: Array[Vector2i] = []
 var is_constructing: bool = false
 var _final_scale: Vector2 = Vector2.ONE
+var _final_pos: Vector2 = Vector2.ZERO
+var _final_rect: Rect2 = Rect2()
+var _construction_tween: Tween = null
+var _fx_back: Node2D = null
+var _fx_front: Node2D = null
 
 ## Habitants actuellement attribués à ce bâtiment (étudiant en cours ou travailleurs)
 var assigned_citizens: Array[Citizen] = []
@@ -181,8 +189,10 @@ func refresh_school_ui() -> void:
 func get_local_hit_rect() -> Rect2:
 	if sprite and sprite.texture:
 		var tex_size: Vector2 = sprite.region_rect.size if sprite.region_enabled else sprite.texture.get_size()
-		var scaled_size: Vector2 = Vector2(absf(tex_size.x * sprite.scale.x), absf(tex_size.y * sprite.scale.y))
-		return Rect2(sprite.position - scaled_size * 0.5, scaled_size)
+		var ref_scale: Vector2 = _final_scale if is_constructing else sprite.scale
+		var ref_pos: Vector2 = _final_pos if is_constructing else sprite.position
+		var scaled_size: Vector2 = Vector2(absf(tex_size.x * ref_scale.x), absf(tex_size.y * ref_scale.y))
+		return Rect2(ref_pos - scaled_size * 0.5, scaled_size)
 	var tile_size: Vector2 = Vector2(footprint) * 32.0
 	return Rect2(-tile_size * 0.5, tile_size)
 
@@ -312,30 +322,95 @@ func _on_overhead_relaunch_pressed() -> void:
 	school_relaunch_requested.emit(self)
 
 func _play_construction_animation() -> void:
-	if not sprite or not chantier_anim or not chantier_anim.sprite_frames:
+	if not sprite:
 		return
-	if not chantier_anim.sprite_frames.has_animation(&"construction"):
-		return
+	if is_instance_valid(chantier_anim):
+		chantier_anim.visible = false
+
+	if _construction_tween != null and _construction_tween.is_valid():
+		_construction_tween.kill()
+	if is_instance_valid(_fx_back):
+		_fx_back.queue_free()
+	if is_instance_valid(_fx_front):
+		_fx_front.queue_free()
 
 	is_constructing = true
+	if is_instance_valid(_overhead_root):
+		_overhead_root.visible = false
 	_final_scale = sprite.scale
-	sprite.visible = false
+	_final_pos = sprite.position
+	_final_rect = get_local_hit_rect()
 
-	chantier_anim.scale = Vector2(footprint)
-	chantier_anim.visible = true
-	chantier_anim.frame = 0
-	if not chantier_anim.animation_finished.is_connected(_on_construction_finished):
-		chantier_anim.animation_finished.connect(_on_construction_finished, CONNECT_ONE_SHOT)
-	chantier_anim.play(&"construction")
+	var dur: float = maxf(construction_duration, 0.2)
+
+	_fx_back = CONSTRUCTION_FX_SCRIPT.new() as Node2D
+	_fx_back.name = "ConstructionFxBack"
+	add_child(_fx_back)
+	move_child(_fx_back, sprite.get_index())
+	_fx_back.call("configure", _final_rect, dur, 0)
+
+	_fx_front = CONSTRUCTION_FX_SCRIPT.new() as Node2D
+	_fx_front.name = "ConstructionFxFront"
+	add_child(_fx_front)
+	_fx_front.call("configure", _final_rect, dur, 1)
+
+	sprite.visible = true
+	sprite.modulate.a = 0.0
+	_apply_rise(0.02)
+
+	var rise_dur: float = 0.55 * dur
+	var fade_dur: float = 0.15 * dur
+	var pre_pop_wait: float = maxf(0.88 * dur - (0.20 * dur + rise_dur), 0.0)
+
+	_construction_tween = create_tween()
+	_construction_tween.tween_interval(0.20 * dur)
+	_construction_tween.tween_method(_apply_rise, 0.02, 1.0, rise_dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_construction_tween.parallel().tween_property(sprite, "modulate:a", 1.0, fade_dur)
+	if pre_pop_wait > 0.0:
+		_construction_tween.tween_interval(pre_pop_wait)
+	_construction_tween.tween_method(_apply_squash_x_y, Vector2(1.0, 1.0), Vector2(1.15, 0.85), 0.07).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_construction_tween.tween_method(_apply_squash_x_y, Vector2(1.15, 0.85), Vector2(1.0, 1.0), 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_construction_tween.tween_callback(_on_construction_finished)
+
+func _apply_rise(ratio_y: float) -> void:
+	if not is_instance_valid(sprite):
+		return
+	var u: float = clampf((ratio_y - 0.02) / 0.98, 0.0, 1.0)
+	var ratio_x: float = lerpf(0.92, 1.0, u)
+	sprite.scale = Vector2(_final_scale.x * ratio_x, _final_scale.y * ratio_y)
+	sprite.position = Vector2(_final_pos.x, _final_pos.y + _final_rect.size.y * 0.5 * (1.0 - ratio_y))
+
+func _apply_squash_x_y(ratio: Vector2) -> void:
+	if not is_instance_valid(sprite):
+		return
+	sprite.scale = Vector2(_final_scale.x * ratio.x, _final_scale.y * ratio.y)
+	sprite.position = Vector2(_final_pos.x, _final_pos.y + _final_rect.size.y * 0.5 * (1.0 - ratio.y))
+
+func skip_construction() -> void:
+	if not is_constructing:
+		return
+	if _construction_tween != null and _construction_tween.is_valid():
+		_construction_tween.kill()
+	_construction_tween = null
+	if is_instance_valid(_fx_back):
+		_fx_back.queue_free()
+	if is_instance_valid(_fx_front):
+		_fx_front.queue_free()
+	_fx_back = null
+	_fx_front = null
+	_on_construction_finished()
 
 func _on_construction_finished() -> void:
+	if not is_constructing:
+		return
 	is_constructing = false
+	_construction_tween = null
 	if is_instance_valid(chantier_anim):
 		chantier_anim.visible = false
 	if is_instance_valid(sprite):
 		sprite.visible = true
-		sprite.scale = _final_scale * Vector2(1.18, 0.82)
-		var pop: Tween = create_tween()
-		pop.tween_property(sprite, "scale", _final_scale, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		sprite.scale = _final_scale
+		sprite.position = _final_pos
+		sprite.modulate.a = 1.0
 	refresh_school_ui()
 	construction_finished.emit(self)

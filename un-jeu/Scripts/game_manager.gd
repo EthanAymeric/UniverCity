@@ -2108,6 +2108,8 @@ func _start_rocket_ending(rocket: Building) -> void:
 
 	var placed_buildings: Array[Building] = _collect_placed_buildings(rocket)
 	for bld: Building in placed_buildings:
+		if bld != rocket and bld.is_constructing:
+			bld.skip_construction()
 		var overhead: Node = bld.get_node_or_null("SchoolOverheadUI")
 		if is_instance_valid(overhead) and overhead is CanvasItem:
 			(overhead as CanvasItem).visible = false

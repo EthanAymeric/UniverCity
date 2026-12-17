@@ -101,6 +101,47 @@ func activate_pill_era() -> void:
 func unlock_pills() -> void:
 	activate_pill_era()
 
+## Définit directement le stock d'une ressource (outil debug)
+func set_resource_amount(resource_type: int, new_amount: float) -> void:
+	var state: Dictionary = _states.get(resource_type, {})
+	var cfg: Dictionary = _get_resource_config(resource_type)
+	if state.is_empty() or cfg.is_empty():
+		return
+	if resource_type == Building.ProducedResourceType.PILL and not (pill_era_active or pills_unlocked):
+		activate_pill_era()
+		state = _states.get(resource_type, {})
+		cfg = _get_resource_config(resource_type)
+
+	var max_val: float = maxf(float(state["max"]), 1.0)
+	var clamped: float = clampf(new_amount, 0.0, max_val)
+	state["amount"] = clamped
+
+	if clamped <= 0.0:
+		state["consumption_active"] = true
+	else:
+		var safe_grace: float = maxf(float(cfg["grace_duration"]), 0.1)
+		state["in_shortage"] = false
+		state["grace_remaining"] = safe_grace
+		if pill_era_active:
+			_pill_era_grace_remaining = maxf(pill_grace_duration, 0.1)
+			var agri_state: Dictionary = _states.get(Building.ProducedResourceType.AGRICULTURAL, {})
+			var pill_state: Dictionary = _states.get(Building.ProducedResourceType.PILL, {})
+			if not agri_state.is_empty():
+				agri_state["in_shortage"] = false
+				agri_state["grace_remaining"] = maxf(agricultural_grace_duration, 0.1)
+			if not pill_state.is_empty():
+				pill_state["in_shortage"] = false
+				pill_state["grace_remaining"] = maxf(pill_grace_duration, 0.1)
+
+	resources_updated.emit()
+
+## Ajoute ou retire une quantité sur une ressource (outil debug)
+func add_resource_amount(resource_type: int, delta_amount: float) -> void:
+	var state: Dictionary = _states.get(resource_type, {})
+	if state.is_empty():
+		return
+	set_resource_amount(resource_type, float(state["amount"]) + delta_amount)
+
 func _process(delta: float) -> void:
 	if delta <= 0.0 or is_paused_external or game_over_emitted:
 		return

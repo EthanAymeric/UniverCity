@@ -612,3 +612,41 @@ func get_graduated_citizens_count() -> int:
 		if citizen.is_graduated():
 			count += 1
 	return count
+
+# =============================================================================
+# OUTILS DEBUG
+# =============================================================================
+
+## Ajoute des citoyens d'un niveau d'éducation donné (affecte un poste libre si diplômé)
+func debug_add_citizens(level: Citizen.EducationLevel, count: int) -> int:
+	var safe_count: int = maxi(count, 0)
+	if safe_count <= 0:
+		return 0
+	for _i: int in range(safe_count):
+		var citizen := Citizen.new(level, Citizen.Status.UNEMPLOYED)
+		citizens.append(citizen)
+		if level > Citizen.EducationLevel.NONE:
+			_seek_and_assign_job(citizen)
+	population_changed.emit(citizens.size())
+	return safe_count
+
+## Diplôme immédiatement l'élève en cours dans chaque école active en formation
+func debug_graduate_active_students() -> int:
+	var graduated: int = 0
+	var schools_copy: Array[Building] = active_schools.duplicate()
+	for school: Building in schools_copy:
+		if not is_instance_valid(school) or school.is_constructing:
+			continue
+		if school.is_training and not school.assigned_citizens.is_empty():
+			_graduate_current_student(school)
+			graduated += 1
+	return graduated
+
+## Relance toutes les écoles inactives ou dont le cycle est terminé
+func debug_relaunch_idle_schools() -> int:
+	var relaunched: int = 0
+	for bld: Building in registered_buildings:
+		if is_instance_valid(bld) and can_start_school_cycle(bld):
+			if start_school_cycle(bld):
+				relaunched += 1
+	return relaunched

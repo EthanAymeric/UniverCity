@@ -7,7 +7,6 @@
 [ext_resource type="Texture2D" uid="uid://bc5ag41xed6ah" path="res://Assets/Batiment/popup_bat_achat.png" id="2_c8u50"]
 [ext_resource type="Texture2D" uid="uid://bg2d0nnqbd0ad" path="res://Assets/Batiment/tile_labo_sans_saveur.png" id="3_0cvxh"]
 [ext_resource type="Script" uid="uid://dcd2jcyacuewb" path="res://Scenes/island_zone.gd" id="3_hoa6g"]
-[ext_resource type="Texture2D" uid="uid://bq7u0fxvi6ebv" path="res://Assets/Batiment/fusee_achat.png" id="3_jtfvw"]
 [ext_resource type="Texture2D" uid="uid://mrpxqe3rcaa7" path="res://Assets/batiment.png" id="4_2nq82"]
 [ext_resource type="Texture2D" uid="uid://bg618hbdop22m" path="res://Assets/Ressources/innovations.png" id="4_deps0"]
 [ext_resource type="Texture2D" uid="uid://b72nsx8qrdbqi" path="res://Assets/spritesheet (15).png" id="5_dfauo"]
@@ -67,9 +66,9 @@ load_path = "res://.godot/imported/labo_sans_saveur_achat.png-3c49786b951422437b
 atlas = ExtResource("2_c8u50")
 region = Rect2(322.1892, 482.15637, 322.2727, 481.16174)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_info_5"]
-atlas = ExtResource("3_jtfvw")
-region = Rect2(-4.136856, -1.1596069, 669.6573, 999.66425)
+[sub_resource type="AtlasTexture" id="AtlasTexture_jtfvw"]
+atlas = ExtResource("2_c8u50")
+region = Rect2(971.9942, 482.54553, 325.49823, 483.63928)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_info_6"]
 atlas = ExtResource("2_c8u50")
@@ -1167,7 +1166,7 @@ region = Rect2(1129.7957, 1127.4387, 1130.2576, 1128.5613)
 atlas = ExtResource("19_6cohq")
 region = Rect2(1131.4056, -6.7658443, 1133.4669, 1135.7664)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_jtfvw"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_lvhew"]
 atlas = ExtResource("19_6cohq")
 region = Rect2(2262.783, 0, 1131.8167, 1129.7698)
 
@@ -1292,7 +1291,7 @@ region = Rect2(3562.2993, 103.78076, 783.3174, 928.1487)
 [node name="Node2D" type="Node2D" unique_id=1112657240]
 scale = Vector2(1.5, 1.5)
 script = ExtResource("1_gm_script")
-images_infos = Array[Texture2D]([SubResource("AtlasTexture_info_0"), SubResource("AtlasTexture_info_1"), SubResource("AtlasTexture_info_2"), SubResource("CompressedTexture2D_s7tiq"), SubResource("AtlasTexture_info_4"), SubResource("AtlasTexture_info_5"), SubResource("AtlasTexture_info_6"), SubResource("AtlasTexture_info_7"), SubResource("AtlasTexture_info_8")])
+images_infos = Array[Texture2D]([SubResource("AtlasTexture_info_0"), SubResource("AtlasTexture_info_1"), SubResource("AtlasTexture_info_2"), SubResource("CompressedTexture2D_s7tiq"), SubResource("AtlasTexture_info_4"), SubResource("AtlasTexture_jtfvw"), SubResource("AtlasTexture_info_6"), SubResource("AtlasTexture_info_7"), SubResource("AtlasTexture_info_8")])
 images_batiments = Array[Texture2D]([SubResource("AtlasTexture_rox53"), SubResource("AtlasTexture_t8xje"), SubResource("AtlasTexture_qraf8"), ExtResource("3_0cvxh"), SubResource("AtlasTexture_nimlq"), SubResource("AtlasTexture_kgqoy"), SubResource("AtlasTexture_2q1cn"), SubResource("AtlasTexture_mi38v"), SubResource("AtlasTexture_0cmfa")])
 images_innovations = Array[Texture2D]([SubResource("AtlasTexture_g0o2o"), SubResource("AtlasTexture_7xtfq"), SubResource("AtlasTexture_kwnha"), SubResource("AtlasTexture_ol0ot"), SubResource("AtlasTexture_5nlvp"), SubResource("AtlasTexture_n257f")])
 
@@ -2033,7 +2032,7 @@ offset_top = 574.0
 offset_right = 221.0
 offset_bottom = 634.0
 mouse_default_cursor_shape = 2
-texture_normal = SubResource("AtlasTexture_jtfvw")
+texture_normal = SubResource("AtlasTexture_lvhew")
 ignore_texture_size = true
 stretch_mode = 5
 
@@ -2447,6 +2446,7 @@ script = ExtResource("30_w7bhq")
 direction = Vector2(-1, 0)
 
 [node name="MenuHome" type="Control" parent="CanvasLayer" unique_id=527737495]
+visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

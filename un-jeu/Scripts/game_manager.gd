@@ -264,7 +264,7 @@ var innovations_descriptions: Array[String] = [
 	# Internet
 	"Internet connecte le monde entier et automatise une foule de tâches. Certains métiers deviennent moins nécessaires, tandis que les compétences numériques deviennent indispensables. Désormais, savoir chercher sur Internet ne suffit plus : il faut aussi comprendre comment ça marche !",
 	# Conquête spatiale
-	"Envoyer des machines dans l'espace permet d'explorer, communiquer et observer sans envoyer des armées d'humains là-haut. Mais construire tout ça demande des scientifiques, des ingénieurs et des techniciens. Pour toucher les étoiles, il va falloir retourner à l'école !"
+	"La conquête spatiale devient possible ! Construire une fusée représente un immense défi et demande une armée d'ingénieurs pour concevoir et assembler cet engin. Il va falloir mobiliser les meilleurs cerveaux de la ville pour envoyer l'humanité vers les étoiles !"
 ]
 
 ### Musique et Bruitages
@@ -1716,6 +1716,7 @@ func afficher_info(index: int) -> void:
 		int(meta["cost"]),
 		bool(meta["is_school"])
 	)
+	
 	if label_prix_batiment:
 		label_prix_batiment.text = "%d $" % effective_cost
 	if label_argent_science:
@@ -1723,7 +1724,10 @@ func afficher_info(index: int) -> void:
 	if label_capacite:
 		label_capacite.text = "%d" % int(meta["capacity"])
 		label_capacite.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if index >= 6 else HORIZONTAL_ALIGNMENT_CENTER
-
+	
+	if index == 5:
+		label_argent_science.text = ""
+		label_capacite.text = ""
 	info_batiment.visible = true
 	var vp_size: Vector2 = get_viewport().get_visible_rect().size
 	var popup_size: Vector2 = info_batiment.size

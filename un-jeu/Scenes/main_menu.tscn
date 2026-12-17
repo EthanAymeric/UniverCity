@@ -4,8 +4,12 @@
 [ext_resource type="Texture2D" uid="uid://0au8l2uis68g" path="res://Assets/ecran_demarrage.jpeg" id="2_n45e2"]
 [ext_resource type="Texture2D" uid="uid://ber85ra731mrx" path="res://Assets/Boutons/bouton_quitter.png" id="3_opfnp"]
 [ext_resource type="Shader" uid="uid://x7u4qaw8ybye" path="res://Shaders/frosted_glass.gdshader" id="3_shader"]
+[ext_resource type="Texture2D" uid="uid://cky5rxu1rsydo" path="res://Assets/Boutons/bouton_licence.png" id="4_cp0ys"]
 [ext_resource type="Texture2D" uid="uid://jv0hiw1rdctq" path="res://Assets/univercity_logo.svg" id="4_logo"]
 [ext_resource type="Texture2D" uid="uid://dttq7aeg4ls2v" path="res://Assets/bouton_demarrer.png" id="5_opfnp"]
+[ext_resource type="Texture2D" uid="uid://c7v5vi4j2xebv" path="res://Assets/Ressources/fond_vide.png" id="8_16hvj"]
+[ext_resource type="Texture2D" uid="uid://djfkjx3xxf32c" path="res://Assets/Boutons/spritesheet_buttons.png" id="9_vr1f0"]
+[ext_resource type="FontFile" uid="uid://bx5q33l8a13jj" path="res://Fonts/Baloo2-VariableFont_wght.ttf" id="10_t1dhk"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_cp0ys"]
 atlas = ExtResource("3_opfnp")
@@ -133,6 +137,10 @@ shadow_color = Color(0.35, 0.1, 0.08, 0.18)
 shadow_size = 6
 shadow_offset = Vector2(0, 3)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_5egv6"]
+atlas = ExtResource("9_vr1f0")
+region = Rect2(3562.2993, 103.78076, 783.3174, 928.1487)
+
 [node name="MainMenu" type="Control" unique_id=1779863628]
 layout_mode = 3
 anchors_preset = 15
@@ -156,35 +164,46 @@ stretch_mode = 6
 
 [node name="ExitBtn" type="TextureButton" parent="." unique_id=1195668017]
 layout_mode = 0
-offset_left = 920.0
-offset_top = 590.0
-offset_right = 1145.0
-offset_bottom = 1202.0
+offset_left = 590.0
+offset_top = 320.0
+offset_right = 815.0
+offset_bottom = 932.0
 mouse_default_cursor_shape = 2
 texture_normal = SubResource("AtlasTexture_cp0ys")
 ignore_texture_size = true
 stretch_mode = 4
 
-[node name="MenuPanel" type="PanelContainer" parent="." unique_id=2057771398]
-layout_mode = 1
-anchors_preset = 13
-anchor_left = 0.5
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -215.0
-offset_top = 210.0
-offset_right = 215.0
-offset_bottom = 174.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_panel")
+[node name="LicenceBtn" type="TextureButton" parent="." unique_id=1552993546]
+layout_mode = 0
+offset_left = 340.0
+offset_top = 320.0
+offset_right = 565.0
+offset_bottom = 932.0
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("4_cp0ys")
+ignore_texture_size = true
+stretch_mode = 4
 
-[node name="StartBtn" type="TextureButton" parent="MenuPanel" unique_id=699999890]
-layout_mode = 2
+[node name="StartBtn" type="TextureButton" parent="." unique_id=699999890]
+layout_mode = 0
+offset_left = 355.0
+offset_top = 200.0
+offset_right = 797.0
+offset_bottom = 311.0
 mouse_default_cursor_shape = 2
 texture_normal = ExtResource("5_opfnp")
 ignore_texture_size = true
 stretch_mode = 4
+
+[node name="MenuPanel" type="PanelContainer" parent="." unique_id=2057771398]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_panel")
 
 [node name="BlurBackdrop" type="ColorRect" parent="MenuPanel" unique_id=1092277933]
 visible = false
@@ -297,5 +316,76 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.08, 0.06, 0.05, 0)
 
+[node name="MentionPopup" type="Control" parent="." unique_id=1317554953]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="fondMention" type="TextureRect" parent="MentionPopup" unique_id=1941699505]
+layout_mode = 0
+offset_left = 88.0
+offset_top = 45.0
+offset_right = 1058.0
+offset_bottom = 607.0
+texture = ExtResource("8_16hvj")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="QuitBtn" type="TextureButton" parent="MentionPopup/fondMention" unique_id=262503229]
+custom_maximum_size = Vector2(200, 200)
+layout_mode = 1
+anchors_preset = -1
+offset_left = 889.0
+offset_top = 27.000004
+offset_right = 1089.0
+offset_bottom = 227.0
+scale = Vector2(0.2, 0.2)
+mouse_default_cursor_shape = 2
+texture_normal = SubResource("AtlasTexture_5egv6")
+stretch_mode = 5
+
+[node name="Label" type="RichTextLabel" parent="MentionPopup/fondMention" unique_id=1306080988]
+layout_mode = 0
+offset_left = 44.0
+offset_top = 32.0
+offset_right = 890.0
+offset_bottom = 528.0
+theme_override_fonts/normal_font = ExtResource("10_t1dhk")
+text = "UniverCity
+Crédits et licences
+Version 1.0 – 2026
+
+Propriété intellectuelle
+
+© 2026 – Équipe DreamTeam. Tous droits réservés.
+
+UniverCity est un jeu sérieux distribué sous licence propriétaire. Son code, ses créations originales, ses textes et ses éléments graphiques originaux sont protégés par le droit d'auteur.
+
+Moteur de jeu
+
+Godot Engine – Licence MIT.
+
+Copyright © 2014-présent Godot Engine contributors.
+
+Copyright © 2007-2014 Juan Linietsky, Ariel Manzur.
+
+Ressources graphiques
+- Kenney.nl – CC0 1.0 Universal.
+- Canva – contenu utilisé conformément aux conditions de licence applicables.
+Ressources audio
+- Pixabay – Pixabay Content License.
+- Freesound – licences Creative Commons propres à chaque fichier. Les auteurs sont crédités conformément aux licences applicables.
+Licences des composants tiers
+
+Les ressources externes conservent leurs licences respectives. Leur utilisation dans UniverCity ne modifie pas les droits de leurs auteurs.
+
+Pour consulter les textes complets des licences, reportez-vous au dossier LICENSES fourni avec le jeu."
+
 [connection signal="pressed" from="ExitBtn" to="." method="_on_exit_btn_pressed"]
-[connection signal="pressed" from="MenuPanel/StartBtn" to="." method="_on_start_btn_pressed"]
+[connection signal="pressed" from="LicenceBtn" to="." method="_on_licence_btn_pressed"]
+[connection signal="pressed" from="StartBtn" to="." method="_on_start_btn_pressed"]
+[connection signal="pressed" from="MentionPopup/fondMention/QuitBtn" to="." method="_on_quit_btn_pressed"]

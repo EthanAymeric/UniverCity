@@ -4,16 +4,23 @@ extends Control
 @export_file("*.tscn") var game_scene_path: String = "res://Scenes/scene1.tscn"
 
 @onready var menu_panel: PanelContainer = $MenuPanel
-@onready var start_button: TextureButton = $MenuPanel/StartBtn
+@onready var start_button: TextureButton = $StartBtn
+@onready var licence_button: TextureButton = $LicenceBtn
+@onready var exit_button: TextureButton = $ExitBtn
 @onready var parametres_button: Button = $MenuPanel/ContentMargin/VBox/ButtonsBox/ParametresButton
 @onready var credits_button: Button = $MenuPanel/ContentMargin/VBox/ButtonsBox/CreditsButton
 @onready var quitter_button: Button = $MenuPanel/ContentMargin/VBox/ButtonsBox/QuitterButton
 @onready var fade_overlay: ColorRect = $FadeOverlay
+@onready var licence_popup: Control = $MentionPopup
+@onready var close_btn: TextureButton = $MentionPopup/fondMention/QuitBtn
 
 var _is_transitioning: bool = false
 
 
 func _ready() -> void:
+	start_button.pressed.connect(_on_start_btn_pressed)
+	licence_button.pressed.connect(_on_licence_btn_pressed)
+	exit_button.pressed.connect(_on_exit_btn_pressed)
 	#parametres_button.pressed.connect(_on_parametres_pressed)
 	#credits_button.pressed.connect(_on_credits_pressed)
 	#quitter_button.pressed.connect(_on_quitter_pressed)
@@ -79,3 +86,11 @@ func _on_start_btn_pressed() -> void:
 
 func _on_exit_btn_pressed() -> void:
 	get_tree().quit()
+
+
+func _on_licence_btn_pressed() -> void:
+	licence_popup.show()
+
+
+func _on_quit_btn_pressed() -> void:
+	licence_popup.hide()

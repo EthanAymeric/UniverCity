@@ -24,6 +24,9 @@ var _plus_button: Button
 
 var _icon_textures: Dictionary = {}
 var _student_icon: AtlasTexture
+var _normal_panel_style: StyleBoxFlat
+var _greyed_panel_style: StyleBoxFlat
+var _is_greyed_out: bool = false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -127,12 +130,28 @@ func _refresh_school_view() -> void:
 	_plus_button.visible = true
 	_role_icon.texture = _student_icon
 
+	var no_candidates: bool = (
+		not target_building.is_constructing
+		and not target_building.is_training
+		and available_unemployed <= 0
+	)
+	_set_greyed_out(no_candidates)
+
 	if target_building.is_constructing:
 		_former_button.text = "CONSTRUCTION..."
 		_former_button.disabled = true
 		_training_bar.visible = false
 		_training_bar.value = 0.0
 		_info_label.text = "Construction en cours...\nDiplôme : %s" % _level_label(granted_level)
+	elif no_candidates:
+		_former_button.text = "PLUS PERSONNE À FORMER"
+		_former_button.disabled = true
+		_training_bar.visible = false
+		_training_bar.value = 0.0
+		_info_label.text = "Plus personne à former\nEntrée : %s (0 dispo)\nDiplôme : %s" % [
+			_level_label(req_level),
+			_level_label(granted_level)
+		]
 	elif target_building.is_training:
 		var remaining_sec: int = maxi(ceili(target_building.training_time_remaining), 1)
 		var current_num: int = mini(completed + 1, cycle_target)
@@ -175,8 +194,8 @@ func _refresh_school_view() -> void:
 		]
 
 	var min_target: int = maxi(completed + target_building.get_assigned_count(), 1) if target_building.is_cycle_active else 1
-	_minus_button.disabled = target_building.is_constructing or cycle_target <= min_target
-	_plus_button.disabled = target_building.is_constructing or cycle_target >= maxi(target_building.max_capacity, 1)
+	_minus_button.disabled = target_building.is_constructing or no_candidates or cycle_target <= min_target
+	_plus_button.disabled = target_building.is_constructing or no_candidates or cycle_target >= maxi(target_building.max_capacity, 1)
 
 func _is_rocket_without_workers(building: Building) -> bool:
 	if not is_instance_valid(building):
@@ -184,6 +203,7 @@ func _is_rocket_without_workers(building: Building) -> bool:
 	return building.scene_file_path == "res://Scenes/fusee.tscn"
 
 func _refresh_rocket_view() -> void:
+	_set_greyed_out(false)
 	var assigned: int = target_building.get_assigned_count()
 	var capacity: int = target_building.max_capacity
 	var req_level: Citizen.EducationLevel = target_building.get_required_education_level()
@@ -221,6 +241,7 @@ func _refresh_rocket_view() -> void:
 		_info_label.text = "Fusée prête sur le pas de tir !\nRemplissez la barre de Science\npour décoller : %d / %d" % [cur_sci, max_sci]
 
 func _refresh_production_view() -> void:
+	_set_greyed_out(false)
 	var assigned: int = target_building.get_assigned_count()
 	var capacity: int = target_building.max_capacity
 	_count_label.text = "%d / %d" % [assigned, capacity]
@@ -294,7 +315,11 @@ func _build_ui() -> void:
 	panel_style.content_margin_bottom = 12
 	panel_style.shadow_size = 5
 	panel_style.shadow_color = Color(0.0, 0.0, 0.0, 0.3)
-	add_theme_stylebox_override("panel", panel_style)
+	_normal_panel_style = panel_style
+	_greyed_panel_style = panel_style.duplicate() as StyleBoxFlat
+	_greyed_panel_style.bg_color = Color(0.24, 0.27, 0.25, 0.92)
+	_greyed_panel_style.border_color = Color(0.16, 0.18, 0.17, 1.0)
+	add_theme_stylebox_override("panel", _normal_panel_style)
 
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 8)
@@ -433,6 +458,31 @@ func _make_pill_style(bg_color: Color, border_color: Color, radius: int) -> Styl
 	style.corner_radius_bottom_left = radius
 	return style
 
+func _set_greyed_out(greyed: bool) -> void:
+	_is_greyed_out = greyed
+	if greyed:
+		if _greyed_panel_style:
+			add_theme_stylebox_override("panel", _greyed_panel_style)
+		if _title_label:
+			_title_label.add_theme_color_override("font_color", Color(0.75, 0.78, 0.76, 0.88))
+		if _info_label:
+			_info_label.add_theme_color_override("font_color", Color(0.68, 0.71, 0.69, 0.85))
+		if _count_label:
+			_count_label.add_theme_color_override("font_color", Color(0.68, 0.71, 0.69, 0.82))
+		if _role_icon:
+			_role_icon.modulate = Color(0.62, 0.62, 0.62, 0.72)
+	else:
+		if _normal_panel_style:
+			add_theme_stylebox_override("panel", _normal_panel_style)
+		if _title_label:
+			_title_label.add_theme_color_override("font_color", Color.WHITE)
+		if _info_label:
+			_info_label.add_theme_color_override("font_color", Color(0.92, 0.96, 0.92, 0.95))
+		if _count_label:
+			_count_label.add_theme_color_override("font_color", Color.WHITE)
+		if _role_icon:
+			_role_icon.modulate = Color.WHITE
+
 func _level_label(level: Citizen.EducationLevel) -> String:
 	match level:
 		Citizen.EducationLevel.NONE:
@@ -447,7 +497,14 @@ func _level_label(level: Citizen.EducationLevel) -> String:
 			return "Inconnu"
 
 func _is_popup_blocked(building: Building) -> bool:
-	return (
-		building.is_school()
-		and (building.is_cycle_active or building.is_training or building.is_waiting_for_citizen)
-	)
+	if not building.is_school():
+		return false
+	if building.is_training:
+		return true
+	if building.is_cycle_active or building.is_waiting_for_citizen:
+		var has_candidates: bool = (
+			population_manager != null
+			and population_manager.get_school_eligible_count(building.get_required_education_level()) > 0
+		)
+		return has_candidates
+	return false

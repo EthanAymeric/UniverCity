@@ -45,7 +45,18 @@ var graduations_by_level: Dictionary = {
 func _ready() -> void:
 	for i: int in range(maxi(initial_population, 0)):
 		citizens.append(Citizen.new(Citizen.EducationLevel.NONE, Citizen.Status.UNEMPLOYED))
+	_notify_population_changed()
+
+func _notify_population_changed() -> void:
+	_refresh_all_schools_eligibility()
 	population_changed.emit(citizens.size())
+
+func _refresh_all_schools_eligibility() -> void:
+	for bld: Building in registered_buildings:
+		if not is_instance_valid(bld) or not bld.is_school():
+			continue
+		var eligible: int = get_school_eligible_count(bld.get_required_education_level())
+		bld.set_has_eligible_students(eligible > 0)
 
 func _process(delta: float) -> void:
 	if active_schools.is_empty():
@@ -62,7 +73,7 @@ func _process(delta: float) -> void:
 		if school.is_training:
 			if school.assigned_citizens.is_empty():
 				_advance_school_next_student(school)
-				population_changed.emit(citizens.size())
+				_notify_population_changed()
 				continue
 
 			school.training_time_remaining = maxf(school.training_time_remaining - delta, 0.0)
@@ -72,7 +83,7 @@ func _process(delta: float) -> void:
 				school.refresh_school_ui()
 		elif school.is_waiting_for_citizen:
 			if _try_enroll_and_start_next_student(school):
-				population_changed.emit(citizens.size())
+				_notify_population_changed()
 
 ## Enregistre un bâtiment placé ; les écoles démarrent automatiquement leur premier cycle après construction
 func register_building(building: Building) -> void:
@@ -82,6 +93,7 @@ func register_building(building: Building) -> void:
 		registered_buildings.append(building)
 
 	if building.is_school():
+		building.set_has_eligible_students(get_school_eligible_count(building.get_required_education_level()) > 0)
 		if building.is_constructing:
 			if not building.construction_finished.is_connected(_on_school_construction_finished):
 				building.construction_finished.connect(_on_school_construction_finished, CONNECT_ONE_SHOT)
@@ -97,8 +109,10 @@ func register_building(building: Building) -> void:
 func _on_school_construction_finished(building: Building) -> void:
 	if not is_instance_valid(building) or not registered_buildings.has(building):
 		return
-	if building.is_school() and not building.is_cycle_active:
-		start_school_cycle(building)
+	if building.is_school():
+		building.set_has_eligible_students(get_school_eligible_count(building.get_required_education_level()) > 0)
+		if not building.is_cycle_active:
+			start_school_cycle(building)
 
 func _on_production_construction_finished(building: Building) -> void:
 	if not is_instance_valid(building) or not registered_buildings.has(building):
@@ -118,6 +132,7 @@ func can_start_school_cycle(school: Building) -> bool:
 		and not school.is_constructing
 		and not school.is_cycle_active
 		and int(school.get_granted_education_level()) >= int(Citizen.EducationLevel.OUVRIER)
+		and get_school_eligible_count(school.get_required_education_level()) > 0
 	)
 
 ## Alias rétro-compatible avec l'ancienne API
@@ -142,7 +157,7 @@ func start_school_cycle(school: Building) -> bool:
 
 	school_cycle_started.emit(school, school.cycle_target_count)
 	_advance_school_next_student(school)
-	population_changed.emit(citizens.size())
+	_notify_population_changed()
 	return true
 
 ## Alias rétro-compatible : relance ou démarre le cycle de formation de l'école
@@ -165,7 +180,7 @@ func adjust_school_cycle_target(school: Building, delta: int) -> int:
 	school.refresh_school_ui()
 	if new_target != old_target:
 		school_cycle_target_changed.emit(school, new_target)
-		population_changed.emit(citizens.size())
+		_notify_population_changed()
 	return new_target
 
 ## Passe à l'élève suivant dans le cycle, ou termine le cycle si l'objectif est atteint
@@ -181,6 +196,7 @@ func _advance_school_next_student(school: Building) -> void:
 		school.is_training = false
 		school.is_waiting_for_citizen = true
 		school.training_time_remaining = 0.0
+		school.has_eligible_students = get_school_eligible_count(school.get_required_education_level()) > 0
 		school.refresh_school_ui()
 
 ## Tente d'inscrire (si besoin) 1 habitant éligible et de lancer sa formation individuelle
@@ -230,7 +246,7 @@ func _graduate_current_student(school: Building) -> void:
 	else:
 		_advance_school_next_student(school)
 
-	population_changed.emit(citizens.size())
+	_notify_population_changed()
 
 ## Finalise le cycle complet de l'école et attend une relance manuelle du joueur
 func _complete_school_cycle(school: Building) -> void:
@@ -240,6 +256,7 @@ func _complete_school_cycle(school: Building) -> void:
 	school.is_waiting_for_citizen = false
 	school.cycle_completed_once = true
 	school.training_time_remaining = 0.0
+	school.has_eligible_students = get_school_eligible_count(school.get_required_education_level()) > 0
 	school.refresh_school_ui()
 	school_cycle_completed.emit(school, school.cycle_completed_count)
 
@@ -302,7 +319,7 @@ func assign_to_school(school: Building, amount: int = 1) -> int:
 				school.cycle_target_count = mini(needed_target, maxi(school.max_capacity, 1))
 			if school.is_waiting_for_citizen:
 				_advance_school_next_student(school)
-		population_changed.emit(citizens.size())
+		_notify_population_changed()
 	return assigned
 
 ## Sélectionne 1 citoyen éligible pour entrer en formation :
@@ -448,7 +465,7 @@ func move_citizens_between_buildings(
 	if moved > 0:
 		from_building.refresh_full_badge()
 		to_building.refresh_full_badge()
-		population_changed.emit(citizens.size())
+		_notify_population_changed()
 	return moved
 
 ## Libère tous les habitants rattachés à un bâtiment (ex. lors de sa destruction)
@@ -474,7 +491,7 @@ func release_building(building: Building) -> void:
 	building.refresh_full_badge()
 
 	if had_changes:
-		population_changed.emit(citizens.size())
+		_notify_population_changed()
 
 func _assign_unemployed_to_building(building: Building, amount: int, as_student: bool) -> int:
 	if amount <= 0:
@@ -499,7 +516,7 @@ func _assign_unemployed_to_building(building: Building, amount: int, as_student:
 		building.assigned_citizens.append(citizen)
 
 	building.refresh_full_badge()
-	population_changed.emit(citizens.size())
+	_notify_population_changed()
 	return to_assign
 
 func _unassign_from_building(building: Building, amount: int) -> int:
@@ -513,7 +530,7 @@ func _unassign_from_building(building: Building, amount: int) -> int:
 			citizen.leave_activity()
 
 	building.refresh_full_badge()
-	population_changed.emit(citizens.size())
+	_notify_population_changed()
 	return to_remove
 
 # =============================================================================
@@ -635,7 +652,7 @@ func debug_add_citizens(level: Citizen.EducationLevel, count: int) -> int:
 		citizens.append(citizen)
 		if level > Citizen.EducationLevel.NONE:
 			_seek_and_assign_job(citizen)
-	population_changed.emit(citizens.size())
+	_notify_population_changed()
 	return safe_count
 
 ## Diplôme immédiatement l'élève en cours dans chaque école active en formation

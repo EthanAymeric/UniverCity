@@ -13,7 +13,7 @@ signal tutoriel_termine
 @onready var texte_bulle: Label = $Bulle/MarginContainer/VBoxContainer/TexteBulle
 @onready var bouton_suivant: BaseButton = $Bulle/MarginContainer/VBoxContainer/BoutonSuivant
 @onready var fleche: TextureRect = $Fleche
-@export var auto_start: bool = false
+@export var auto_start: bool = true
 
 ## Types d'actions autorisées pour une étape
 enum TypeEtape {
@@ -203,7 +203,7 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 	liste.append({
 		"id": "batiments_travail_ecoles",
 		"type": TypeEtape.TEXTE_SEUL,
-		"texte": "Les bâtiments de travail embauchent automatiquement vos diplômés pour produire de l'Argent (€) et des ressources ; les écoles forment vos habitants et donnent des Points de Science.",
+		"texte": "Les bâtiments de travail embauchent automatiquement vos diplômés pour produire de l'Argent ($) et des ressources ; les écoles forment vos habitants et donnent des Points de Science.",
 		"cible_ui": _control_si_valide(game_manager.usine_btn if game_manager else null),
 		"cam_pos": Vector2(242.33, 149.0),
 		"cam_zoom": Vector2(1.0, 1.0)
@@ -240,7 +240,7 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 	liste.append({
 		"id": "objectif_final",
 		"type": TypeEtape.TEXTE_SEUL,
-		"texte": "Votre objectif final (palier 5) : construire une Fusée et partir reproduire nos erreurs dans l'espace !",
+		"texte": "Votre objectif final (palier 5) : construire une Fusée puis remplir la barre de Science pour décoller et reproduire nos erreurs dans l'espace !",
 		"cible_ui": _control_si_valide(game_manager.fusee_btn if game_manager else null),
 		"cam_pos": Vector2(242.33, 149.0),
 		"cam_zoom": Vector2(1.0, 1.0)
@@ -458,7 +458,10 @@ func est_actif() -> bool:
 	return _actif
 
 func arreter_tutoriel() -> void:
+	var etait_actif: bool = _actif
 	_actif = false
+	_sous_etape_placement = 0
+	layer = 10
 	visible = false
 	if bloqueur_clics:
 		bloqueur_clics.visible = false
@@ -468,6 +471,13 @@ func arreter_tutoriel() -> void:
 		fleche.pivot_offset = Vector2.ZERO
 	if _tween_fleche and _tween_fleche.is_valid():
 		_tween_fleche.kill()
+	if etait_actif and game_manager:
+		if game_manager.has_method("cancel_placement"):
+			game_manager.cancel_placement()
+		if game_manager.has_method("cancel_deletion"):
+			game_manager.cancel_deletion()
+		if game_manager.has_method("cacher_info"):
+			game_manager.cacher_info()
 	_definir_ui_jeu_active(true)
 	if camera and camera.has_method("release_tutorial_focus"):
 		camera.release_tutorial_focus()

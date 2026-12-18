@@ -68,6 +68,7 @@ var _header_status_label: Label
 var _collapse_btn: Button
 var _body_vbox: VBoxContainer
 var _quick_strip_label: Label
+var _quick_skip_tuto_btn: Button
 var _tab_buttons: Array[Button] = []
 var _tab_pages: Array[VBoxContainer] = []
 var _scroll: ScrollContainer
@@ -276,6 +277,14 @@ func refresh_now() -> void:
 			pill_txt
 		]
 
+	if is_instance_valid(_quick_skip_tuto_btn):
+		var tuto_quick: TutorielManager = _get_tutoriel_manager()
+		var tuto_is_active: bool = is_instance_valid(tuto_quick) and tuto_quick.est_actif()
+		if _quick_skip_tuto_btn.visible != tuto_is_active:
+			_quick_skip_tuto_btn.visible = tuto_is_active
+			if is_instance_valid(_panel):
+				_panel.reset_size()
+
 	# Onglet 1 : Économie
 	if is_instance_valid(_money_value_label):
 		_money_value_label.text = "Argent : %d $   (revenu : +%d $/s)" % [score_money_val, income_sec]
@@ -463,7 +472,7 @@ func _refresh_inspector_tab(fps: int) -> void:
 	if is_instance_valid(_tuto_toggle_btn):
 		var tuto: TutorielManager = _get_tutoriel_manager()
 		var active: bool = is_instance_valid(tuto) and tuto.est_actif()
-		_tuto_toggle_btn.text = "Arrêter tutoriel" if active else "Démarrer tutoriel"
+		_tuto_toggle_btn.text = "Passer le tutoriel" if active else "Relancer le tutoriel"
 
 
 # =============================================================================
@@ -582,6 +591,12 @@ func _build_ui() -> void:
 	_quick_strip_label = _make_label("Chargement...", 12, COL_CREAM, _font_bold)
 	_quick_strip_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	quick_panel.add_child(_quick_strip_label)
+
+	# Raccourci toujours visible quand le tutoriel est actif
+	_quick_skip_tuto_btn = _make_button("Passer le tutoriel (Skip)", COL_BTN_ACCENT, Vector2(0.0, 28.0), 12)
+	_quick_skip_tuto_btn.visible = false
+	_quick_skip_tuto_btn.pressed.connect(_on_skip_tutoriel)
+	inner_vbox.add_child(_quick_skip_tuto_btn)
 
 	# Barre d'onglets
 	inner_vbox.add_child(_build_tab_bar())
@@ -1561,13 +1576,22 @@ func _on_toggle_sol_visibility(enabled: bool) -> void:
 		sol.visible = enabled
 
 
+func _on_skip_tutoriel() -> void:
+	var tuto: TutorielManager = _get_tutoriel_manager()
+	if not is_instance_valid(tuto) or not tuto.est_actif():
+		return
+	tuto.arreter_tutoriel()
+	_show_toast("Tutoriel passé")
+	refresh_now()
+
+
 func _on_toggle_tutoriel() -> void:
 	var tuto: TutorielManager = _get_tutoriel_manager()
 	if not is_instance_valid(tuto):
 		return
 	if tuto.est_actif():
 		tuto.arreter_tutoriel()
-		_show_toast("Tutoriel arrêté")
+		_show_toast("Tutoriel passé")
 	else:
 		hide_debug()
 		tuto.demarrer_tutoriel()

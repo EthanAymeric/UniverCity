@@ -73,6 +73,11 @@ var _overhead_progress_bar: ProgressBar = null
 var _overhead_fill_style: StyleBoxFlat = null
 var _overhead_relaunch_button: Button = null
 
+## Badge « validé » affiché dans le coin supérieur droit d'un bâtiment de production plein
+var _full_badge: Node2D = null
+var _full_badge_tween: Tween = null
+var _full_badge_suppressed: bool = false
+
 func setup(cells: Array[Vector2i]) -> void:
 	occupied_cells = cells
 	if is_school():
@@ -81,6 +86,7 @@ func setup(cells: Array[Vector2i]) -> void:
 	_play_construction_animation()
 	if not is_constructing:
 		refresh_school_ui()
+		refresh_full_badge()
 		construction_finished.emit(self)
 
 func is_school() -> bool:
@@ -107,7 +113,59 @@ func get_available_slots() -> int:
 	return maxi(max_capacity - assigned_citizens.size(), 0)
 
 func is_full() -> bool:
-	return assigned_citizens.size() >= max_capacity
+	return max_capacity > 0 and assigned_citizens.size() >= max_capacity
+
+func is_production_full() -> bool:
+	return is_production() and not is_constructing and is_full()
+
+func set_full_badge_suppressed(suppressed: bool) -> void:
+	_full_badge_suppressed = suppressed
+	refresh_full_badge()
+
+func refresh_full_badge() -> void:
+	var should_show: bool = (not _full_badge_suppressed) and is_production_full()
+	if not should_show:
+		if _full_badge_tween != null and _full_badge_tween.is_valid():
+			_full_badge_tween.kill()
+		_full_badge_tween = null
+		if is_instance_valid(_full_badge):
+			_full_badge.visible = false
+		return
+
+	_ensure_full_badge()
+	if not is_instance_valid(_full_badge):
+		return
+
+	_position_full_badge()
+	var was_visible: bool = _full_badge.visible
+	_full_badge.visible = true
+	if not was_visible:
+		if _full_badge_tween != null and _full_badge_tween.is_valid():
+			_full_badge_tween.kill()
+		if is_inside_tree():
+			_full_badge.scale = Vector2(0.15, 0.15)
+			_full_badge_tween = create_tween()
+			_full_badge_tween.tween_property(_full_badge, "scale", Vector2.ONE, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		else:
+			_full_badge.scale = Vector2.ONE
+
+func _ensure_full_badge() -> void:
+	if is_instance_valid(_full_badge):
+		return
+	_full_badge = _FullBadgeNode.new()
+	_full_badge.name = "FullBadge"
+	_full_badge.z_index = 18
+	_full_badge.visible = false
+	add_child(_full_badge)
+	_position_full_badge()
+
+func _position_full_badge() -> void:
+	if not is_instance_valid(_full_badge):
+		return
+	var local_rect: Rect2 = get_local_hit_rect()
+	var inset_x: float = minf(6.0, local_rect.size.x * 0.12)
+	var inset_y: float = minf(6.0, local_rect.size.y * 0.12)
+	_full_badge.position = Vector2(local_rect.end.x - inset_x, local_rect.position.y + inset_y)
 
 func get_granted_education_level() -> Citizen.EducationLevel:
 	return qualification_level
@@ -337,6 +395,8 @@ func _play_construction_animation() -> void:
 	is_constructing = true
 	if is_instance_valid(_overhead_root):
 		_overhead_root.visible = false
+	if is_instance_valid(_full_badge):
+		_full_badge.visible = false
 	_final_scale = sprite.scale
 	_final_pos = sprite.position
 	_final_rect = get_local_hit_rect()
@@ -413,4 +473,23 @@ func _on_construction_finished() -> void:
 		sprite.position = _final_pos
 		sprite.modulate.a = 1.0
 	refresh_school_ui()
+	refresh_full_badge()
 	construction_finished.emit(self)
+
+class _FullBadgeNode extends Node2D:
+	const BADGE_RADIUS: float = 10.5
+
+	func _draw() -> void:
+		draw_circle(Vector2(0.8, 1.4), BADGE_RADIUS + 0.9, Color(0.05, 0.14, 0.08, 0.36))
+		draw_circle(Vector2.ZERO, BADGE_RADIUS, Color(0.98, 0.99, 0.96, 1.0))
+		draw_circle(Vector2.ZERO, BADGE_RADIUS - 2.0, Color(0.20, 0.74, 0.35, 1.0))
+		draw_arc(Vector2.ZERO, BADGE_RADIUS - 3.0, -PI * 0.85, -PI * 0.15, 16, Color(0.56, 0.94, 0.64, 0.55), 1.4, true)
+
+		var p1 := Vector2(-4.2, 0.3)
+		var p2 := Vector2(-1.1, 3.5)
+		var p3 := Vector2(4.6, -3.2)
+		var check_pts := PackedVector2Array([p1, p2, p3])
+		draw_polyline(check_pts, Color.WHITE, 2.5, true)
+		draw_circle(p1, 1.25, Color.WHITE)
+		draw_circle(p2, 1.25, Color.WHITE)
+		draw_circle(p3, 1.25, Color.WHITE)

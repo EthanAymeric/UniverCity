@@ -202,7 +202,6 @@ var _ambient_seq_last_msec: int = 0
 var _game_over_cinematic: Node = null
 var _pending_game_over_reason: String = ""
 var _pending_game_over_stats: String = ""
-var _ending_snapshot_date: String = ""
 var _ending_snapshot_buildings: int = 0
 var _ending_snapshot_graduates: int = 0
 var _bar_fill_styles: Dictionary = {}
@@ -1973,7 +1972,6 @@ func debug_open_moon_dlc_popup() -> void:
 		population_manager.set_process(false)
 
 	var placed_buildings: Array[Building] = _collect_placed_buildings()
-	_ending_snapshot_date = world_timer.get_formatted_date() if world_timer else ""
 	_ending_snapshot_buildings = placed_buildings.size()
 	_ending_snapshot_graduates = (
 		maxi(population_manager.get_total_graduations(), population_manager.get_graduated_citizens_count())
@@ -2433,15 +2431,12 @@ func _on_game_over_triggered(_resource_type: int, reason: String) -> void:
 			(overhead as CanvasItem).visible = false
 
 	_pending_game_over_reason = reason
-	_pending_game_over_stats = (
-		"Date atteinte : %s | Palier : %d / %d (%d/%d bâtiments)" % [
-			world_timer.get_formatted_date(),
-			palier_science,
-			PALIER_MAX,
-			_get_total_unlocked_count(),
-			building_buttons.size()
-		]
-	) if world_timer else ""
+	_pending_game_over_stats = "Palier : %d / %d (%d/%d bâtiments)" % [
+		palier_science,
+		PALIER_MAX,
+		_get_total_unlocked_count(),
+		building_buttons.size()
+	]
 
 	get_tree().paused = false
 
@@ -2638,7 +2633,6 @@ func _snapshot_ending_buildings(skip_building: Building = null) -> Array[Buildin
 			(overhead as CanvasItem).visible = false
 
 	# Figer les statistiques de partie avant la fin de l'île
-	_ending_snapshot_date = world_timer.get_formatted_date() if world_timer else ""
 	_ending_snapshot_buildings = placed_buildings.size()
 	_ending_snapshot_graduates = (
 		maxi(population_manager.get_total_graduations(), population_manager.get_graduated_citizens_count())
@@ -2663,7 +2657,6 @@ func _present_ending_overlay(overlay_script: Script) -> CanvasLayer:
 		overlay.connect("main_menu_requested", _on_moon_dlc_main_menu_requested)
 	if overlay.has_method("show_popup"):
 		overlay.call("show_popup", {
-			"date": _ending_snapshot_date,
 			"buildings": _ending_snapshot_buildings,
 			"graduates": _ending_snapshot_graduates
 		})

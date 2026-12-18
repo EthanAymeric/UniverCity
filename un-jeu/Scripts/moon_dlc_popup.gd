@@ -668,11 +668,6 @@ func _update_stats_display(stats: Dictionary) -> void:
 
 	var parts: Array[String] = []
 
-	if stats.has("date") and stats["date"] != null:
-		var date_str: String = String(stats["date"]).strip_edges()
-		if not date_str.is_empty():
-			parts.append("Date : %s" % date_str)
-
 	if stats.has("buildings") and stats["buildings"] != null:
 		var b_count: int = maxi(int(stats["buildings"]), 0)
 		var b_word: String = "bâtiment" if b_count <= 1 else "bâtiments"

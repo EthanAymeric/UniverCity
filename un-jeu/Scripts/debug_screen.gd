@@ -82,7 +82,7 @@ var _chk_free_build: CheckBox
 var _chk_instant_build: CheckBox
 var _chk_skip_popups: CheckBox
 var _speed_buttons: Array[Button] = []
-var _date_value_label: Label
+var _speed_value_label: Label
 
 # Onglet 2 : Survie (Agricole & Pilules)
 var _agri_bar: ProgressBar
@@ -244,11 +244,9 @@ func refresh_now() -> void:
 	var fps: int = int(Engine.get_frames_per_second())
 	var paused: bool = is_inside_tree() and get_tree().paused
 	var speed_txt: String = "PAUSE" if paused else ("x%.1f" % Engine.time_scale if fmod(Engine.time_scale, 1.0) != 0.0 else "x%d" % roundi(Engine.time_scale))
-	var wt: GameTimer = _get_world_timer()
-	var date_txt: String = wt.get_formatted_date() if is_instance_valid(wt) else "--/--/--"
 
 	if is_instance_valid(_header_status_label):
-		_header_status_label.text = "%d FPS  |  %s  |  %s" % [fps, speed_txt, date_txt]
+		_header_status_label.text = "%d FPS  |  %s" % [fps, speed_txt]
 
 	var score_money_val: int = int(_game_manager.get("score_money"))
 	var income_sec: int = int(_game_manager.call("debug_get_income_per_second")) if _game_manager.has_method("debug_get_income_per_second") else 0
@@ -302,9 +300,8 @@ func refresh_now() -> void:
 			inno_name
 		]
 
-	if is_instance_valid(_date_value_label):
-		var secs: int = wt.game_seconds if is_instance_valid(wt) else 0
-		_date_value_label.text = "Date : %s   (Jours écoulés : %d)   |   Vitesse : %s" % [date_txt, secs, speed_txt]
+	if is_instance_valid(_speed_value_label):
+		_speed_value_label.text = "Vitesse : %s" % speed_txt
 
 	_update_speed_button_highlights()
 
@@ -661,7 +658,7 @@ func _build_header() -> PanelContainer:
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hbox.add_child(title)
 
-	_header_status_label = _make_label("60 FPS | x1 | 1900/01/01", 12, COL_MINT, _font_body)
+	_header_status_label = _make_label("60 FPS | x1", 12, COL_MINT, _font_body)
 	_header_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_header_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_header_status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -792,13 +789,13 @@ func _build_economy_tab() -> VBoxContainer:
 	_chk_skip_popups.toggled.connect(_on_skip_popups_toggled)
 	opts_vb.add_child(_chk_skip_popups)
 
-	# --- Temps & Vitesse ---
-	var sec_time := _make_section("Temps & Vitesse de simulation")
+	# --- Vitesse ---
+	var sec_time := _make_section("Vitesse de simulation")
 	page.add_child(sec_time["panel"])
 	var time_vb: VBoxContainer = sec_time["vbox"]
 
-	_date_value_label = _make_label("Date : 1900/01/01", 12, COL_MINT, _font_body)
-	time_vb.add_child(_date_value_label)
+	_speed_value_label = _make_label("Vitesse : x1", 12, COL_MINT, _font_body)
+	time_vb.add_child(_speed_value_label)
 
 	var speed_row := _make_hbox(5)
 	time_vb.add_child(speed_row)
@@ -810,14 +807,6 @@ func _build_economy_tab() -> VBoxContainer:
 		btn.pressed.connect(_on_speed_preset_pressed.bind(float(preset["scale"])))
 		speed_row.add_child(btn)
 		_speed_buttons.append(btn)
-
-	var date_row := _make_hbox(5)
-	time_vb.add_child(date_row)
-	for d_entry: Array in [["+1 jour", 1], ["+30 jours", 30], ["+1 an", 365]]:
-		var b := _make_button(str(d_entry[0]), COL_BTN_NORMAL, Vector2(0.0, 26.0), 12)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.pressed.connect(_on_advance_days.bind(int(d_entry[1])))
-		date_row.add_child(b)
 
 	return page
 
@@ -1432,14 +1421,6 @@ func _on_speed_preset_pressed(scale_val: float) -> void:
 					get_tree().paused = false
 		_show_toast("Vitesse : x%.1f" % scale_val)
 	refresh_now()
-
-
-func _on_advance_days(days: int) -> void:
-	var wt: GameTimer = _get_world_timer()
-	if is_instance_valid(wt) and wt.has_method("advance_days"):
-		wt.advance_days(days)
-		_show_toast("Date avancée de +%d j" % days)
-		refresh_now()
 
 
 func _on_set_resource(res_type: int, value: float) -> void:

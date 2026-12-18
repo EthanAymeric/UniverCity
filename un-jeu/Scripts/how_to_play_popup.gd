@@ -2,8 +2,7 @@ class_name HowToPlayPopup
 extends CanvasLayer
 
 ## Carnet du Maire — pense-bête illustré à double page ouvert depuis le bouton (i).
-## Conçu dans l'univers visuel d'UniverCity : reliure vert pin, pages crème ensoleillées,
-## onglets marque-pages physiques et schémas illustrés avec les vrais sprites du jeu.
+## Une seule double page claire et sans spoiler (ne révèle pas les pilules ni le labo).
 
 signal closed
 signal replay_tutorial_requested
@@ -13,14 +12,12 @@ const FONT_FREDOKA_PATH := "res://Fonts/Fredoka-VariableFont_wdth,wght.ttf"
 
 const TEX_BATIMENTS_PATH := "res://Assets/spritesheet_batiments.png"
 const TEX_FARM_PATH := "res://Assets/Batiment/femre_avec_champ.png"
-const TEX_LABO_PATH := "res://Assets/Batiment/labo_sans_saveur.png"
 const TEX_METIERS_PATH := "res://Assets/Ressources/Icônes métiers et économie colorées.png"
 const TEX_TOMATO_PATH := "res://Assets/Ressources/tomato.png"
-const TEX_PILL_PATH := "res://Assets/Ressources/pill.png"
 const TEX_SCIENCE_PATH := "res://Assets/Ressources/science.png"
 const TEX_MASCOT_PATH := "res://Assets/Tuto/la_jolie_madame.png"
 
-# Palette UniverCity (reliure forêt + pages miel/crème + onglets ambre)
+# Palette UniverCity (reliure forêt + pages miel/crème + accents ambre)
 const COL_BACKDROP := Color(0.06, 0.13, 0.08, 0.68)
 const COL_PINE_COVER := Color("#2B5332")
 const COL_PINE_DARK := Color("#1D3B23")
@@ -28,7 +25,6 @@ const COL_LEAF_SPINE := Color("#457849")
 const COL_BUTTER_PAGE := Color("#FFF5D6")
 const COL_HONEY_BAND := Color("#FDE49B")
 const COL_PAGE_RULE := Color(0.76, 0.63, 0.36, 0.45)
-const COL_SPINE_SHADOW := Color(0.45, 0.35, 0.16, 0.22)
 const COL_AMBER_TAB := Color("#F29922")
 const COL_AMBER_DARK := Color("#C97510")
 const COL_FOREST_INK := Color("#1B3B22")
@@ -38,35 +34,22 @@ const COL_GRASS_DISC := Color("#CFE8A9")
 const COL_SKY_DISC := Color("#D9EFF7")
 const COL_CREAM_LIGHT := Color("#FFFBF0")
 
-const COL_TIER_P0 := Color("#3E8B49")
-const COL_TIER_P1 := Color("#D9821E")
-const COL_TIER_P2 := Color("#2F7EC0")
-const COL_TIER_P3 := Color("#785DC4")
-const COL_TIER_P4 := Color("#BA498E")
-const COL_TIER_P5 := Color("#D94B38")
-
-const MAX_BOOK_WIDTH: float = 950.0
-const MAX_BOOK_HEIGHT: float = 576.0
-const TAB_HEIGHT: float = 36.0
-const VIEWPORT_MARGIN: float = 16.0
+const MAX_BOOK_WIDTH: float = 920.0
+const MAX_BOOK_HEIGHT: float = 540.0
+const VIEWPORT_MARGIN: float = 18.0
 
 var _ui_built: bool = false
 var _is_open: bool = false
-var _active_tab: int = 0
 
 var _font_display: Font
 var _font_bold: Font
 var _font_body: Font
-var _font_body_semi: Font
 
 var _textures: Dictionary = {}
 
 var _backdrop: ColorRect
 var _book_root: Control
-var _tab_row: HBoxContainer
 var _cover_panel: PanelContainer
-var _tab_buttons: Array[Button] = []
-var _spread_pages: Array[Control] = []
 
 
 func _init() -> void:
@@ -95,11 +78,10 @@ func is_open() -> bool:
 	return _is_open
 
 
-func open_popup(tab_index: int = 0) -> void:
+func open_popup(_tab_index: int = 0) -> void:
 	_ensure_ui_built()
 	_is_open = true
 	visible = true
-	_select_tab(tab_index)
 	_update_layout()
 	call_deferred("_update_layout")
 	if is_instance_valid(_book_root):
@@ -148,7 +130,6 @@ func _init_fonts() -> void:
 	var fredoka_base: FontFile = _load_font_file(FONT_FREDOKA_PATH)
 	_font_display = _make_font_variation(baloo_base, 800)
 	_font_bold = _make_font_variation(baloo_base, 700)
-	_font_body_semi = _make_font_variation(fredoka_base, 600)
 	_font_body = _make_font_variation(fredoka_base, 500)
 
 
@@ -195,28 +176,17 @@ func _init_textures() -> void:
 
 	_textures["mascot"] = _load_tex(TEX_MASCOT_PATH)
 	_textures["tomato"] = _load_tex(TEX_TOMATO_PATH)
-	_textures["pill"] = _load_tex(TEX_PILL_PATH)
 	_textures["science"] = _load_tex(TEX_SCIENCE_PATH)
 	_textures["money"] = _make_atlas(sheet_metiers, Rect2(482.3751, 463.91824, 353.69266, 414.21536))
-
-	_textures["ouvrier"] = _make_atlas(sheet_metiers, Rect2(2.0, 0.0, 442.0, 440.0))
-	_textures["technicien"] = _make_atlas(sheet_metiers, Rect2(445.0, 0.0, 442.0, 440.0))
-	_textures["ingenieur"] = _make_atlas(sheet_metiers, Rect2(888.0, 0.0, 442.0, 440.0))
 	_textures["etudiant"] = _make_atlas(sheet_metiers, Rect2(1332.0, 0.0, 442.0, 440.0))
 
 	_textures["farm"] = _load_tex(TEX_FARM_PATH)
-	_textures["usine"] = _make_atlas(sheet_bat, Rect2(0.8, 214.0, 243.0, 233.0))
-	_textures["bureaux"] = _make_atlas(sheet_bat, Rect2(0.8, 1500.1, 243.0, 230.0))
-	_textures["labo"] = _load_tex(TEX_LABO_PATH)
-	_textures["datacenter"] = _make_atlas(sheet_bat, Rect2(0.0, 856.3, 224.5, 195.8))
-	_textures["fusee"] = _make_atlas(sheet_bat, Rect2(0.0, 445.8, 226.8, 204.8))
 	_textures["ecole"] = _make_atlas(sheet_bat, Rect2(0.0, 647.6, 233.5, 204.4))
-	_textures["lycee"] = _make_atlas(sheet_bat, Rect2(0.0, 1061.8, 233.7, 209.2))
-	_textures["universite"] = _make_atlas(sheet_bat, Rect2(0.0, 1285.0, 226.8, 211.5))
+	_textures["fusee"] = _make_atlas(sheet_bat, Rect2(0.0, 445.8, 226.8, 204.8))
 
 
 # =============================================================================
-# STRUCTURE DU CARNET À DOUBLE PAGE
+# STRUCTURE DU CARNET À DOUBLE PAGE UNIQUE
 # =============================================================================
 
 func _build_ui() -> void:
@@ -233,31 +203,7 @@ func _build_ui() -> void:
 	_book_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_book_root)
 
-	# 1. Onglets marque-pages qui dépassent du haut de la reliure
-	_tab_row = HBoxContainer.new()
-	_tab_row.name = "BookmarkTabs"
-	_tab_row.add_theme_constant_override("separation", 8)
-	_tab_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_book_root.add_child(_tab_row)
-
-	var tab_titles: Array[String] = [
-		"Comment jouer",
-		"Les 9 bâtiments",
-		"Raccourcis"
-	]
-	_tab_buttons.clear()
-	for i: int in range(tab_titles.size()):
-		var tab_btn := Button.new()
-		tab_btn.text = tab_titles[i]
-		tab_btn.custom_minimum_size = Vector2(162.0, TAB_HEIGHT)
-		tab_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		tab_btn.add_theme_font_override("font", _font_bold)
-		tab_btn.add_theme_font_size_override("font_size", 14)
-		tab_btn.pressed.connect(_select_tab.bind(i))
-		_tab_row.add_child(tab_btn)
-		_tab_buttons.append(tab_btn)
-
-	# 2. Couverture verte reliée qui encadre la double page crème
+	# Couverture verte reliée qui encadre la double page crème
 	_cover_panel = PanelContainer.new()
 	_cover_panel.name = "BookCover"
 	_cover_panel.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -282,7 +228,7 @@ func _build_ui() -> void:
 	_cover_panel.add_theme_stylebox_override("panel", cover_style)
 	_book_root.add_child(_cover_panel)
 
-	# Feuille double page ensoleillée à l'intérieur de la couverture
+	# Feuille double page ensoleillée
 	var sheet_panel := PanelContainer.new()
 	sheet_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sheet_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -309,35 +255,25 @@ func _build_ui() -> void:
 	sheet_stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sheet_panel.add_child(sheet_stack)
 
-	# Ombre de reliure centrale (pliure du carnet)
+	# Pliure centrale ombrée du carnet
 	var spine_fx := _BookSpineOverlay.new()
 	spine_fx.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	spine_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sheet_stack.add_child(spine_fx)
 
-	# Conteneur principal : contenu des spreads + pied de carnet discret
 	var inner_vbox := VBoxContainer.new()
 	inner_vbox.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	inner_vbox.add_theme_constant_override("separation", 0)
 	sheet_stack.add_child(inner_vbox)
 
-	var spread_holder := Control.new()
-	spread_holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	spread_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	inner_vbox.add_child(spread_holder)
-
-	_spread_pages.clear()
-	_spread_pages.append(_build_spread_overview())
-	_spread_pages.append(_build_spread_buildings())
-	_spread_pages.append(_build_spread_controls())
-
-	for spread: Control in _spread_pages:
-		spread.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		spread_holder.add_child(spread)
+	var spread := _build_main_spread()
+	spread.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spread.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	inner_vbox.add_child(spread)
 
 	inner_vbox.add_child(_build_book_footer())
 
-	# Bouton fermer tactile dans le coin supérieur droit de la couverture
+	# Bouton fermer tactile dans le coin supérieur droit
 	var close_btn := Button.new()
 	close_btn.name = "CloseBookBtn"
 	close_btn.text = "X"
@@ -351,8 +287,105 @@ func _build_ui() -> void:
 	close_btn.pressed.connect(close_popup)
 	_book_root.add_child(close_btn)
 
-	_select_tab(0)
 	_update_layout()
+
+
+func _build_main_spread() -> HBoxContainer:
+	var spread := HBoxContainer.new()
+	spread.add_theme_constant_override("separation", 0)
+
+	# --- PAGE GAUCHE : le parcours illustré en 4 étapes (sans spoiler) ---
+	var left_col: Dictionary = _make_page_column(26, 20, 22, 12)
+	spread.add_child(left_col["container"])
+	var left_page: VBoxContainer = left_col["vbox"]
+
+	left_page.add_child(_make_label("Comment gagner une partie", 22, COL_PINE_COVER, _font_display))
+
+	var lead := _make_label(
+		"Faites grandir votre ville de 100 habitants, franchissez les 5 paliers d'innovation puis faites décoller la fusée.",
+		13,
+		COL_MOSS_MUTED,
+		_font_body
+	)
+	lead.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	left_page.add_child(lead)
+
+	var journey := _JourneyDiagram.new()
+	journey.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	journey.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	journey.configure(
+		[
+			{
+				"num": "1",
+				"tex": _textures.get("ecole") as Texture2D,
+				"title": "Former des habitants",
+				"desc": "Chaque diplômé rapporte de la Science"
+			},
+			{
+				"num": "2",
+				"tex": _textures.get("farm") as Texture2D,
+				"title": "Nourrir et financer",
+				"desc": "Produisez des vivres et de l'argent"
+			},
+			{
+				"num": "3",
+				"tex": _textures.get("science") as Texture2D,
+				"title": "Franchir les 5 paliers",
+				"desc": "Débloquez de nouveaux métiers et bâtiments"
+			},
+			{
+				"num": "4",
+				"tex": _textures.get("fusee") as Texture2D,
+				"title": "Lancer la fusée",
+				"desc": "Posez-la, puis remplissez la barre de Science"
+			}
+		],
+		_font_display,
+		_font_bold,
+		_font_body
+	)
+	left_page.add_child(journey)
+
+	# --- PAGE DROITE : les 4 règles clés + mascotte (sans spoiler) ---
+	var right_col: Dictionary = _make_page_column(24, 20, 26, 12)
+	spread.add_child(right_col["container"])
+	var right_page: VBoxContainer = right_col["vbox"]
+
+	right_page.add_child(_make_label("Les quatre règles à retenir", 21, COL_PINE_COVER, _font_display))
+
+	right_page.add_child(_make_rule_entry(
+		[_textures.get("tomato") as Texture2D],
+		"Surveillez vos vivres",
+		"Posez une Jolie ferme dès le départ pour nourrir votre population. Si vos réserves alimentaires restent vides trop longtemps, c'est Game Over.",
+		COL_GRASS_DISC
+	))
+	right_page.add_child(_make_page_rule())
+
+	right_page.add_child(_make_rule_entry(
+		[_textures.get("etudiant") as Texture2D, _textures.get("ecole") as Texture2D],
+		"Vos 100 habitants sont fixes",
+		"Une école forme un élève à la fois puis attend votre clic sur Relancer. Survolez-la pour ajuster le nombre d'élèves. Chaque école en double coûte deux fois plus cher.",
+		COL_SKY_DISC
+	))
+	right_page.add_child(_make_page_rule())
+
+	right_page.add_child(_make_rule_entry(
+		[_textures.get("money") as Texture2D],
+		"Lisez votre ville d'un coup d'œil",
+		"Les diplômés rejoignent seuls un poste libre (la nourriture en priorité). Le revenu global (+$/s) s'affiche sous votre solde, et la pastille verte indique un bâtiment plein.",
+		COL_HONEY_BAND,
+		true
+	))
+	right_page.add_child(_make_page_rule())
+
+	right_page.add_child(_make_rule_entry(
+		[_textures.get("fusee") as Texture2D, _textures.get("science") as Texture2D],
+		"La fusée décolle à la Science",
+		"Au palier 5, achetez et construisez la Fusée qui décoiffe. Elle n'emploie aucun ingénieur : remplissez une dernière fois la barre de Science pour lancer le décollage.",
+		Color("#FADBD2")
+	))
+
+	return spread
 
 
 func _build_book_footer() -> PanelContainer:
@@ -374,11 +407,13 @@ func _build_book_footer() -> PanelContainer:
 	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
 	bar.add_child(hbox)
 
+	var mascot_mini := _make_raw_icon(_textures.get("mascot") as Texture2D, Vector2(24, 34))
+	hbox.add_child(mascot_mini)
+
 	var brand := _make_label("Carnet du Maire", 14, COL_PINE_COVER, _font_display)
 	hbox.add_child(brand)
 
-	var sep_v := _make_v_divider(16.0)
-	hbox.add_child(sep_v)
+	hbox.add_child(_make_v_divider(16.0))
 
 	var tuto_btn := Button.new()
 	tuto_btn.text = "Rejouer le tutoriel"
@@ -411,361 +446,8 @@ func _build_book_footer() -> PanelContainer:
 
 
 # =============================================================================
-# DOUBLE PAGE 1 : COMMENT JOUER (PARCOURS ILLUSTRÉ + 4 RÈGLES CLÉS)
-# =============================================================================
-
-func _build_spread_overview() -> HBoxContainer:
-	var spread := _make_spread_container()
-
-	# --- PAGE GAUCHE : le parcours illustré en 4 étapes ---
-	var left_col: Dictionary = _make_page_column(24, 18, 22, 12)
-	spread.add_child(left_col["container"])
-	var left_page: VBoxContainer = left_col["vbox"]
-
-	var title_left := _make_label("Comment gagner une partie", 22, COL_PINE_COVER, _font_display)
-	left_page.add_child(title_left)
-
-	var lead := _make_label(
-		"Faites grandir votre ville de 100 habitants, franchissez les 5 paliers d'innovation puis faites décoller la fusée.",
-		13,
-		COL_MOSS_MUTED,
-		_font_body
-	)
-	lead.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	left_page.add_child(lead)
-
-	# Diagramme illustré dessiné directement sur la page
-	var journey := _JourneyDiagram.new()
-	journey.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	journey.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	journey.configure(
-		[
-			{
-				"num": "1",
-				"tex": _textures.get("ecole") as Texture2D,
-				"title": "Former des habitants",
-				"desc": "Chaque diplômé rapporte de la Science"
-			},
-			{
-				"num": "2",
-				"tex": _textures.get("farm") as Texture2D,
-				"title": "Nourrir et financer",
-				"desc": "Ferme et Usine produisent vivres et $"
-			},
-			{
-				"num": "3",
-				"tex": _textures.get("labo") as Texture2D,
-				"title": "Passer les 5 paliers",
-				"desc": "Pilules au palier 3, Ingénieurs au palier 4"
-			},
-			{
-				"num": "4",
-				"tex": _textures.get("fusee") as Texture2D,
-				"title": "Lancer la fusée",
-				"desc": "Posez-la, puis remplissez la barre de Science"
-			}
-		],
-		_font_display,
-		_font_bold,
-		_font_body
-	)
-	left_page.add_child(journey)
-
-	# --- PAGE DROITE : les 4 principes essentiels (sans boîtes empilées) ---
-	var right_col: Dictionary = _make_page_column(22, 20, 24, 12)
-	spread.add_child(right_col["container"])
-	var right_page: VBoxContainer = right_col["vbox"]
-
-	var title_right := _make_label("Les quatre règles à retenir", 20, COL_PINE_COVER, _font_display)
-	right_page.add_child(title_right)
-
-	right_page.add_child(_make_rule_entry(
-		[_textures.get("tomato") as Texture2D, _textures.get("pill") as Texture2D],
-		"Surveillez vos vivres",
-		"Posez une Jolie ferme dès le départ. Au palier 3, ajoutez un Labo sans saveur pour les pilules. Des réserves vides trop longtemps mènent au Game Over.",
-		COL_GRASS_DISC
-	))
-	right_page.add_child(_make_page_rule())
-
-	right_page.add_child(_make_rule_entry(
-		[_textures.get("etudiant") as Texture2D, _textures.get("lycee") as Texture2D],
-		"Vos 100 habitants sont fixes",
-		"Une école forme un élève à la fois, puis attend que vous cliquiez sur Relancer. Lycée et Université recrutent même chez vos travailleurs. Chaque école en double coûte deux fois plus cher.",
-		COL_SKY_DISC
-	))
-	right_page.add_child(_make_page_rule())
-
-	right_page.add_child(_make_rule_entry(
-		[_textures.get("money") as Texture2D],
-		"Lisez votre ville d'un coup d'œil",
-		"Les diplômés rejoignent seuls un poste libre (Ferme et Labo en priorité). Le revenu global (+$/s) s'affiche sous votre solde, et la pastille verte indique un bâtiment plein.",
-		COL_HONEY_BAND,
-		true
-	))
-	right_page.add_child(_make_page_rule())
-
-	right_page.add_child(_make_rule_entry(
-		[_textures.get("fusee") as Texture2D, _textures.get("science") as Texture2D],
-		"La fusée décolle à la Science",
-		"Au palier 5, achetez et construisez la Fusée qui décoiffe. Elle n'emploie aucun ingénieur : remplissez une dernière fois la barre de Science pour lancer le décollage.",
-		Color("#FADBD2")
-	))
-
-	return spread
-
-
-# =============================================================================
-# DOUBLE PAGE 2 : LES 9 BÂTIMENTS & LA FILIÈRE DES DIPLÔMES
-# =============================================================================
-
-func _build_spread_buildings() -> HBoxContainer:
-	var spread := _make_spread_container()
-
-	# --- PAGE GAUCHE : les 6 bâtiments de production & victoire ---
-	var left_col: Dictionary = _make_page_column(24, 16, 20, 10)
-	spread.add_child(left_col["container"])
-	var left_page: VBoxContainer = left_col["vbox"]
-
-	left_page.add_child(_make_label("Production et objectif final", 20, COL_PINE_COVER, _font_display))
-
-	var prod_items: Array[Dictionary] = [
-		{
-			"tex": "farm", "role": "ouvrier", "tier": "Palier 0", "col": COL_TIER_P0,
-			"name": "Jolie ferme",
-			"desc": "Produit la nourriture agricole et +1 $/s par Ouvrier."
-		},
-		{
-			"tex": "usine", "role": "ouvrier", "tier": "Palier 1", "col": COL_TIER_P1,
-			"name": "Usine polluante",
-			"desc": "Jusqu'à 16 Ouvriers pour lancer vos revenus (+2 $/s chacun)."
-		},
-		{
-			"tex": "bureaux", "role": "technicien", "tier": "Palier 2", "col": COL_TIER_P2,
-			"name": "Bureaux ennuyeux",
-			"desc": "Emploie 10 Techniciens pour un revenu régulier (+6 $/s chacun)."
-		},
-		{
-			"tex": "labo", "role": "technicien", "tier": "Palier 3", "col": COL_TIER_P3,
-			"name": "Labo sans saveur",
-			"desc": "Fabrique les Pilules vitales de l'ère moderne (+5 $/s par Technicien)."
-		},
-		{
-			"tex": "datacenter", "role": "ingenieur", "tier": "Palier 4", "col": COL_TIER_P4,
-			"name": "Datacenter",
-			"desc": "Gros revenus d'Ingénieurs (+35 $/s chacun) pour financer la fusée."
-		},
-		{
-			"tex": "fusee", "role": "science", "tier": "Palier 5", "col": COL_TIER_P5,
-			"name": "Fusée qui décoiffe",
-			"desc": "Aucun poste requis. Posez-la et remplissez la barre de Science."
-		}
-	]
-
-	for idx: int in range(prod_items.size()):
-		left_page.add_child(_make_catalog_row(prod_items[idx]))
-		if idx < prod_items.size() - 1:
-			left_page.add_child(_make_page_rule())
-
-	# --- PAGE DROITE : filière des diplômes + les 3 écoles + mascotte ---
-	var right_col: Dictionary = _make_page_column(22, 16, 24, 10)
-	spread.add_child(right_col["container"])
-	var right_page: VBoxContainer = right_col["vbox"]
-
-	right_page.add_child(_make_label("Écoles et diplômes", 20, COL_PINE_COVER, _font_display))
-
-	# Bandeau illustré de la filière des 4 niveaux d'éducation
-	var ladder := _DiplomaLadder.new()
-	ladder.custom_minimum_size = Vector2(0.0, 92.0)
-	ladder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ladder.configure(
-		[
-			{"tex": _textures.get("etudiant") as Texture2D, "label": "Départ", "sub": "100 hab."},
-			{"tex": _textures.get("ouvrier") as Texture2D, "label": "Ouvrier", "sub": "École"},
-			{"tex": _textures.get("technicien") as Texture2D, "label": "Technicien", "sub": "Lycée"},
-			{"tex": _textures.get("ingenieur") as Texture2D, "label": "Ingénieur", "sub": "Université"}
-		],
-		_font_bold,
-		_font_body
-	)
-	right_page.add_child(ladder)
-
-	var school_items: Array[Dictionary] = [
-		{
-			"tex": "ecole", "role": "ouvrier", "tier": "Palier 0", "col": COL_TIER_P0,
-			"name": "École facile",
-			"desc": "Forme des Ouvriers en 6 s et donne +1 Science par diplômé."
-		},
-		{
-			"tex": "lycee", "role": "technicien", "tier": "Palier 2", "col": COL_TIER_P2,
-			"name": "École plus dure",
-			"desc": "Forme des Techniciens en 12,5 s et donne +5 Science par diplômé."
-		},
-		{
-			"tex": "universite", "role": "ingenieur", "tier": "Palier 4", "col": COL_TIER_P4,
-			"name": "École très dure",
-			"desc": "Forme des Ingénieurs en 19 s et donne +18 Science par diplômé."
-		}
-	]
-
-	for idx: int in range(school_items.size()):
-		right_page.add_child(_make_catalog_row(school_items[idx]))
-		if idx < school_items.size() - 1:
-			right_page.add_child(_make_page_rule())
-
-	# Encart conseil illustré avec la mascotte en bas de la page droite
-	var mascot_row := HBoxContainer.new()
-	mascot_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	mascot_row.alignment = BoxContainer.ALIGNMENT_END
-	mascot_row.add_theme_constant_override("separation", 10)
-	right_page.add_child(mascot_row)
-
-	var note_panel := PanelContainer.new()
-	note_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	note_panel.size_flags_vertical = Control.SIZE_SHRINK_END
-	var note_st := StyleBoxFlat.new()
-	note_st.bg_color = COL_HONEY_BAND
-	note_st.border_width_left = 3
-	note_st.border_color = COL_AMBER_TAB
-	note_st.corner_radius_top_right = 10
-	note_st.corner_radius_bottom_right = 10
-	note_st.corner_radius_top_left = 4
-	note_st.corner_radius_bottom_left = 4
-	note_st.content_margin_left = 12.0
-	note_st.content_margin_right = 12.0
-	note_st.content_margin_top = 8.0
-	note_st.content_margin_bottom = 8.0
-	note_panel.add_theme_stylebox_override("panel", note_st)
-	var note_lbl := _make_label(
-		"Chaque école en double coûte deux fois plus cher. Mieux vaut monter vers le Lycée et l'Université que d'empiler les Écoles faciles !",
-		12,
-		COL_FOREST_INK,
-		_font_body
-	)
-	note_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note_panel.add_child(note_lbl)
-	mascot_row.add_child(note_panel)
-
-	var mascot_tr := _make_raw_icon(_textures.get("mascot") as Texture2D, Vector2(54, 86))
-	mascot_tr.size_flags_vertical = Control.SIZE_SHRINK_END
-	mascot_row.add_child(mascot_tr)
-
-	return spread
-
-
-# =============================================================================
-# DOUBLE PAGE 3 : RACCOURCIS & RÉFLEXES DE JEU
-# =============================================================================
-
-func _build_spread_controls() -> HBoxContainer:
-	var spread := _make_spread_container()
-
-	# --- PAGE GAUCHE : commandes souris & clavier ---
-	var left_col: Dictionary = _make_page_column(24, 18, 22, 12)
-	spread.add_child(left_col["container"])
-	var left_page: VBoxContainer = left_col["vbox"]
-
-	left_page.add_child(_make_label("Commandes en jeu", 22, COL_PINE_COVER, _font_display))
-
-	var shortcuts: Array[Array] = [
-		["Clic gauche", "Sélectionne un bâtiment en bas, puis le pose sur l'île."],
-		["Maj + Clic", "Enchaîne plusieurs poses du même bâtiment."],
-		["Clic droit (barre)", "Affiche le prix, le revenu et la capacité d'un bâtiment."],
-		["Survoler un bâtiment", "Montre ses postes, ou règle +/- d'une école (Maj = ±5)."],
-		["Clic droit / Échap", "Annule le placement ou la suppression en cours."],
-		["Molette / Glisser", "Zoome et déplace librement la caméra sur l'île."],
-		["Bouton Poubelle", "Détruit un bâtiment posé et libère ses travailleurs."],
-		["Icône Innovations", "Ouvre la Route des innovations à tout moment."]
-	]
-
-	for idx: int in range(shortcuts.size()):
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 12)
-		row.alignment = BoxContainer.ALIGNMENT_CENTER
-		left_page.add_child(row)
-
-		row.add_child(_make_tactile_keycap(String(shortcuts[idx][0])))
-
-		var lbl := _make_label(String(shortcuts[idx][1]), 12, COL_FOREST_INK, _font_body)
-		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(lbl)
-
-		if idx < shortcuts.size() - 1:
-			left_page.add_child(_make_page_rule())
-
-	# --- PAGE DROITE : 4 réflexes stratégiques + grande mascotte ---
-	var right_col: Dictionary = _make_page_column(22, 18, 24, 12)
-	spread.add_child(right_col["container"])
-	var right_page: VBoxContainer = right_col["vbox"]
-
-	right_page.add_child(_make_label("Quatre bons réflexes", 22, COL_PINE_COVER, _font_display))
-
-	var tips: Array[Array] = [
-		[
-			_textures.get("ecole") as Texture2D,
-			"Relancez vos écoles dès qu'elles finissent",
-			"Surveillez le bouton doré Relancer au-dessus des écoles pour garder un flux constant de Science."
-		],
-		[
-			_textures.get("labo") as Texture2D,
-			"Posez le Labo dès le palier 3",
-			"Il embauche vos Techniciens avant les Bureaux, ce qui stabilise immédiatement vos réserves de pilules."
-		],
-		[
-			_textures.get("datacenter") as Texture2D,
-			"Misez sur le Datacenter au palier 4",
-			"Dix Ingénieurs en Datacenter rapportent 350 $/s : c'est le moyen le plus rapide de payer la Fusée."
-		],
-		[
-			_textures.get("fusee") as Texture2D,
-			"Gardez vos écoles actives au palier 5",
-			"Une fois la Fusée posée, vous devez encore remplir la barre de Science pour lancer le décollage."
-		]
-	]
-
-	for idx: int in range(tips.size()):
-		var tip: Array = tips[idx]
-		right_page.add_child(_make_rule_entry(
-			[tip[0] as Texture2D],
-			String(tip[1]),
-			String(tip[2]),
-			COL_HONEY_BAND
-		))
-		if idx < tips.size() - 1:
-			right_page.add_child(_make_page_rule())
-
-	# Mascotte bienveillante en bas de page droite
-	var bottom_signoff := HBoxContainer.new()
-	bottom_signoff.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	bottom_signoff.alignment = BoxContainer.ALIGNMENT_END
-	bottom_signoff.add_theme_constant_override("separation", 10)
-	right_page.add_child(bottom_signoff)
-
-	var sign_lbl := _make_label(
-		"Bon mandat, Monsieur ou Madame le Maire !",
-		13,
-		COL_PINE_COVER,
-		_font_bold
-	)
-	sign_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	bottom_signoff.add_child(sign_lbl)
-
-	var mascot_tr := _make_raw_icon(_textures.get("mascot") as Texture2D, Vector2(46, 74))
-	mascot_tr.size_flags_vertical = Control.SIZE_SHRINK_END
-	bottom_signoff.add_child(mascot_tr)
-
-	return spread
-
-
-# =============================================================================
 # COMPOSANTS DU CARNET
 # =============================================================================
-
-func _make_spread_container() -> HBoxContainer:
-	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 0)
-	return hbox
-
 
 func _make_page_column(ml: int, mt: int, mr: int, mb: int) -> Dictionary:
 	var margin := MarginContainer.new()
@@ -779,7 +461,7 @@ func _make_page_column(ml: int, mt: int, mr: int, mb: int) -> Dictionary:
 	var vb := VBoxContainer.new()
 	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	vb.add_theme_constant_override("separation", 8)
+	vb.add_theme_constant_override("separation", 9)
 	margin.add_child(vb)
 
 	return {"container": margin, "vbox": vb}
@@ -813,7 +495,7 @@ func _make_rule_entry(
 	row.alignment = BoxContainer.ALIGNMENT_BEGIN
 
 	var icon_col := VBoxContainer.new()
-	icon_col.custom_minimum_size = Vector2(72.0 if (icons.size() > 1 or include_check) else 44.0, 0.0)
+	icon_col.custom_minimum_size = Vector2(72.0, 0.0)
 	icon_col.alignment = BoxContainer.ALIGNMENT_CENTER
 	icon_col.add_theme_constant_override("separation", 4)
 	row.add_child(icon_col)
@@ -841,55 +523,6 @@ func _make_rule_entry(
 	var body_lbl := _make_label(body, 12, COL_FOREST_INK, _font_body)
 	body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text_vb.add_child(body_lbl)
-
-	return row
-
-
-func _make_catalog_row(item: Dictionary) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-
-	var tex: Texture2D = _textures.get(String(item.get("tex", "")), null) as Texture2D
-	row.add_child(_make_medallion(tex, 42.0, COL_GRASS_DISC))
-
-	var text_vb := VBoxContainer.new()
-	text_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text_vb.add_theme_constant_override("separation", 1)
-	row.add_child(text_vb)
-
-	var top_line := HBoxContainer.new()
-	top_line.add_theme_constant_override("separation", 7)
-	top_line.alignment = BoxContainer.ALIGNMENT_BEGIN
-	text_vb.add_child(top_line)
-
-	top_line.add_child(_make_label(String(item.get("name", "")), 14, COL_PINE_COVER, _font_bold))
-
-	var tier_pill := PanelContainer.new()
-	tier_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var pst := StyleBoxFlat.new()
-	pst.bg_color = item.get("col", COL_TIER_P0) as Color
-	pst.corner_radius_top_left = 7
-	pst.corner_radius_top_right = 7
-	pst.corner_radius_bottom_right = 7
-	pst.corner_radius_bottom_left = 7
-	pst.content_margin_left = 7.0
-	pst.content_margin_right = 7.0
-	pst.content_margin_top = 1.0
-	pst.content_margin_bottom = 1.0
-	tier_pill.add_theme_stylebox_override("panel", pst)
-	tier_pill.add_child(_make_label(String(item.get("tier", "")), 10, COL_CREAM_LIGHT, _font_bold))
-	top_line.add_child(tier_pill)
-
-	var role_tex: Texture2D = _textures.get(String(item.get("role", "")), null) as Texture2D
-	if role_tex != null:
-		var role_tr := _make_raw_icon(role_tex, Vector2(20, 20))
-		role_tr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		top_line.add_child(role_tr)
-
-	var desc_lbl := _make_label(String(item.get("desc", "")), 12, COL_FOREST_INK, _font_body)
-	desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text_vb.add_child(desc_lbl)
 
 	return row
 
@@ -943,34 +576,6 @@ func _make_green_check_pill() -> PanelContainer:
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	disc.add_child(lbl)
 	return disc
-
-
-func _make_tactile_keycap(text: String) -> PanelContainer:
-	var cap := PanelContainer.new()
-	cap.custom_minimum_size = Vector2(142.0, 28.0)
-	cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var st := StyleBoxFlat.new()
-	st.bg_color = COL_CREAM_LIGHT
-	st.border_width_left = 1
-	st.border_width_top = 1
-	st.border_width_right = 1
-	st.border_width_bottom = 3
-	st.border_color = Color("#D8B468")
-	st.corner_radius_top_left = 8
-	st.corner_radius_top_right = 8
-	st.corner_radius_bottom_right = 8
-	st.corner_radius_bottom_left = 8
-	st.content_margin_left = 8.0
-	st.content_margin_right = 8.0
-	st.content_margin_top = 2.0
-	st.content_margin_bottom = 2.0
-	cap.add_theme_stylebox_override("panel", st)
-
-	var lbl := _make_label(text, 12, COL_PINE_COVER, _font_bold)
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	cap.add_child(lbl)
-	return cap
 
 
 func _make_raw_icon(tex: Texture2D, icon_size: Vector2) -> TextureRect:
@@ -1031,55 +636,9 @@ func _make_btn_box(bg: Color, border: Color, radius: int, bottom_w: int) -> Styl
 	return st
 
 
-func _style_bookmark_tab(btn: Button, active: bool) -> void:
-	var bg: Color = COL_BUTTER_PAGE if active else COL_LEAF_SPINE
-	var border: Color = COL_PINE_DARK if active else COL_PINE_DARK
-	var text_col: Color = COL_PINE_COVER if active else COL_CREAM_LIGHT
-
-	btn.add_theme_color_override("font_color", text_col)
-	btn.add_theme_color_override("font_hover_color", text_col)
-	btn.add_theme_color_override("font_pressed_color", text_col)
-
-	var normal := _make_tab_box(bg, border, active)
-	var hover := _make_tab_box(bg if active else bg.lightened(0.10), border, active)
-	var pressed := _make_tab_box(bg, border, active)
-
-	btn.add_theme_stylebox_override("normal", normal)
-	btn.add_theme_stylebox_override("hover", hover)
-	btn.add_theme_stylebox_override("pressed", pressed)
-	btn.add_theme_stylebox_override("focus", hover)
-
-
-func _make_tab_box(bg: Color, border: Color, active: bool) -> StyleBoxFlat:
-	var st := StyleBoxFlat.new()
-	st.bg_color = bg
-	st.border_width_left = 2
-	st.border_width_top = 2
-	st.border_width_right = 2
-	st.border_width_bottom = 0 if active else 2
-	st.border_color = border
-	st.corner_radius_top_left = 12
-	st.corner_radius_top_right = 12
-	st.corner_radius_bottom_left = 0
-	st.corner_radius_bottom_right = 0
-	st.content_margin_left = 14.0
-	st.content_margin_right = 14.0
-	st.content_margin_top = 5.0
-	st.content_margin_bottom = 5.0
-	return st
-
-
 # =============================================================================
-# NAVIGATION & LAYOUT
+# INTERACTION & LAYOUT
 # =============================================================================
-
-func _select_tab(index: int) -> void:
-	_active_tab = clampi(index, 0, maxi(_spread_pages.size() - 1, 0))
-	for i: int in range(_spread_pages.size()):
-		_spread_pages[i].visible = (i == _active_tab)
-	for i: int in range(_tab_buttons.size()):
-		_style_bookmark_tab(_tab_buttons[i], i == _active_tab)
-
 
 func _on_backdrop_gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
@@ -1108,20 +667,16 @@ func _update_layout() -> void:
 
 	var total_w: float = minf(MAX_BOOK_WIDTH, maxf(vp_size.x - VIEWPORT_MARGIN * 2.0, 560.0))
 	var total_h: float = minf(MAX_BOOK_HEIGHT, maxf(vp_size.y - VIEWPORT_MARGIN * 2.0, 360.0))
-	var cover_h: float = total_h - TAB_HEIGHT + 6.0
 
 	_book_root.size = Vector2(total_w, total_h)
 	_book_root.position = (vp_size - _book_root.size) * 0.5
 
-	_tab_row.position = Vector2(28.0, 0.0)
-	_tab_row.size = Vector2(total_w - 84.0, TAB_HEIGHT)
-
-	_cover_panel.position = Vector2(0.0, TAB_HEIGHT - 6.0)
-	_cover_panel.size = Vector2(total_w, cover_h)
+	_cover_panel.position = Vector2.ZERO
+	_cover_panel.size = Vector2(total_w, total_h)
 
 	var close_btn: Control = _book_root.get_node_or_null("CloseBookBtn") as Control
 	if is_instance_valid(close_btn):
-		close_btn.position = Vector2(total_w - close_btn.size.x + 8.0, TAB_HEIGHT - 16.0)
+		close_btn.position = Vector2(total_w - close_btn.size.x + 8.0, -10.0)
 
 
 # =============================================================================
@@ -1131,10 +686,9 @@ func _update_layout() -> void:
 class _BookSpineOverlay extends Control:
 	func _draw() -> void:
 		var mid_x: float = size.x * 0.5
-		var h: float = size.y - 48.0
+		var h: float = size.y - 50.0
 		if h <= 0.0:
 			return
-		# Dégradé doux de pliure centrale du carnet
 		for i: int in range(1, 16):
 			var t: float = 1.0 - float(i) / 16.0
 			var a: float = 0.08 * t * t
@@ -1166,14 +720,12 @@ class _JourneyDiagram extends Control:
 		var usable_h: float = maxf(size.y - margin_y * 2.0, 120.0)
 		var step_h: float = usable_h / float(maxi(n - 1, 1))
 
-		# Positions en léger zigzag organique pour évoquer un chemin illustré sur l'île
 		var centers: Array[Vector2] = []
 		for i: int in range(n):
-			var cx: float = 64.0 if (i % 2 == 0) else 88.0
+			var cx: float = 64.0 if (i % 2 == 0) else 86.0
 			var cy: float = margin_y + float(i) * step_h
 			centers.append(Vector2(cx, cy))
 
-		# Chemin en pointillés dorés entre les étapes
 		for i: int in range(n - 1):
 			var a: Vector2 = centers[i]
 			var b: Vector2 = centers[i + 1]
@@ -1183,16 +735,12 @@ class _JourneyDiagram extends Control:
 					continue
 				var t0: float = float(s) / float(segs)
 				var t1: float = float(s + 1) / float(segs)
-				var p0: Vector2 = a.lerp(b, t0)
-				var p1: Vector2 = a.lerp(b, t1)
-				draw_line(p0, p1, Color("#D69E3B"), 3.0, true)
+				draw_line(a.lerp(b, t0), a.lerp(b, t1), Color("#D69E3B"), 3.0, true)
 
-		# Chaque étape : îlot herbeux + vrai sprite + pastille numérotée + texte aligné
 		for i: int in range(n):
 			var st: Dictionary = _steps[i]
 			var c: Vector2 = centers[i]
 
-			# Ombre douce et îlot vert sous le sprite
 			draw_set_transform(c + Vector2(0.0, 14.0), 0.0, Vector2(1.38, 0.56))
 			draw_circle(Vector2.ZERO, 26.0, Color("#B9DC87"))
 			draw_arc(Vector2.ZERO, 26.0, 0.0, TAU, 28, Color("#8BBF5A"), 2.0, true)
@@ -1207,7 +755,6 @@ class _JourneyDiagram extends Control:
 				var dest := Rect2(c - draw_sz * 0.5 + Vector2(0.0, -4.0), draw_sz)
 				draw_texture_rect(tex, dest, false)
 
-			# Pastille numérotée (vraie séquence 1→4)
 			var num_pos := c + Vector2(-28.0, -18.0)
 			draw_circle(num_pos, 12.0, Color("#FFFBF0"))
 			draw_circle(num_pos, 10.0, Color("#F29922"))
@@ -1221,7 +768,6 @@ class _JourneyDiagram extends Control:
 				Color("#FFFBF0")
 			)
 
-			# Texte de l'étape à droite du médaillon
 			var tx: float = c.x + 52.0
 			var max_w: float = maxf(size.x - tx - 8.0, 100.0)
 			draw_string(
@@ -1242,67 +788,3 @@ class _JourneyDiagram extends Control:
 				12,
 				Color("#4E6E52")
 			)
-
-
-class _DiplomaLadder extends Control:
-	var _nodes: Array[Dictionary] = []
-	var _font_bold: Font
-	var _font_body: Font
-
-	func configure(nodes: Array[Dictionary], f_bold: Font, f_body: Font) -> void:
-		_nodes = nodes
-		_font_bold = f_bold
-		_font_body = f_body
-		queue_redraw()
-
-	func _draw() -> void:
-		if _nodes.is_empty() or size.x < 100.0:
-			return
-
-		# Bandeau doux miel arrondi en fond de la filière
-		var bg_rect := Rect2(Vector2.ZERO, size)
-		var st := StyleBoxFlat.new()
-		st.bg_color = Color("#FDE49B")
-		st.corner_radius_top_left = 12
-		st.corner_radius_top_right = 12
-		st.corner_radius_bottom_right = 12
-		st.corner_radius_bottom_left = 12
-		draw_style_box(st, bg_rect)
-
-		var n: int = _nodes.size()
-		var pad_x: float = 48.0
-		var span: float = maxf(size.x - pad_x * 2.0, 60.0)
-		var y_icon: float = 32.0
-
-		var xs: Array[float] = []
-		for i: int in range(n):
-			xs.append(pad_x + span * float(i) / float(maxi(n - 1, 1)))
-
-		# Flèches propres entre chaque niveau de diplôme
-		for i: int in range(n - 1):
-			var x_a: float = xs[i] + 24.0
-			var x_b: float = xs[i + 1] - 24.0
-			if x_b > x_a + 6.0:
-				draw_line(Vector2(x_a, y_icon), Vector2(x_b - 5.0, y_icon), Color("#C97510"), 2.5, true)
-				var tip := PackedVector2Array([
-					Vector2(x_b, y_icon),
-					Vector2(x_b - 7.0, y_icon - 4.5),
-					Vector2(x_b - 7.0, y_icon + 4.5)
-				])
-				draw_colored_polygon(tip, Color("#C97510"))
-
-		for i: int in range(n):
-			var item: Dictionary = _nodes[i]
-			var cx: float = xs[i]
-			var center := Vector2(cx, y_icon)
-			draw_circle(center, 21.0, Color("#FFFBF0"))
-			draw_circle(center, 18.5, Color("#E7F3D1"))
-
-			var tex: Texture2D = item.get("tex", null) as Texture2D
-			if tex != null:
-				draw_texture_rect(tex, Rect2(center - Vector2(15.0, 15.0), Vector2(30.0, 30.0)), false)
-
-			var lbl: String = String(item.get("label", ""))
-			var sub: String = String(item.get("sub", ""))
-			draw_string(_font_bold, Vector2(cx - 46.0, 68.0), lbl, HORIZONTAL_ALIGNMENT_CENTER, 92.0, 12, Color("#2B5332"))
-			draw_string(_font_body, Vector2(cx - 46.0, 83.0), sub, HORIZONTAL_ALIGNMENT_CENTER, 92.0, 11, Color("#4E6E52"))

@@ -102,7 +102,19 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 		"cam_zoom": Vector2(1.0, 1.0)
 	})
 
-	# 4. Demande de poser une ferme
+	# 4. Clic droit sur les bâtiments pour voir les détails
+	liste.append({
+		"id": "infos_batiments_clic_droit",
+		"type": TypeEtape.TEXTE_SEUL,
+		"texte": "Avant de construire, faites un clic droit sur les bâtiments en bas pour voir leurs détails : leur prix, ce qu'ils rapportent et leur capacité !",
+		"cible_ui": _control_si_valide(game_manager.ferme_btn if game_manager else null),
+		"fleche_direction": "bas",
+		"autoriser_test_placement": true,
+		"cam_pos": Vector2(242.33, 149.0),
+		"cam_zoom": Vector2(1.0, 1.0)
+	})
+
+	# 5. Demande de poser une ferme
 	liste.append({
 		"id": "placer_ferme",
 		"type": TypeEtape.PLACER_BATIMENT,
@@ -113,7 +125,7 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 		"cam_zoom": Vector2(1.25, 1.25)
 	})
 
-	# 5. Coût et gain de la ferme
+	# 6. Coût et gain de la ferme
 	liste.append({
 		"id": "cout_gain_ferme",
 		"type": TypeEtape.TEXTE_SEUL,
@@ -122,7 +134,7 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 		"cam_zoom": Vector2(1.0, 1.0)
 	})
 
-	# 6. Jauge de nourriture
+	# 7. Jauge de nourriture
 	liste.append({
 		"id": "jauge_agricole",
 		"type": TypeEtape.TEXTE_SEUL,
@@ -133,7 +145,7 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 		"cam_zoom": Vector2(1.0, 1.0)
 	})
 
-	# 7. Poser une école
+	# 8. Poser une école
 	liste.append({
 		"id": "placer_ecole",
 		"type": TypeEtape.PLACER_BATIMENT,
@@ -144,7 +156,7 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 		"cam_zoom": Vector2(1.25, 1.25)
 	})
 
-	# 8. Fonctionnement de l'école
+	# 9. Fonctionnement de l'école
 	liste.append({
 		"id": "fonctionnement_ecole",
 		"type": TypeEtape.TEXTE_SEUL,
@@ -153,7 +165,7 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 		"cam_zoom": Vector2(1.0, 1.0)
 	})
 
-	# 9. Niveaux d'écoles
+	# 10. Niveaux d'écoles
 	liste.append({
 		"id": "niveaux_ecoles",
 		"type": TypeEtape.TEXTE_SEUL,
@@ -163,7 +175,7 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 		"cam_zoom": Vector2(1.0, 1.0)
 	})
 
-	# 10. Jauges diplômés / chômage
+	# 11. Jauges diplômés / chômage
 	liste.append({
 		"id": "jauges_besoins",
 		"type": TypeEtape.TEXTE_SEUL,
@@ -174,7 +186,7 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 		"cam_zoom": Vector2(1.0, 1.0)
 	})
 
-	# 11. Gérer l'argent
+	# 12. Gérer l'argent
 	liste.append({
 		"id": "gestion_argent",
 		"type": TypeEtape.TEXTE_SEUL,
@@ -183,7 +195,7 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 		"cam_zoom": Vector2(1.0, 1.0)
 	})
 
-	# 12. Points de science
+	# 13. Points de science
 	liste.append({
 		"id": "innovations",
 		"type": TypeEtape.TEXTE_SEUL,
@@ -194,7 +206,7 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 		"cam_zoom": Vector2(1.0, 1.0)
 	})
 
-	# 13. Consulter la Route des innovations
+	# 14. Consulter la Route des innovations
 	liste.append({
 		"id": "route_innovations",
 		"type": TypeEtape.TEXTE_SEUL,
@@ -205,7 +217,7 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 		"cam_zoom": Vector2(1.0, 1.0)
 	})
 
-	# 14. Bulldozer / suppression
+	# 15. Bulldozer / suppression
 	liste.append({
 		"id": "destruction_batiments",
 		"type": TypeEtape.TEXTE_SEUL,
@@ -215,7 +227,7 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 		"cam_zoom": Vector2(1.0, 1.0)
 	})
 
-	# 15. Annuler un placement
+	# 16. Annuler un placement
 	liste.append({
 		"id": "annuler_placement",
 		"type": TypeEtape.TEXTE_SEUL,
@@ -225,7 +237,7 @@ func _construire_liste_etapes() -> Array[Dictionary]:
 		"cam_zoom": Vector2(1.0, 1.0)
 	})
 
-	# 16. Fin du tutoriel
+	# 17. Fin du tutoriel
 	liste.append({
 		"id": "fin_tuto",
 		"type": TypeEtape.TEXTE_SEUL,

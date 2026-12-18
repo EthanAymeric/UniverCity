@@ -9,12 +9,14 @@ const HOVER_SAFE_GROW: float = 14.0
 const MAX_POPUP_WIDTH: float = 280.0
 
 var population_manager: PopulationManager = null
+var game_manager: Node2D = null
 var target_building: Building = null
 
 var _title_label: Label
 var _former_button: Button
 var _training_bar: ProgressBar
 var _info_label: Label
+var _bottom_row: HBoxContainer
 var _role_icon: TextureRect
 var _minus_button: Button
 var _count_label: Label
@@ -31,8 +33,9 @@ func _ready() -> void:
 	_init_icons()
 	_build_ui()
 
-func setup(pop_mgr: PopulationManager) -> void:
+func setup(pop_mgr: PopulationManager, gm: Node2D = null) -> void:
 	population_manager = pop_mgr
+	game_manager = gm
 
 func get_target_building() -> Building:
 	return target_building
@@ -63,6 +66,8 @@ func refresh() -> void:
 
 	if target_building.is_school():
 		_refresh_school_view()
+	elif _is_rocket_without_workers(target_building):
+		_refresh_rocket_view()
 	else:
 		_refresh_production_view()
 
@@ -116,6 +121,7 @@ func _refresh_school_view() -> void:
 	var completed: int = clampi(target_building.cycle_completed_count, 0, cycle_target)
 
 	_count_label.text = "%d / %d" % [completed, cycle_target]
+	_bottom_row.visible = true
 	_former_button.visible = true
 	_minus_button.visible = true
 	_plus_button.visible = true
@@ -172,6 +178,27 @@ func _refresh_school_view() -> void:
 	_minus_button.disabled = target_building.is_constructing or cycle_target <= min_target
 	_plus_button.disabled = target_building.is_constructing or cycle_target >= maxi(target_building.max_capacity, 1)
 
+func _is_rocket_without_workers(building: Building) -> bool:
+	if not is_instance_valid(building):
+		return false
+	return building.scene_file_path == "res://Scenes/fusee.tscn" or (building.is_production() and building.max_capacity <= 0)
+
+func _refresh_rocket_view() -> void:
+	_former_button.visible = false
+	_bottom_row.visible = false
+
+	if target_building.is_constructing:
+		_training_bar.visible = false
+		_training_bar.value = 0.0
+		_info_label.text = "Construction en cours...\nRemplissez ensuite la barre de Science\npour lancer le décollage !"
+		return
+
+	var cur_sci: int = int(game_manager.get("score_science")) if is_instance_valid(game_manager) else 0
+	var max_sci: int = maxi(int(game_manager.get("max_science")), 1) if is_instance_valid(game_manager) else 1
+	_training_bar.visible = true
+	_training_bar.value = clampf(float(cur_sci) / float(max_sci) * 100.0, 0.0, 100.0)
+	_info_label.text = "Fusée prête sur le pas de tir !\nRemplissez la barre de Science\npour décoller : %d / %d" % [cur_sci, max_sci]
+
 func _refresh_production_view() -> void:
 	var assigned: int = target_building.get_assigned_count()
 	var capacity: int = target_building.max_capacity
@@ -180,6 +207,7 @@ func _refresh_production_view() -> void:
 	var req_level: Citizen.EducationLevel = target_building.get_required_education_level()
 	var available_unemployed: int = population_manager.get_unemployed_count_by_education(req_level)
 
+	_bottom_row.visible = true
 	_former_button.visible = false
 	_training_bar.visible = false
 	_minus_button.visible = false
@@ -306,31 +334,31 @@ func _build_ui() -> void:
 	_info_label.add_theme_color_override("font_color", Color(0.92, 0.96, 0.92, 0.95))
 	vbox.add_child(_info_label)
 
-	var hbox := HBoxContainer.new()
-	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	hbox.add_theme_constant_override("separation", 10)
-	vbox.add_child(hbox)
+	_bottom_row = HBoxContainer.new()
+	_bottom_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_bottom_row.add_theme_constant_override("separation", 10)
+	vbox.add_child(_bottom_row)
 
 	_role_icon = TextureRect.new()
 	_role_icon.custom_minimum_size = Vector2(32, 32)
 	_role_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_role_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	hbox.add_child(_role_icon)
+	_bottom_row.add_child(_role_icon)
 
 	_minus_button = _create_step_button("-", "Retirer 1 (Maj+Clic : -5)")
 	_minus_button.pressed.connect(_on_minus_pressed)
-	hbox.add_child(_minus_button)
+	_bottom_row.add_child(_minus_button)
 
 	_count_label = Label.new()
 	_count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_count_label.custom_minimum_size = Vector2(62, 0)
 	_count_label.add_theme_font_size_override("font_size", 16)
 	_count_label.add_theme_color_override("font_color", Color.WHITE)
-	hbox.add_child(_count_label)
+	_bottom_row.add_child(_count_label)
 
 	_plus_button = _create_step_button("+", "Ajouter 1 (Maj+Clic : +5)")
 	_plus_button.pressed.connect(_on_plus_pressed)
-	hbox.add_child(_plus_button)
+	_bottom_row.add_child(_plus_button)
 
 func _create_step_button(symbol: String, hint: String) -> Button:
 	var btn := Button.new()

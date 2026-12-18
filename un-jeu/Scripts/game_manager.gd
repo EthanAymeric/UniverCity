@@ -36,6 +36,7 @@ extends Node2D
 
 ## Ressources : argent, science, population et besoins
 @onready var money: Label = $CanvasLayer/PanelArgent/HBoxContainer/BoxArgent/Argent
+@onready var money_income_label: Label = $CanvasLayer/PanelArgent/HBoxContainer/BoxArgent/GainArgent
 @onready var progress_bar_science: ProgressBar = $CanvasLayer/PanelScience/ContainerScience/BoxScience/ProgressBarScience
 @onready var science: Label = $CanvasLayer/PanelScience/ContainerScience/BoxScience/ProgressBarScience/Science
 @onready var population_label: Label = $CanvasLayer/PanelPopulation/HBoxContainer/BoxPopulation/PopulationLabel
@@ -467,7 +468,7 @@ func _ready() -> void:
 	# Popup au survol des bâtiments
 	building_hover_popup = BuildingHoverPopup.new()
 	canvas_layer.add_child(building_hover_popup)
-	building_hover_popup.setup(population_manager)
+	building_hover_popup.setup(population_manager, self)
 
 	# Initialisation du gestionnaire de ressources (Agricole & Pilules) et Game Over
 	if resource_manager:
@@ -587,7 +588,11 @@ func _process_building_hover(delta: float) -> void:
 	if building_hover_popup.visible:
 		building_hover_popup.update_screen_position(vp_size)
 		var target: Building = building_hover_popup.get_target_building()
-		if is_instance_valid(target) and target.is_school() and (target.is_training or target.is_cycle_active or target.is_constructing):
+		if is_instance_valid(target) and (
+			target.is_constructing
+			or (target.is_school() and (target.is_training or target.is_cycle_active))
+			or _is_rocket_building(null, target)
+		):
 			building_hover_popup.refresh()
 
 	if building_hover_popup.is_pointer_in_safe_zone(mouse_screen, hovered_ctrl):
@@ -1080,7 +1085,7 @@ func place_building(top_left: Vector2i, footprint: Vector2i) -> void:
 			if not building.construction_finished.is_connected(_on_rocket_construction_finished):
 				building.construction_finished.connect(_on_rocket_construction_finished, CONNECT_ONE_SHOT)
 		else:
-			_start_rocket_ending(building)
+			_on_rocket_construction_finished(building)
 
 ## Annule le mode placement
 func cancel_placement() -> void:
@@ -1140,6 +1145,7 @@ func delete_building(building: Building) -> void:
 		destruction_building.play()
 
 	building.queue_free()
+	show_money()
 	_update_resources_hud()
 	if info_batiment and info_batiment.visible and _current_info_index >= 0:
 		afficher_info(_current_info_index)
@@ -1208,8 +1214,25 @@ func _on_universite_pressed() -> void:
 	start_placement(universite_scene)
 
 ### Gestion/Affichage de l'argent gagné
+func get_global_money_income() -> int:
+	var income: int = 0
+	for bld: Building in _collect_placed_buildings():
+		if is_instance_valid(bld) and not bld.is_constructing and bld.is_production():
+			var workers: int = bld.get_assigned_count()
+			if workers > 0:
+				income += bld.money_production * workers
+	return income
+
 func show_money() -> void:
-	money.text = str(score_money) + " $"
+	if money:
+		money.text = str(score_money) + " $"
+	var income: int = get_global_money_income()
+	if money_income_label:
+		money_income_label.text = "+%d $/s" % income
+		var col: Color = Color(0.68, 1.0, 0.56, 1.0) if income > 0 else Color(0.86, 0.90, 0.85, 0.82)
+		money_income_label.add_theme_color_override("font_color", col)
+	if panel_argent:
+		panel_argent.tooltip_text = "Argent : %d $\nGain global : +%d $/s" % [score_money, income]
 
 func add_money(score: int) -> void:
 	score_money += maxi(score, 0)
@@ -1255,6 +1278,9 @@ func add_science(score: int) -> void:
 			ouvrir_fenetre_palier(derniers_debloques)
 
 	actualiser_fleches_innovations()
+
+	if derniers_debloques.is_empty() or debug_skip_tier_popups:
+		_check_rocket_launch_ready()
 
 func _get_batiments_du_palier(palier: int) -> Array[int]:
 	match palier:
@@ -1437,6 +1463,7 @@ func lose_science(score: int) -> void:
 ### Gestion/Affichage de la population
 func _on_population_changed(_total: int) -> void:
 	show_population()
+	show_money()
 	update_employment_gauges()
 	_update_resources_hud()
 	if building_hover_popup and building_hover_popup.visible:
@@ -1736,6 +1763,7 @@ func debug_next_tier() -> void:
 		score_science = max_science
 		show_science()
 		actualiser_fleches_innovations()
+		_check_rocket_launch_ready()
 		return
 	var needed: int = maxi(max_science - score_science, 1)
 	add_science(needed)
@@ -1796,13 +1824,7 @@ func debug_clear_all_buildings() -> int:
 	return count
 
 func debug_get_income_per_second() -> int:
-	var income: int = 0
-	for bld: Building in _collect_placed_buildings():
-		if is_instance_valid(bld) and bld.is_production():
-			var workers: int = bld.get_assigned_count()
-			if workers > 0:
-				income += bld.money_production * workers
-	return income
+	return get_global_money_income()
 
 func debug_get_building_counts() -> Dictionary:
 	var placed: Array[Building] = _collect_placed_buildings()
@@ -2349,6 +2371,7 @@ func _on_game_over_triggered(_resource_type: int, reason: String) -> void:
 	for bld: Building in placed_buildings:
 		if bld.is_constructing:
 			bld.skip_construction()
+		bld.set_full_badge_suppressed(true)
 		var overhead: Node = bld.get_node_or_null("SchoolOverheadUI")
 		if is_instance_valid(overhead) and overhead is CanvasItem:
 			(overhead as CanvasItem).visible = false
@@ -2439,12 +2462,37 @@ func _is_rocket_building(placed_scene: PackedScene, building: Building) -> bool:
 		return true
 	return false
 
+func _find_ready_rocket(preferred_rocket: Building = null) -> Building:
+	if is_instance_valid(preferred_rocket) and not preferred_rocket.is_queued_for_deletion() and not preferred_rocket.is_constructing:
+		if _is_rocket_building(null, preferred_rocket):
+			return preferred_rocket
+	for bld: Building in _collect_placed_buildings():
+		if is_instance_valid(bld) and not bld.is_queued_for_deletion() and not bld.is_constructing:
+			if _is_rocket_building(null, bld):
+				return bld
+	return null
+
+func _is_rocket_science_ready() -> bool:
+	return palier_science >= PALIER_MAX and max_science > 0 and score_science >= max_science
+
+func _check_rocket_launch_ready(preferred_rocket: Building = null) -> bool:
+	if is_ending_sequence_active or is_game_over:
+		return false
+	if not _is_rocket_science_ready():
+		return false
+	var rocket: Building = _find_ready_rocket(preferred_rocket)
+	if not is_instance_valid(rocket):
+		return false
+	show_science()
+	_start_rocket_ending(rocket)
+	return true
+
 func _on_rocket_construction_finished(rocket: Building) -> void:
 	if is_ending_sequence_active or is_game_over:
 		return
 	if not is_instance_valid(rocket) or rocket.is_queued_for_deletion():
 		return
-	_start_rocket_ending(rocket)
+	_check_rocket_launch_ready(rocket)
 
 func _collect_placed_buildings(rocket: Building = null) -> Array[Building]:
 	var unique_buildings: Array[Building] = []
@@ -2526,6 +2574,7 @@ func _snapshot_ending_buildings(skip_building: Building = null) -> Array[Buildin
 	for bld: Building in placed_buildings:
 		if bld != skip_building and bld.is_constructing:
 			bld.skip_construction()
+		bld.set_full_badge_suppressed(true)
 		var overhead: Node = bld.get_node_or_null("SchoolOverheadUI")
 		if is_instance_valid(overhead) and overhead is CanvasItem:
 			(overhead as CanvasItem).visible = false

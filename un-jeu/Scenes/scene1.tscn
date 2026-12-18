@@ -1951,15 +1951,28 @@ stretch_mode = 5
 
 [node name="BoxArgent" type="VBoxContainer" parent="CanvasLayer/PanelArgent/HBoxContainer" unique_id=1854317214]
 layout_mode = 2
+theme_override_constants/separation = -2
+alignment = 1
 
 [node name="Argent" type="Label" parent="CanvasLayer/PanelArgent/HBoxContainer/BoxArgent" unique_id=263076682]
-custom_minimum_size = Vector2(120, 50)
+custom_minimum_size = Vector2(120, 24)
 layout_mode = 2
-text = "100 €"
+text = "650 $"
 label_settings = SubResource("LabelSettings_1mf5u")
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 2
+
+[node name="GainArgent" type="Label" parent="CanvasLayer/PanelArgent/HBoxContainer/BoxArgent" unique_id=1904827361]
+custom_minimum_size = Vector2(120, 16)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.98, 0.68, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 11
+text = "+0 $/s"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="PanelScience" type="PanelContainer" parent="CanvasLayer" unique_id=583108545]
 anchors_preset = -1

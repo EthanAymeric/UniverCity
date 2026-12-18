@@ -259,6 +259,7 @@ func _seek_and_assign_job(citizen: Citizen) -> Building:
 			if bld.get_required_education_level() == citizen.education_level and bld.get_available_slots() > 0:
 				citizen.assign_job(bld)
 				bld.assigned_citizens.append(citizen)
+				bld.refresh_full_badge()
 				citizen_hired_on_graduation.emit(citizen, bld)
 				return bld
 
@@ -349,6 +350,7 @@ func _claim_citizen_for_school(req_level: Citizen.EducationLevel) -> Citizen:
 			var worker: Citizen = best_workplace.assigned_citizens[i]
 			if worker != null and worker.education_level == req_level and worker.status == Citizen.Status.WORKING:
 				best_workplace.assigned_citizens.remove_at(i)
+				best_workplace.refresh_full_badge()
 				worker.leave_activity()
 				return worker
 
@@ -358,6 +360,7 @@ func _claim_citizen_for_school(req_level: Citizen.EducationLevel) -> Citizen:
 			var wp: Building = citizen.assigned_building as Building
 			if is_instance_valid(wp):
 				wp.assigned_citizens.erase(citizen)
+				wp.refresh_full_badge()
 			citizen.leave_activity()
 			return citizen
 
@@ -443,6 +446,8 @@ func move_citizens_between_buildings(
 		moved += 1
 
 	if moved > 0:
+		from_building.refresh_full_badge()
+		to_building.refresh_full_badge()
 		population_changed.emit(citizens.size())
 	return moved
 
@@ -466,6 +471,7 @@ func release_building(building: Building) -> void:
 	building.training_time_remaining = 0.0
 	if building.is_school():
 		building.refresh_school_ui()
+	building.refresh_full_badge()
 
 	if had_changes:
 		population_changed.emit(citizens.size())
@@ -492,6 +498,7 @@ func _assign_unemployed_to_building(building: Building, amount: int, as_student:
 			citizen.assign_job(building)
 		building.assigned_citizens.append(citizen)
 
+	building.refresh_full_badge()
 	population_changed.emit(citizens.size())
 	return to_assign
 
@@ -505,6 +512,7 @@ func _unassign_from_building(building: Building, amount: int) -> int:
 		if citizen != null:
 			citizen.leave_activity()
 
+	building.refresh_full_badge()
 	population_changed.emit(citizens.size())
 	return to_remove
 

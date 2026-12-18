@@ -97,10 +97,6 @@ func activate_pill_era() -> void:
 	pill_era_changed.emit(true)
 	resources_updated.emit()
 
-## Alias rétro-compatible pour débloquer les pilules et entrer dans l'ère des pilules
-func unlock_pills() -> void:
-	activate_pill_era()
-
 ## Définit directement le stock d'une ressource (outil debug)
 func set_resource_amount(resource_type: int, new_amount: float) -> void:
 	var state: Dictionary = _states.get(resource_type, {})
@@ -177,7 +173,7 @@ func get_production_rates() -> Dictionary:
 	return rates
 
 ## Retourne un instantané complet de l'état d'une ressource pour l'affichage HUD
-func get_resource_snapshot(resource_type: int) -> Dictionary:
+func get_resource_snapshot(resource_type: int, precomputed_rates: Dictionary = {}) -> Dictionary:
 	var state: Dictionary = _states.get(resource_type, {})
 	var cfg: Dictionary = _get_resource_config(resource_type)
 	if state.is_empty() or cfg.is_empty():
@@ -200,7 +196,7 @@ func get_resource_snapshot(resource_type: int) -> Dictionary:
 			"production_rate": 0.0
 		}
 
-	var rates: Dictionary = get_production_rates()
+	var rates: Dictionary = precomputed_rates if not precomputed_rates.is_empty() else get_production_rates()
 	var max_val: float = maxf(float(state["max"]), 1.0)
 	var amount_val: float = float(state["amount"])
 

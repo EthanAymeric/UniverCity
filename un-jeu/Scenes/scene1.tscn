@@ -2594,7 +2594,7 @@ autowrap_mode = 3
 layout_mode = 2
 theme_override_colors/font_color = Color(0.88, 0.94, 0.86, 0.9)
 theme_override_font_sizes/font_size = 15
-text = "Date atteinte : 1900/01/01"
+text = "Palier : 0 / 5"
 horizontal_alignment = 1
 
 [node name="ButtonsBox" type="HBoxContainer" parent="GameOverLayer/CenterContainer/Panel/VBox" unique_id=2110442229]

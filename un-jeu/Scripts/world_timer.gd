@@ -40,18 +40,6 @@ func _on_timeout() -> void:
 func get_formatted_date() -> String:
 	return "%04d/%02d/%02d" % [year, month, day]
 
-## Avance directement la date d'un nombre de jours donné (outil debug)
-func advance_days(days: int) -> void:
-	var safe_days: int = maxi(days, 0)
-	if safe_days <= 0:
-		return
-	for _i: int in range(safe_days):
-		game_seconds += 1
-		_advance_one_day()
-	var formatted_date: String = get_formatted_date()
-	second_tick.emit(formatted_date)
-	day_passed.emit(year, month, day)
-
 func _advance_one_day() -> void:
 	day += 1
 	if day > _get_days_in_month(year, month):

@@ -89,7 +89,6 @@ extends Node2D
 @onready var panneau_gauche: PanelContainer = $CanvasLayer/PanneauGauche
 @onready var panel_argent: PanelContainer = $CanvasLayer/PanelArgent
 @onready var panel_science: PanelContainer = $CanvasLayer/PanelScience
-@onready var panel_population: PanelContainer = $CanvasLayer/PanelPopulation
 
 # Boutons home et info
 @onready var bouton_home: TextureButton = $CanvasLayer/HomeBtn
@@ -99,14 +98,11 @@ extends Node2D
 @onready var slider_musique: HSlider = $FenetreParam/SliderMusique
 @onready var slider_sfx: HSlider = $FenetreParam/SliderSFX
 
-@onready var bouton_inno: TextureButton = $CanvasLayer/PanneauGauche/VBoxContainer/BoutonInnovations
-
 # Positions des éléments du panneau latéral gauche
 @onready var position_argent: Vector2 = $CanvasLayer/PanelArgent.position
 @onready var position_science: Vector2 = $CanvasLayer/PanelScience.position
 
 ## Scènes de bâtiments
-@export var building_scene: PackedScene = preload("res://Scenes/Building.tscn")
 const FARM_SCENE_PATH := "res://Scenes/farm.tscn"
 @export var farm_scene: PackedScene = preload("res://Scenes/farm.tscn")
 @export var usine_scene: PackedScene = preload("res://Scenes/usine.tscn")
@@ -127,12 +123,6 @@ const FARM_SCENE_PATH := "res://Scenes/farm.tscn"
 
 ## Home Menu
 @onready var fenetre_home: Control = $CanvasLayer/MenuHome
-@onready var infos_btn: TextureButton = $CanvasLayer/InfosBtn
-@onready var quit_btn: TextureButton = $CanvasLayer/MenuHome/fondHome/QuitBtn
-@onready var exit_btn: TextureButton = $CanvasLayer/MenuHome/fondHome/ExitBtn
-@onready var restart_btn: TextureButton = $CanvasLayer/MenuHome/fondHome/RestartBtn
-@onready var credits_btn: TextureButton = $CanvasLayer/MenuHome/fondHome/CreditsBtn
-@onready var settings_btn: TextureButton = $CanvasLayer/MenuHome/fondHome/SettingsBtn
 
 # Paramètres de déblocage des bâtiments par paliers de science
 var palier_science: int = 0
@@ -149,8 +139,6 @@ const PALIER_MAX: int = 5
 @onready var texte_niveau: Label = $CanvasLayer/PopupNiveau/fondInnovationNiveau/lblInnovationNiv
 @onready var next_button: TextureButton = $CanvasLayer/PopupNiveau/fondInnovationNiveau/nextButton
 @onready var lbl_description: Label = $CanvasLayer/PopupNiveau/fondInnovationNiveau/lblDescription
-@export var spritesheet_paliers: Texture2D
-@export var taille_sprite: Vector2 = Vector2(128, 128)
 @onready var pic_nouv_bat1: TextureRect = $CanvasLayer/PopupNiveau/fondNouveauxBatiments/picNouvBat1
 @onready var pic_nouv_bat2: TextureRect = $CanvasLayer/PopupNiveau/fondNouveauxBatiments/picNouvBat2
 @onready var fond_nouveaux_batiments: TextureRect = $CanvasLayer/PopupNiveau/fondNouveauxBatiments
@@ -202,7 +190,6 @@ var _ambient_seq_last_msec: int = 0
 var _game_over_cinematic: Node = null
 var _pending_game_over_reason: String = ""
 var _pending_game_over_stats: String = ""
-var _ending_snapshot_date: String = ""
 var _ending_snapshot_buildings: int = 0
 var _ending_snapshot_graduates: int = 0
 var _bar_fill_styles: Dictionary = {}
@@ -310,7 +297,6 @@ var innovations_descriptions: Array[String] = [
 ## Textures
 var text_plus: Texture2D = preload("res://Assets/Boutons/plus_icon.png")
 var text_moins: Texture2D = preload("res://Assets/Boutons/close_icon.png")
-var text_innovations: AtlasTexture
 
 ## Coût de placement d'un bâtiment
 var current_building_cost: int = 100
@@ -344,7 +330,6 @@ var max_science: int = 6
 var occupied_cells: Dictionary = {}
 
 var indices_niveaux_debloques: Array[int] = []
-var index_niveau_actuel: int = 0
 
 func _ready() -> void:
 	Engine.time_scale = 1.0
@@ -410,18 +395,25 @@ func _ready() -> void:
 		fenetre_niveau.hide()
 	if fond_nouveaux_batiments:
 		fond_nouveaux_batiments.hide()
+	if fond_nouvelle_ressource:
+		fond_nouvelle_ressource.hide()
 	if next_button:
 		next_button.process_mode = Node.PROCESS_MODE_ALWAYS
 		if not next_button.pressed.is_connected(_on_next_niveau):
-			fond_nouvelle_ressource.hide()
-
 			next_button.pressed.connect(_on_next_niveau)
 	if next_button_batiments:
 		next_button_batiments.process_mode = Node.PROCESS_MODE_ALWAYS
 		if not next_button_batiments.pressed.is_connected(_on_next_niveau):
 			next_button_batiments.pressed.connect(_on_next_niveau)
-	next_button_ressource.pressed.connect(_on_next_niveau)
-	next_button_ressource.process_mode = Node.PROCESS_MODE_ALWAYS
+	if next_button_ressource:
+		next_button_ressource.process_mode = Node.PROCESS_MODE_ALWAYS
+		if not next_button_ressource.pressed.is_connected(_on_next_niveau):
+			next_button_ressource.pressed.connect(_on_next_niveau)
+
+	# Fenêtres modales actives même lorsque le jeu est en pause
+	for modal_node: Node in [fenetre_home, fenetre_param, fenetre_credit, fenetre_exit, fenetre_restart]:
+		if is_instance_valid(modal_node):
+			modal_node.process_mode = Node.PROCESS_MODE_ALWAYS
 
 	# Sous-fenêtres de type Window (Paramètres, Crédits)
 	if fenetre_param and not fenetre_param.close_requested.is_connected(_on_fenetre_param_close_requested):
@@ -453,10 +445,6 @@ func _ready() -> void:
 	show_science()
 	actualiser_images_innovations()
 	actualiser_fleches_innovations()
-
-	text_innovations = AtlasTexture.new()
-	text_innovations.atlas = preload("res://Assets/Ressources/spritesheet_innovations.png")
-	text_innovations.region = Rect2(0, 0, 300, 300)
 
 	# Population
 	if population_manager:
@@ -531,21 +519,6 @@ func _process(delta: float) -> void:
 		_process_deletion()
 	else:
 		_process_building_hover(delta)
-
-	if fenetre_home:
-		fenetre_home.process_mode = Node.PROCESS_MODE_ALWAYS
-
-	if fenetre_param:
-		fenetre_param.process_mode = Node.PROCESS_MODE_ALWAYS
-
-	if fenetre_credit:
-		fenetre_credit.process_mode = Node.PROCESS_MODE_ALWAYS
-
-	if fenetre_exit:
-		fenetre_exit.process_mode = Node.PROCESS_MODE_ALWAYS
-
-	if fenetre_restart:
-		fenetre_restart.process_mode = Node.PROCESS_MODE_ALWAYS
 
 func _get_placement_top_left(mouse_cell: Vector2i, footprint: Vector2i) -> Vector2i:
 	return mouse_cell - Vector2i(footprint.x / 2, footprint.y / 2)
@@ -824,9 +797,6 @@ func _get_overlapping_decoration_zones(world_rect: Rect2) -> Array[CollisionPoly
 			result.append(zone as CollisionPolygon2D)
 	return result
 
-func overlaps_blocking_zone(world_rect: Rect2) -> bool:
-	return not _get_overlapping_decoration_zones(world_rect).is_empty()
-
 ## Détruit les décorations (arbres, rochers, buissons, tuiles non-interdites) sous un bâtiment posé
 func _destroy_decorations_under_building(
 	top_left: Vector2i,
@@ -1048,7 +1018,6 @@ func place_building(top_left: Vector2i, footprint: Vector2i) -> void:
 
 	if not debug_free_build:
 		lose_money(current_building_cost)
-	_setup_rounded_bars()
 	show_money()
 
 	var building: Building = placed_scene.instantiate() as Building
@@ -1342,15 +1311,15 @@ func ouvrir_fenetre_palier(indices_debloques: Array[int]) -> void:
 		how_to_play_popup.call("close_popup", false)
 
 	indices_niveaux_debloques = indices_debloques
-	index_niveau_actuel = 0
 	afficher_description = false
 	etape_popup = 0
 
 	if fond_nouveaux_batiments:
 		fond_nouveaux_batiments.hide()
-	if pic_nouv_bat1:
+	if fond_nouvelle_ressource:
 		fond_nouvelle_ressource.hide()
-	pic_nouv_bat1.hide()
+	if pic_nouv_bat1:
+		pic_nouv_bat1.hide()
 	if pic_nouv_bat2:
 		pic_nouv_bat2.hide()
 
@@ -1467,7 +1436,7 @@ func update_building_unlocks() -> void:
 	# L'index 3 correspond au Labo (palier 3) : son déblocage lance l'ère des pilules
 	if (palier_science >= 3 or is_building_unlocked(3)) and resource_manager and not resource_manager.pill_era_active:
 		resource_manager.activate_pill_era()
-		panel_food_pill.visible = true;
+		panel_food_pill.visible = true
 
 	_update_resources_hud()
 
@@ -1573,40 +1542,18 @@ func _on_timer_tick(_formatted_time: String) -> void:
 	if tutoriel_manager and tutoriel_manager.est_actif():
 		return
 
-	var unique_buildings: Array[Building] = []
-	var money_gain: int = 0
-
-	for cell in occupied_cells:
-		var raw = occupied_cells[cell]
-		if not is_instance_valid(raw) or not (raw is Building):
-			continue
-		var bld: Building = raw
-		if not unique_buildings.has(bld):
-			unique_buildings.append(bld)
-			if bld.is_production():
-				var workers: int = bld.get_assigned_count()
-				if workers > 0:
-					money_gain += bld.money_production * workers
-
+	var money_gain: int = get_global_money_income()
 	if money_gain > 0:
 		add_money(money_gain)
-		_setup_rounded_bars()
 	show_money()
 
 ## Boutons d'affichage
-func _on_innovations_zoom_close_requested() -> void:
-	if popup:
-		popup.hide()
-
 func _on_bouton_innovations_pressed() -> void:
 	actualiser_fleches_innovations()
 	if popup:
 		popup.show()
 
 func _on_zoomin_route_pressed() -> void:
-	_on_bouton_innovations_pressed()
-
-func _on_btn_inno_pressed() -> void:
 	_on_bouton_innovations_pressed()
 
 func _on_extra_stats_toggle_pressed() -> void:
@@ -1798,12 +1745,10 @@ func debug_add_money(delta: int) -> void:
 		add_money(delta)
 	else:
 		lose_money(-delta)
-	_setup_rounded_bars()
 	show_money()
 
 func debug_set_money(amount: int) -> void:
 	score_money = maxi(amount, 0)
-	_setup_rounded_bars()
 	show_money()
 
 func debug_add_science(delta: int) -> void:
@@ -1973,7 +1918,6 @@ func debug_open_moon_dlc_popup() -> void:
 		population_manager.set_process(false)
 
 	var placed_buildings: Array[Building] = _collect_placed_buildings()
-	_ending_snapshot_date = world_timer.get_formatted_date() if world_timer else ""
 	_ending_snapshot_buildings = placed_buildings.size()
 	_ending_snapshot_graduates = (
 		maxi(population_manager.get_total_graduations(), population_manager.get_graduated_citizens_count())
@@ -2174,8 +2118,9 @@ func _update_resources_hud() -> void:
 	if not resource_manager:
 		return
 
-	var agri_snap: Dictionary = resource_manager.get_resource_snapshot(Building.ProducedResourceType.AGRICULTURAL)
-	var pill_snap: Dictionary = resource_manager.get_resource_snapshot(Building.ProducedResourceType.PILL)
+	var rates: Dictionary = resource_manager.get_production_rates()
+	var agri_snap: Dictionary = resource_manager.get_resource_snapshot(Building.ProducedResourceType.AGRICULTURAL, rates)
+	var pill_snap: Dictionary = resource_manager.get_resource_snapshot(Building.ProducedResourceType.PILL, rates)
 	var is_pill_era: bool = bool(agri_snap.get("pill_era_active", false))
 
 	var agri_fallback_hint: String = ""
@@ -2433,15 +2378,12 @@ func _on_game_over_triggered(_resource_type: int, reason: String) -> void:
 			(overhead as CanvasItem).visible = false
 
 	_pending_game_over_reason = reason
-	_pending_game_over_stats = (
-		"Date atteinte : %s | Palier : %d / %d (%d/%d bâtiments)" % [
-			world_timer.get_formatted_date(),
-			palier_science,
-			PALIER_MAX,
-			_get_total_unlocked_count(),
-			building_buttons.size()
-		]
-	) if world_timer else ""
+	_pending_game_over_stats = "Palier : %d / %d (%d/%d bâtiments)" % [
+		palier_science,
+		PALIER_MAX,
+		_get_total_unlocked_count(),
+		building_buttons.size()
+	]
 
 	get_tree().paused = false
 
@@ -2638,7 +2580,6 @@ func _snapshot_ending_buildings(skip_building: Building = null) -> Array[Buildin
 			(overhead as CanvasItem).visible = false
 
 	# Figer les statistiques de partie avant la fin de l'île
-	_ending_snapshot_date = world_timer.get_formatted_date() if world_timer else ""
 	_ending_snapshot_buildings = placed_buildings.size()
 	_ending_snapshot_graduates = (
 		maxi(population_manager.get_total_graduations(), population_manager.get_graduated_citizens_count())
@@ -2663,7 +2604,6 @@ func _present_ending_overlay(overlay_script: Script) -> CanvasLayer:
 		overlay.connect("main_menu_requested", _on_moon_dlc_main_menu_requested)
 	if overlay.has_method("show_popup"):
 		overlay.call("show_popup", {
-			"date": _ending_snapshot_date,
 			"buildings": _ending_snapshot_buildings,
 			"graduates": _ending_snapshot_graduates
 		})

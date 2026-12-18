@@ -64,6 +64,7 @@ var cycle_completed_once: bool = false
 var cycle_completed_count: int = 0
 var cycle_target_count: int = 0
 var training_time_remaining: float = 0.0
+var has_eligible_students: bool = true
 
 ## Jauge de progression affichée directement au-dessus des écoles
 var _overhead_root: Node2D = null
@@ -297,11 +298,17 @@ func get_overhead_screen_height() -> float:
 	var canvas_scale_y: float = absf(get_global_transform_with_canvas().get_scale().y)
 	return _overhead_panel.size.y * canvas_scale_y
 
+func set_has_eligible_students(has_eligible: bool) -> void:
+	if has_eligible_students == has_eligible:
+		return
+	has_eligible_students = has_eligible
+	refresh_school_ui()
+
 func refresh_school_ui() -> void:
 	if not is_school() or not is_instance_valid(_overhead_root):
 		return
 
-	if is_constructing:
+	if is_constructing or (not is_training and not has_eligible_students):
 		_overhead_root.visible = false
 		return
 

@@ -2100,10 +2100,6 @@ func afficher_info(index: int) -> void:
 	if label_capacite:
 		label_capacite.text = "%d" % int(meta["capacity"])
 		label_capacite.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if index >= 6 else HORIZONTAL_ALIGNMENT_CENTER
-	
-	if index == 5:
-		label_argent_science.text = ""
-		label_capacite.text = ""
 	info_batiment.visible = true
 	var vp_size: Vector2 = get_viewport().get_visible_rect().size
 	var popup_size: Vector2 = info_batiment.size

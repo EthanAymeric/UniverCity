@@ -181,11 +181,24 @@ func _refresh_school_view() -> void:
 func _is_rocket_without_workers(building: Building) -> bool:
 	if not is_instance_valid(building):
 		return false
-	return building.scene_file_path == "res://Scenes/fusee.tscn" or (building.is_production() and building.max_capacity <= 0)
+	return building.scene_file_path == "res://Scenes/fusee.tscn"
 
 func _refresh_rocket_view() -> void:
+	var assigned: int = target_building.get_assigned_count()
+	var capacity: int = target_building.max_capacity
+	var req_level: Citizen.EducationLevel = target_building.get_required_education_level()
+	var available_unemployed: int = population_manager.get_unemployed_count_by_education(req_level)
+
 	_former_button.visible = false
-	_bottom_row.visible = false
+	_minus_button.visible = false
+	_plus_button.visible = false
+
+	if capacity > 0:
+		_bottom_row.visible = true
+		_count_label.text = "%d / %d" % [assigned, capacity]
+		_role_icon.texture = _icon_textures.get(int(req_level), _student_icon)
+	else:
+		_bottom_row.visible = false
 
 	if target_building.is_constructing:
 		_training_bar.visible = false
@@ -197,7 +210,15 @@ func _refresh_rocket_view() -> void:
 	var max_sci: int = maxi(int(game_manager.get("max_science")), 1) if is_instance_valid(game_manager) else 1
 	_training_bar.visible = true
 	_training_bar.value = clampf(float(cur_sci) / float(max_sci) * 100.0, 0.0, 100.0)
-	_info_label.text = "Fusée prête sur le pas de tir !\nRemplissez la barre de Science\npour décoller : %d / %d" % [cur_sci, max_sci]
+	if capacity > 0:
+		_info_label.text = "Décollage : Science %d / %d\nPoste : %s (%d dispo)" % [
+			cur_sci,
+			max_sci,
+			_level_label(req_level),
+			available_unemployed
+		]
+	else:
+		_info_label.text = "Fusée prête sur le pas de tir !\nRemplissez la barre de Science\npour décoller : %d / %d" % [cur_sci, max_sci]
 
 func _refresh_production_view() -> void:
 	var assigned: int = target_building.get_assigned_count()

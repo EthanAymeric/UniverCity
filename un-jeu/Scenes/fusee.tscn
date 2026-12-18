@@ -7,10 +7,11 @@
 script = ExtResource("1_px3en")
 footprint = Vector2i(3, 3)
 display_name = "Fusée qui décoiffe"
+qualification_level = 3
 building_cost = 55000
 science_production = 0
-money_production = 0
-max_capacity = 0
+money_production = 100
+max_capacity = 10
 construction_duration = 10.0
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=169095732]

@@ -381,7 +381,7 @@ func _build_main_spread() -> HBoxContainer:
 	right_page.add_child(_make_rule_entry(
 		[_textures.get("fusee") as Texture2D, _textures.get("science") as Texture2D],
 		"La fusée décolle à la Science",
-		"Au palier 5, achetez et construisez la Fusée qui décoiffe. Elle n'emploie aucun ingénieur : remplissez une dernière fois la barre de Science pour lancer le décollage.",
+		"Au palier 5, construisez la Fusée qui décoiffe : vos Ingénieurs peuvent y travailler pour gagner de l'argent, puis remplissez la barre de Science pour décoller.",
 		Color("#FADBD2")
 	))
 

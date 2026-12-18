@@ -74,6 +74,7 @@ var _overhead_fill_style: StyleBoxFlat = null
 var _overhead_relaunch_button: Button = null
 
 ## Badge « validé » affiché dans le coin supérieur droit d'un bâtiment de production plein
+static var _full_badge_anchor_cache: Dictionary = {}
 var _full_badge: Node2D = null
 var _full_badge_tween: Tween = null
 var _full_badge_suppressed: bool = false
@@ -162,10 +163,104 @@ func _ensure_full_badge() -> void:
 func _position_full_badge() -> void:
 	if not is_instance_valid(_full_badge):
 		return
+	_full_badge.position = _get_full_badge_anchor()
+
+func _get_full_badge_anchor() -> Vector2:
+	var cache_key: String = scene_file_path
+	if cache_key != "" and _full_badge_anchor_cache.has(cache_key):
+		return _full_badge_anchor_cache[cache_key] as Vector2
+
+	var anchor: Vector2 = _compute_full_badge_anchor()
+	if cache_key != "":
+		_full_badge_anchor_cache[cache_key] = anchor
+	return anchor
+
+func _compute_full_badge_anchor() -> Vector2:
 	var local_rect: Rect2 = get_local_hit_rect()
-	var inset_x: float = minf(6.0, local_rect.size.x * 0.12)
-	var inset_y: float = minf(6.0, local_rect.size.y * 0.12)
-	_full_badge.position = Vector2(local_rect.end.x - inset_x, local_rect.position.y + inset_y)
+	var fallback := Vector2(
+		local_rect.end.x - minf(12.0, local_rect.size.x * 0.25),
+		local_rect.position.y + minf(12.0, local_rect.size.y * 0.25)
+	)
+	if not is_instance_valid(sprite) or sprite.texture == null:
+		return fallback
+
+	var ref_scale: Vector2 = _final_scale if is_constructing else sprite.scale
+	var ref_pos: Vector2 = _final_pos if is_constructing else sprite.position
+
+	var src_tex: Texture2D = sprite.texture
+	var atlas_origin: Vector2 = Vector2.ZERO
+	var base_size: Vector2 = src_tex.get_size()
+	if src_tex is AtlasTexture:
+		var at: AtlasTexture = src_tex as AtlasTexture
+		if at.atlas == null:
+			return fallback
+		atlas_origin = at.region.position
+		base_size = at.region.size
+		src_tex = at.atlas
+
+	var img: Image = src_tex.get_image()
+	if img == null or img.is_empty():
+		return fallback
+	if img.is_compressed():
+		img = img.duplicate() as Image
+		img.decompress()
+
+	var reg_pos: Vector2 = atlas_origin + (sprite.region_rect.position if sprite.region_enabled else Vector2.ZERO)
+	var reg_size: Vector2 = sprite.region_rect.size if sprite.region_enabled else base_size
+	if reg_size.x <= 0.0 or reg_size.y <= 0.0:
+		return fallback
+
+	var x0: int = clampi(int(floor(reg_pos.x)), 0, img.get_width() - 1)
+	var y0: int = clampi(int(floor(reg_pos.y)), 0, img.get_height() - 1)
+	var x1: int = clampi(int(ceil(reg_pos.x + reg_size.x)), x0 + 1, img.get_width())
+	var y1: int = clampi(int(ceil(reg_pos.y + reg_size.y)), y0 + 1, img.get_height())
+	var step: int = maxi(1, maxi(x1 - x0, y1 - y0) / 96)
+
+	var bx0: int = x1
+	var by0: int = y1
+	var bx1: int = x0
+	var by1: int = y0
+	var opaque_pts: Array[Vector2i] = []
+
+	for py: int in range(y0, y1, step):
+		for px: int in range(x0, x1, step):
+			if img.get_pixel(px, py).a > 0.35:
+				bx0 = mini(bx0, px)
+				by0 = mini(by0, py)
+				bx1 = maxi(bx1, px)
+				by1 = maxi(by1, py)
+				opaque_pts.append(Vector2i(px, py))
+
+	if opaque_pts.is_empty():
+		return fallback
+
+	var sx: float = absf(ref_scale.x)
+	var sy: float = absf(ref_scale.y)
+	var best_d2: float = INF
+	var best_pt: Vector2i = Vector2i(bx1, by0)
+	for pt: Vector2i in opaque_pts:
+		var dx: float = float(pt.x - bx1) * sx
+		var dy: float = float(pt.y - by0) * sy
+		var d2: float = dx * dx + dy * dy
+		if d2 < best_d2:
+			best_d2 = d2
+			best_pt = pt
+
+	var local_corner := Vector2(
+		ref_pos.x + ((float(best_pt.x) - reg_pos.x) - reg_size.x * 0.5) * ref_scale.x,
+		ref_pos.y + ((float(best_pt.y) - reg_pos.y) - reg_size.y * 0.5) * ref_scale.y
+	)
+	var local_center := Vector2(
+		ref_pos.x + (((float(bx0 + bx1) * 0.5) - reg_pos.x) - reg_size.x * 0.5) * ref_scale.x,
+		ref_pos.y + (((float(by0 + by1) * 0.5) - reg_pos.y) - reg_size.y * 0.5) * ref_scale.y
+	)
+
+	var inward: Vector2 = local_center - local_corner
+	var inward_len: float = inward.length()
+	if inward_len > 0.001:
+		local_corner += (inward / inward_len) * minf(3.5, inward_len * 0.25)
+
+	return local_corner
 
 func get_granted_education_level() -> Citizen.EducationLevel:
 	return qualification_level
@@ -477,19 +572,19 @@ func _on_construction_finished() -> void:
 	construction_finished.emit(self)
 
 class _FullBadgeNode extends Node2D:
-	const BADGE_RADIUS: float = 10.5
+	const BADGE_RADIUS: float = 9.5
 
 	func _draw() -> void:
-		draw_circle(Vector2(0.8, 1.4), BADGE_RADIUS + 0.9, Color(0.05, 0.14, 0.08, 0.36))
+		draw_circle(Vector2(0.7, 1.3), BADGE_RADIUS + 0.8, Color(0.05, 0.14, 0.08, 0.36))
 		draw_circle(Vector2.ZERO, BADGE_RADIUS, Color(0.98, 0.99, 0.96, 1.0))
-		draw_circle(Vector2.ZERO, BADGE_RADIUS - 2.0, Color(0.20, 0.74, 0.35, 1.0))
-		draw_arc(Vector2.ZERO, BADGE_RADIUS - 3.0, -PI * 0.85, -PI * 0.15, 16, Color(0.56, 0.94, 0.64, 0.55), 1.4, true)
+		draw_circle(Vector2.ZERO, BADGE_RADIUS - 1.8, Color(0.20, 0.74, 0.35, 1.0))
+		draw_arc(Vector2.ZERO, BADGE_RADIUS - 2.8, -PI * 0.85, -PI * 0.15, 16, Color(0.56, 0.94, 0.64, 0.55), 1.3, true)
 
-		var p1 := Vector2(-4.2, 0.3)
-		var p2 := Vector2(-1.1, 3.5)
-		var p3 := Vector2(4.6, -3.2)
+		var p1 := Vector2(-3.8, 0.3)
+		var p2 := Vector2(-1.0, 3.2)
+		var p3 := Vector2(4.2, -2.9)
 		var check_pts := PackedVector2Array([p1, p2, p3])
-		draw_polyline(check_pts, Color.WHITE, 2.5, true)
-		draw_circle(p1, 1.25, Color.WHITE)
-		draw_circle(p2, 1.25, Color.WHITE)
-		draw_circle(p3, 1.25, Color.WHITE)
+		draw_polyline(check_pts, Color.WHITE, 2.3, true)
+		draw_circle(p1, 1.15, Color.WHITE)
+		draw_circle(p2, 1.15, Color.WHITE)
+		draw_circle(p3, 1.15, Color.WHITE)

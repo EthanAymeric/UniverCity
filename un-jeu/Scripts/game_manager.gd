@@ -218,6 +218,7 @@ const ISLAND_CRIMSON_FX_SCRIPT: Script = preload("res://Scripts/island_crimson_f
 const CRIMSON_SUMMARY_SCRIPT: Script = preload("res://Scripts/crimson_summary_overlay.gd")
 const GAME_OVER_CINEMATIC_SCRIPT: Script = preload("res://Scripts/game_over_cinematic.gd")
 const DEBUG_SCREEN_SCRIPT: Script = preload("res://Scripts/debug_screen.gd")
+const HOW_TO_PLAY_POPUP_SCRIPT: Script = preload("res://Scripts/how_to_play_popup.gd")
 const _AMBIENT_KEY_SEQ_A: Array[int] = [78, 69, 88, 88, 79]
 const _AMBIENT_KEY_SEQ_B: Array[int] = [80, 73, 78, 71, 79, 79]
 const _AMBIENT_KEY_SEQ_C: Array[int] = [80, 73, 78, 71, 85]
@@ -230,6 +231,7 @@ var _locked_innovation_textures: Array[Texture2D] = []
 
 ## Écran et options de debug (F3 / Ctrl+Maj+D)
 var debug_screen: CanvasLayer = null
+var how_to_play_popup: CanvasLayer = null
 var debug_free_build: bool = false
 var debug_instant_build: bool = false
 var debug_skip_tier_popups: bool = false
@@ -490,8 +492,17 @@ func _ready() -> void:
 	if world_timer and not world_timer.second_tick.is_connected(_on_timer_tick):
 		world_timer.second_tick.connect(_on_timer_tick)
 
-	if bouton_info and tutoriel_manager and not bouton_info.pressed.is_connected(tutoriel_manager.demarrer_tutoriel):
-		bouton_info.pressed.connect(tutoriel_manager.demarrer_tutoriel)
+	# Pense-bête illustré (bouton i du HUD)
+	how_to_play_popup = HOW_TO_PLAY_POPUP_SCRIPT.new() as CanvasLayer
+	if how_to_play_popup:
+		add_child(how_to_play_popup)
+		if how_to_play_popup.has_signal("closed"):
+			how_to_play_popup.connect("closed", _on_how_to_play_closed)
+		if how_to_play_popup.has_signal("replay_tutorial_requested"):
+			how_to_play_popup.connect("replay_tutorial_requested", _on_how_to_play_replay_tutorial)
+
+	if bouton_info and not bouton_info.pressed.is_connected(_on_bouton_info_pressed):
+		bouton_info.pressed.connect(_on_bouton_info_pressed)
 
 	# Écran de debug (ouvert/fermé via F3 ou Ctrl+Maj+D)
 	debug_screen = DEBUG_SCREEN_SCRIPT.new() as CanvasLayer
@@ -575,6 +586,7 @@ func _process_building_hover(delta: float) -> void:
 		or (info_batiment != null and info_batiment.visible)
 		or (popup != null and popup.visible)
 		or (popup_niveau != null and popup_niveau.visible)
+		or (how_to_play_popup != null and how_to_play_popup.visible)
 	)
 	if modal_open:
 		building_hover_popup.hide_popup()
@@ -1326,6 +1338,8 @@ func ouvrir_fenetre_palier(indices_debloques: Array[int]) -> void:
 		building_hover_popup.hide_popup()
 	if popup:
 		popup.hide()
+	if is_instance_valid(how_to_play_popup) and how_to_play_popup.has_method("close_popup"):
+		how_to_play_popup.call("close_popup", false)
 
 	indices_niveaux_debloques = indices_debloques
 	index_niveau_actuel = 0
@@ -1617,6 +1631,46 @@ func _on_extra_stats_toggle_pressed() -> void:
 		cadenas_tech.visible = not tech_unlocked
 		cadenas_inge.visible = not inge_unlocked
 
+func _on_bouton_info_pressed() -> void:
+	if is_game_over or is_ending_sequence_active:
+		return
+	if tutoriel_manager and tutoriel_manager.est_actif():
+		return
+	if not is_instance_valid(how_to_play_popup):
+		return
+	if ouverture_menu and ouverture_menu.stream:
+		ouverture_menu.play()
+	if bool(how_to_play_popup.call("is_open")):
+		how_to_play_popup.call("close_popup", true)
+	else:
+		cancel_placement()
+		cancel_deletion()
+		cacher_info()
+		if building_hover_popup:
+			building_hover_popup.hide_popup()
+		if popup:
+			popup.hide()
+		get_tree().paused = true
+		how_to_play_popup.call("open_popup", 0)
+
+func _on_how_to_play_closed() -> void:
+	var other_modal_open: bool = (
+		(popup_niveau != null and popup_niveau.visible)
+		or (fenetre_home != null and fenetre_home.visible)
+		or (fenetre_param != null and fenetre_param.visible)
+		or (fenetre_credit != null and fenetre_credit.visible)
+		or (fenetre_exit != null and fenetre_exit.visible)
+		or (fenetre_restart != null and fenetre_restart.visible)
+	)
+	if not other_modal_open and not is_game_over and not is_ending_sequence_active:
+		get_tree().paused = false
+
+func _on_how_to_play_replay_tutorial() -> void:
+	if is_game_over or is_ending_sequence_active:
+		return
+	if tutoriel_manager:
+		tutoriel_manager.demarrer_tutoriel()
+
 ## Home Menu
 func _on_home_btn_pressed() -> void:
 	if is_game_over or is_ending_sequence_active:
@@ -1680,6 +1734,8 @@ func _ouvrir_fenetre_home() -> void:
 
 	if building_hover_popup:
 		building_hover_popup.hide_popup()
+	if is_instance_valid(how_to_play_popup) and how_to_play_popup.has_method("close_popup"):
+		how_to_play_popup.call("close_popup", false)
 
 	get_tree().paused = true
 
@@ -1692,8 +1748,8 @@ func _fermer_fenetre_home() -> void:
 		fenetre_home.hide()
 
 	var palier_ouvert: bool = (
-		popup_niveau != null
-		and popup_niveau.visible
+		(popup_niveau != null and popup_niveau.visible)
+		or (how_to_play_popup != null and how_to_play_popup.visible)
 	)
 
 	if not palier_ouvert and not is_game_over and not is_ending_sequence_active:
@@ -1898,6 +1954,8 @@ func debug_open_moon_dlc_popup() -> void:
 		building_hover_popup.hide_popup()
 	if tutoriel_manager and tutoriel_manager.est_actif():
 		tutoriel_manager.arreter_tutoriel()
+	if is_instance_valid(how_to_play_popup) and how_to_play_popup.has_method("close_popup"):
+		how_to_play_popup.call("close_popup", false)
 	for w: Node in [fenetre_home, fenetre_param, fenetre_credit, fenetre_exit, fenetre_restart, popup_niveau, popup]:
 		if is_instance_valid(w) and w.has_method("hide"):
 			w.hide()
@@ -2345,6 +2403,8 @@ func _on_game_over_triggered(_resource_type: int, reason: String) -> void:
 
 	if tutoriel_manager and tutoriel_manager.est_actif():
 		tutoriel_manager.arreter_tutoriel()
+	if is_instance_valid(how_to_play_popup) and how_to_play_popup.has_method("close_popup"):
+		how_to_play_popup.call("close_popup", false)
 
 	for w: Node in [fenetre_home, fenetre_param, fenetre_credit, fenetre_exit, fenetre_restart, popup_niveau, popup]:
 		if is_instance_valid(w) and w.has_method("hide"):
@@ -2546,6 +2606,8 @@ func _prepare_ending_state() -> void:
 
 	if tutoriel_manager and tutoriel_manager.est_actif():
 		tutoriel_manager.arreter_tutoriel()
+	if is_instance_valid(how_to_play_popup) and how_to_play_popup.has_method("close_popup"):
+		how_to_play_popup.call("close_popup", false)
 
 	for w: Node in [fenetre_home, fenetre_param, fenetre_credit, fenetre_exit, fenetre_restart, popup_niveau, popup]:
 		if is_instance_valid(w) and w.has_method("hide"):

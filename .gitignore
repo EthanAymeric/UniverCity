@@ -1,0 +1,3 @@
+# Local build artifacts (distributed via GitLab Releases)
+/exports/
+*.tmp

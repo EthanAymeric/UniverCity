@@ -5,10 +5,19 @@
 
 [node name="lycee" type="Node2D" unique_id=1003954086]
 script = ExtResource("1_5ehro")
+footprint = Vector2i(3, 2)
+display_name = "École plus dure"
+building_cost = 2600
+science_production = 5
+money_production = 0
+building_type = 1
+max_capacity = 12
+qualification_level = 2
+training_duration = 12.5
+citizens_per_cycle = 12
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=5553176]
 scale = Vector2(0.35, 0.35)
 texture = ExtResource("2_hhqtf")
 region_enabled = true
 region_rect = Rect2(0, 1061.75, 233.74988, 209.25)
-script = ExtResource("1_5ehro")

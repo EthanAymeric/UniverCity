@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://024mi0ey68k"
-path="res://.godot/imported/A-small-country-house,-viewed-from-the-f.svg-9cd82af825ec084220b33a1ebd0652b5.ctex"
+uid="uid://conaoiqxm6lyt"
+path="res://.godot/imported/femre_avec_champ.png-384e061f1b3f1a18dd2f5baf34bcb147.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/A-small-country-house,-viewed-from-the-f.svg"
-dest_files=["res://.godot/imported/A-small-country-house,-viewed-from-the-f.svg-9cd82af825ec084220b33a1ebd0652b5.ctex"]
+source_file="res://Assets/Batiment/femre_avec_champ.png"
+dest_files=["res://.godot/imported/femre_avec_champ.png-384e061f1b3f1a18dd2f5baf34bcb147.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

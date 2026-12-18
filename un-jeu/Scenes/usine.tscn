@@ -9,10 +9,15 @@ region = Rect2(0, 213.625, 245.5, 243)
 
 [node name="usine" type="Node2D" unique_id=1910255084]
 script = ExtResource("1_wixy7")
+footprint = Vector2i(3, 3)
+display_name = "Usine polluante"
+building_cost = 500
+science_production = 0
+money_production = 2
+max_capacity = 16
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1893007367]
 scale = Vector2(0.35, 0.35)
 texture = SubResource("AtlasTexture_jy1gf")
 region_enabled = true
 region_rect = Rect2(0.815, 0.455, 243, 233)
-script = ExtResource("1_wixy7")

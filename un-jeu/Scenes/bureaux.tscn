@@ -4,8 +4,14 @@
 [ext_resource type="Texture2D" uid="uid://bt2xi6vnsbhit" path="res://Assets/spritesheet_batiments.png" id="2_dom8t"]
 
 [node name="bureaux" type="Node2D" unique_id=213782184]
-position = Vector2(-2, 2)
 script = ExtResource("1_v72md")
+footprint = Vector2i(2, 2)
+display_name = "Bureaux ennuyeux"
+building_cost = 1800
+science_production = 0
+money_production = 6
+max_capacity = 10
+qualification_level = 2
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=259565930]
 scale = Vector2(0.35, 0.35)

@@ -47,3 +47,8 @@ Télécharger la dernière version du jeu sur la page des releases GitLab : [Té
    ```
 2. Ouvrir le dossier `un-jeu/` dans **Godot Engine 4.7** (moteur de rendu *Compatibility*).
 3. Appuyer sur **F5** (ou cliquer sur *Lancer le projet*) pour démarrer **UniverCity**.
+
+## Outils, technologies et poursuite du développement
+
+- **Stack technique** : **Godot Engine 4.7** (`GL Compatibility`), **GDScript 2.0** (typage statique), **shaders GLSL** (`.gdshader`), polices `Baloo 2` / `Fredoka`, **Git / GitLab** et **Godot Export Templates** (Windows & Linux 64 bits).
+- **Poursuivre le développement** : l'architecture complète des scènes et scripts, les procédures pour ajouter un bâtiment ou un palier d'innovation, modifier l'équilibrage, utiliser le panneau de debug (`F3`) et exporter de nouvelles versions sont détaillées dans **[DEVELOPPEMENT.md](./DEVELOPPEMENT.md)**.

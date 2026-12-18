@@ -23,10 +23,10 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="PersonnageTuto" type="TextureRect" parent="." unique_id=76928978]
-offset_left = 983.0
-offset_top = 344.0
-offset_right = 1087.0
-offset_bottom = 522.0
+offset_left = 974.0
+offset_top = 328.0
+offset_right = 1104.0
+offset_bottom = 535.0
 texture = ExtResource("2_ivd4n")
 expand_mode = 1
 stretch_mode = 5

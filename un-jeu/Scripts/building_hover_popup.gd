@@ -38,7 +38,7 @@ func get_target_building() -> Building:
 	return target_building
 
 func show_for_building(building: Building, viewport_size: Vector2) -> void:
-	if not is_instance_valid(building):
+	if not is_instance_valid(building) or _is_popup_blocked(building):
 		hide_popup()
 		return
 	target_building = building
@@ -53,6 +53,10 @@ func hide_popup() -> void:
 
 func refresh() -> void:
 	if not is_instance_valid(target_building) or not population_manager:
+		return
+
+	if _is_popup_blocked(target_building):
+		hide_popup()
 		return
 
 	_title_label.text = target_building.display_name.to_upper()
@@ -392,3 +396,9 @@ func _level_label(level: Citizen.EducationLevel) -> String:
 			return "Ingénieur"
 		_:
 			return "Inconnu"
+
+func _is_popup_blocked(building: Building) -> bool:
+	return (
+		building.is_school()
+		and (building.is_cycle_active or building.is_training or building.is_waiting_for_citizen)
+	)

@@ -1,12 +1,3 @@
-# T3
-- Numéro de groupe : **GOJ26-T3-A**
-- Nom du groupe : **Dream Team**
-- Membres du groupe : 
-  - ALGLAVE Alexia
-  - SOOBRAYEN Ethan
-  - LONGO Fabio
-  - GALATI Maxime
-
 # Présentation du projet
 
 **UniverCity** est un jeu sérieux qui modélise la transition d'une société agricole vers une société technologique.
@@ -52,3 +43,9 @@ Télécharger la dernière version du jeu sur la page des releases GitLab : [Té
 
 - **Stack technique** : **Godot Engine 4.7** (`GL Compatibility`), **GDScript 2.0** (typage statique), **shaders GLSL** (`.gdshader`), polices `Baloo 2` / `Fredoka`, **Git / GitLab** et **Godot Export Templates** (Windows & Linux 64 bits).
 - **Poursuivre le développement** : l'architecture complète des scènes et scripts, les procédures pour ajouter un bâtiment ou un palier d'innovation, modifier l'équilibrage, utiliser le panneau de debug (`F3`) et exporter de nouvelles versions sont détaillées dans **[DEVELOPPEMENT.md](./DEVELOPPEMENT.md)**.
+
+## Contributeurs
+  - [ALGLAVE Alexia](https://github.com/alexiaa26)
+  - [SOOBRAYEN Ethan](https://github.com/EthanAymeric)
+  - [LONGO Fabio](https://github.com/nexxooo)
+  - [GALATI Maxime](https://github.com/GalatiMaxime)

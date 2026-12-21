@@ -1,16 +1,20 @@
 [gd_scene format=3 uid="uid://24362q5uq6fd"]
 
 [ext_resource type="PackedScene" uid="uid://csalvi63piyn0" path="res://Scenes/Building.tscn" id="1_1bveb"]
-[ext_resource type="Texture2D" uid="uid://coxd30vgn0ih7" path="res://Assets/Batiment/spritesheet_buildings.png" id="2_1yvdp"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_30eac"]
-atlas = ExtResource("2_1yvdp")
+[ext_resource type="Texture2D" uid="uid://conaoiqxm6lyt" path="res://Assets/Batiment/femre_avec_champ.png" id="2_1yvdp"]
 
 [node name="Building" unique_id=1001849790 instance=ExtResource("1_1bveb")]
+footprint = Vector2i(10, 5)
+display_name = "Jolie ferme"
+building_cost = 150
+science_production = 0
+money_production = 1
+produced_resource = 1
+worker_resource_production = 2.5
 
 [node name="Sprite2D" parent="." index="0" unique_id=107816283]
-position = Vector2(1.1920929e-07, 0)
-scale = Vector2(0.07217078, 0.06962768)
-texture = SubResource("AtlasTexture_30eac")
-region_rect = Rect2(0.8338089, 0.40776062, 243.4266, 233.55797)
-region_rect = Rect2(0, 224, 32, 32)
+visible = true
+position = Vector2(-3.8146973e-06, -3.8146973e-06)
+scale = Vector2(0.1629685, 0.16857691)
+texture = ExtResource("2_1yvdp")
+region_rect = Rect2(0, -34.654053, 1881.186, 868.868)

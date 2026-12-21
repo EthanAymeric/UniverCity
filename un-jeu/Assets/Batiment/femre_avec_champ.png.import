@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://djfkjx3xxf32c"
-path="res://.godot/imported/spritesheet_boutons_lissee_transparente.png-27adf26b8b3337127c14209ac420e105.ctex"
+uid="uid://conaoiqxm6lyt"
+path="res://.godot/imported/femre_avec_champ.png-384e061f1b3f1a18dd2f5baf34bcb147.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Boutons/spritesheet_boutons_lissee_transparente.png"
-dest_files=["res://.godot/imported/spritesheet_boutons_lissee_transparente.png-27adf26b8b3337127c14209ac420e105.ctex"]
+source_file="res://Assets/Batiment/femre_avec_champ.png"
+dest_files=["res://.godot/imported/femre_avec_champ.png-384e061f1b3f1a18dd2f5baf34bcb147.ctex"]
 
 [params]
 
